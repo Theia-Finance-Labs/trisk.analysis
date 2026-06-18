@@ -6,7 +6,16 @@ data-raw/data
 khanbank/
 dist/
 
-# Client-specific artifacts (Khan Bank)
+# Client-specific artifacts (Khan Bank / IFC) — name-agnostic, content is confidential
+khanbank/
+*khanbank*
+*khan_bank*
+*_ifc.csv
+*_ifc/
+DEBUG/
+client_outputs/
+trisk_test/
+/testdata/
 vignettes/*_khan_bank.Rmd
 inst/testdata/*_khan_bank_testdata.csv
 
