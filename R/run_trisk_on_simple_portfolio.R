@@ -8,6 +8,14 @@
 #' Reuses the same TRISK run and join logic as \code{\link{run_trisk_on_portfolio}},
 #' with join keys \code{company_id} and \code{term}.
 #'
+#' If the portfolio is already technology-resolved (it additionally carries
+#' non-empty \code{sector}, \code{technology} and \code{country_iso2}), each loan
+#' row is matched, joined and exposure-allocated AT its own \code{(sector,
+#' technology)} grain: the join keys also include \code{sector}/\code{technology}
+#' and the debtor exposure is split across its technologies by baseline-NPV share
+#' (\code{\link{add_exposure_share_from_npv_row_level}}). This keeps expected loss
+#' distinct across a debtor's technologies instead of collapsing it to one value.
+#'
 #' @param assets_data Data frame containing asset information.
 #' @param scenarios_data Data frame containing scenario information.
 #' @param financial_data Data frame containing financial information.
@@ -69,17 +77,47 @@ run_trisk_on_simple_portfolio <- function(assets_data,
   check_portfolio_simple(portfolio_data)
   warn_scenario_family_mismatch(baseline_scenario, target_scenario)  # NM1
 
-  # Match portfolio companies to assets by company_id (obtain country_iso2 from assets)
-  portfolio_matched_companies <- portfolio_data |>
-    dplyr::filter(!is.na(.data$company_id)) |>
-    dplyr::distinct(.data$company_id) |>
-    dplyr::inner_join(
-      assets_data |> dplyr::distinct(.data$company_id, .data$country_iso2),
-      by = "company_id"
-    )
+  # RL: detect a technology-resolved (row-level) portfolio, i.e. one that already
+  # carries non-empty sector AND technology. Such a portfolio is matched, joined
+  # and exposure-allocated AT the technology grain; a company-level portfolio
+  # keeps the original company-level fan-out behaviour.
+  is_row_level <- all(c("sector", "technology") %in% colnames(portfolio_data)) &&
+    !all(is.na(portfolio_data$sector)) &&
+    !all(is.na(portfolio_data$technology))
 
-  assets_data_filtered <- assets_data |>
-    dplyr::inner_join(portfolio_matched_companies, by = c("company_id", "country_iso2"))
+  if (is_row_level) {
+    portfolio_data <- portfolio_data |>
+      dplyr::mutate(
+        country_iso2 = as.character(.data$country_iso2),
+        sector = as.character(.data$sector),
+        technology = as.character(.data$technology)
+      )
+
+    # Match assets to the exact technologies present in the portfolio, and scope
+    # to the scenario's production-year window (later NGFS vintages start after
+    # the bundled assets' first years).
+    asset_match <- portfolio_data |>
+      dplyr::distinct(.data$company_id, .data$country_iso2, .data$sector, .data$technology)
+
+    assets_data_filtered <- assets_data |>
+      dplyr::inner_join(asset_match, by = c("company_id", "country_iso2", "sector", "technology")) |>
+      dplyr::filter(
+        .data$production_year >= min(scenarios_data$scenario_year, na.rm = TRUE),
+        .data$production_year <= max(scenarios_data$scenario_year, na.rm = TRUE)
+      )
+  } else {
+    # Match portfolio companies to assets by company_id (obtain country_iso2 from assets)
+    portfolio_matched_companies <- portfolio_data |>
+      dplyr::filter(!is.na(.data$company_id)) |>
+      dplyr::distinct(.data$company_id) |>
+      dplyr::inner_join(
+        assets_data |> dplyr::distinct(.data$company_id, .data$country_iso2),
+        by = "company_id"
+      )
+
+    assets_data_filtered <- assets_data |>
+      dplyr::inner_join(portfolio_matched_companies, by = c("company_id", "country_iso2"))
+  }
 
   cat("-- Start Trisk")
   st_results <- trisk.model::run_trisk_model(
@@ -105,11 +143,19 @@ run_trisk_on_simple_portfolio <- function(assets_data,
 
   trisk_agg <- aggregate_trisk_outputs_simple(npv_results, pd_results)
   joined_data <- join_simple_portfolio_to_trisk(portfolio_data, trisk_agg)
-  joined_data <- add_exposure_share_from_npv(joined_data)
+  joined_data <- if (is_row_level) {
+    add_exposure_share_from_npv_row_level(joined_data)
+  } else {
+    add_exposure_share_from_npv(joined_data)
+  }
   joined_data <- compute_simple_portfolio_metrics(joined_data)
 
   # Portfolio output: aggregate back to input-row shape.
-  portfolio_results <- aggregate_simple_portfolio_results(joined_data)
+  portfolio_results <- if (is_row_level) {
+    aggregate_simple_portfolio_results_row_level(joined_data)
+  } else {
+    aggregate_simple_portfolio_results(joined_data)
+  }
 
   # Detail output: keep share-level columns and drop original exposure column.
   portfolio_results_tech_detail <- joined_data |>
@@ -263,6 +309,163 @@ add_exposure_share_from_npv <- function(portfolio_results) {
 }
 
 
+#' Allocate exposure across a technology-resolved portfolio by NPV share
+#'
+#' @description
+#' Row-level counterpart of \code{\link{add_exposure_share_from_npv}} for
+#' portfolios that already carry \code{sector}/\code{technology}. Exposure is
+#' anchored at the debtor / country / term / LGD level first (so a company
+#' exposure that is repeated across its technology rows is de-duplicated, not
+#' double-counted) and then split across technologies by baseline-NPV share.
+#' Same non-negative guard as the company-level allocator: negative technology
+#' NPVs are clamped to 0 and an all-non-positive company is split equally across
+#' its technologies (with a warning). The per-debtor exposure still reconciles to
+#' the original loan total.
+#'
+#' @param portfolio_results Joined portfolio/TRISK data carrying
+#'   \code{sector}/\code{technology} and \code{net_present_value_baseline}.
+#'
+#' @return Input dataframe with an additional \code{exposure_value_usd_share} column.
+#' @export
+add_exposure_share_from_npv_row_level <- function(portfolio_results) {
+  # Anchor exposure at the debtor/country/term/LGD grain; split it across the
+  # technologies that sit under that grain. .portfolio_index is deliberately NOT
+  # a grouping key here (each technology is its own input row), so the NPV split
+  # happens ACROSS a debtor's technologies rather than within a single row.
+  exposure_group_keys <- c("company_id", "company_name", "country_iso2", "term", "loss_given_default")
+  exposure_group_keys <- exposure_group_keys[exposure_group_keys %in% colnames(portfolio_results)]
+
+  detail_cols <- c("sector", "technology")
+  detail_cols <- detail_cols[
+    detail_cols %in% colnames(portfolio_results) &
+      !vapply(detail_cols, function(col) all(is.na(portfolio_results[[col]])), logical(1))
+  ]
+  grouping_keys <- c(exposure_group_keys, detail_cols)
+
+  # G(NPV): same non-negative guard as add_exposure_share_from_npv(). A negative
+  # technology NPV would allocate negative exposure; an all-non-positive company
+  # would drop the loan from every EAD-weighted aggregate. Clamp components to
+  # >= 0; if a company's clamped total is 0, fall back to an equal split.
+  df <- portfolio_results |>
+    dplyr::group_by(.data$run_id, dplyr::across(dplyr::all_of(exposure_group_keys))) |>
+    dplyr::mutate(
+      has_trisk_npv = any(!is.na(.data$net_present_value_baseline)),
+      npv_pos       = pmax(.data$net_present_value_baseline, 0),
+      total_pos     = sum(.data$npv_pos, na.rm = TRUE),
+      n_tech        = dplyr::n(),
+      # De-duplicate the (possibly repeated) loan exposure to ONE figure per
+      # debtor/country/term/LGD before splitting it across technologies.
+      group_exposure_value_usd = mean(.data$exposure_value_usd, na.rm = TRUE),
+      npv_share = dplyr::case_when(
+        !.data$has_trisk_npv ~ NA_real_,
+        .data$total_pos > 0  ~ .data$npv_pos / .data$total_pos,
+        TRUE                 ~ 1 / .data$n_tech
+      ),
+      exposure_value_usd_share_run = .data$group_exposure_value_usd * .data$npv_share
+    ) |>
+    dplyr::ungroup()
+
+  # Surface the debtor/run groups where the guard bit, so the fallback is visible.
+  bit_groups <- portfolio_results |>
+    dplyr::group_by(.data$run_id, dplyr::across(dplyr::all_of(exposure_group_keys))) |>
+    dplyr::summarise(
+      bit = any(.data$net_present_value_baseline < 0, na.rm = TRUE) ||
+        (any(!is.na(.data$net_present_value_baseline)) &&
+          sum(pmax(.data$net_present_value_baseline, 0), na.rm = TRUE) == 0),
+      .groups = "drop"
+    ) |>
+    dplyr::filter(.data$bit)
+  if (nrow(bit_groups) > 0) {
+    warning("add_exposure_share_from_npv_row_level(): non-positive baseline NPV in ",
+            length(unique(bit_groups$company_id)), " company(ies); negative ",
+            "technology NPVs were clamped to 0 and all-non-positive companies were ",
+            "split equally across technologies. Affected company_id(s): ",
+            paste(unique(bit_groups$company_id), collapse = ", "), call. = FALSE)
+  }
+
+  grouped <- df |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(grouping_keys))) |>
+    dplyr::summarise(
+      avg_exposure_value_usd_share = dplyr::if_else(
+        all(is.na(.data$exposure_value_usd_share_run)),
+        NA_real_,
+        mean(.data$exposure_value_usd_share_run, na.rm = TRUE)
+      ),
+      .groups = "drop"
+    )
+
+  original_exposure <- portfolio_results |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(exposure_group_keys))) |>
+    dplyr::summarise(
+      exposure_value_usd = mean(.data$exposure_value_usd, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  grouped <- grouped |>
+    dplyr::left_join(original_exposure, by = exposure_group_keys) |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(exposure_group_keys))) |>
+    dplyr::mutate(
+      grouped_total = dplyr::if_else(
+        all(is.na(.data$avg_exposure_value_usd_share)),
+        NA_real_,
+        sum(.data$avg_exposure_value_usd_share, na.rm = TRUE)
+      )
+    ) |>
+    dplyr::ungroup() |>
+    dplyr::mutate(
+      scaling_factor = dplyr::if_else(
+        is.na(.data$grouped_total),
+        NA_real_,
+        dplyr::if_else(.data$grouped_total == 0, 0, .data$exposure_value_usd / .data$grouped_total)
+      ),
+      exposure_value_usd_share = .data$avg_exposure_value_usd_share * .data$scaling_factor
+    ) |>
+    dplyr::select(dplyr::all_of(grouping_keys), "exposure_value_usd_share")
+
+  portfolio_results |>
+    dplyr::left_join(grouped, by = grouping_keys)
+}
+
+
+#' Aggregate technology-resolved portfolio details back to input-row shape
+#'
+#' @description
+#' Row-level counterpart of \code{\link{aggregate_simple_portfolio_results}}.
+#' Collapses each input portfolio row (\code{.portfolio_index}) back to one row,
+#' retaining its \code{sector}/\code{technology} identity (unlike the
+#' company-level aggregator, which drops them).
+#'
+#' @param portfolio_results_detailed Detailed technology-resolved output before
+#'   dropping \code{exposure_value_usd}.
+#'
+#' @return Portfolio output with one row per input portfolio row, keeping sector/technology.
+#' @export
+aggregate_simple_portfolio_results_row_level <- function(portfolio_results_detailed) {
+  id_cols <- c("company_id", "company_name", "country_iso2", "sector", "technology", "term", "loss_given_default")
+  id_cols <- id_cols[id_cols %in% colnames(portfolio_results_detailed)]
+
+  portfolio_results_detailed |>
+    dplyr::group_by(.data$.portfolio_index) |>
+    dplyr::summarise(
+      dplyr::across(dplyr::all_of(id_cols), dplyr::first),
+      exposure_value_usd = dplyr::first(.data$exposure_value_usd),
+      exposure_loss_shock_usd = if (all(is.na(.data$exposure_share_loss_usd))) NA_real_ else sum(.data$exposure_share_loss_usd, na.rm = TRUE),
+      expected_loss_baseline = if (all(is.na(.data$expected_loss_baseline))) NA_real_ else sum(.data$expected_loss_baseline, na.rm = TRUE),
+      expected_loss_shock = if (all(is.na(.data$expected_loss_shock))) NA_real_ else sum(.data$expected_loss_shock, na.rm = TRUE),
+      expected_loss_difference = if (all(is.na(.data$expected_loss_difference))) NA_real_ else sum(.data$expected_loss_difference, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      exposure_change_percent = dplyr::if_else(
+        is.na(.data$exposure_value_usd) | .data$exposure_value_usd == 0,
+        NA_real_,
+        .data$exposure_loss_shock_usd / .data$exposure_value_usd
+      )
+    ) |>
+    dplyr::relocate("exposure_change_percent", .after = "exposure_loss_shock_usd")
+}
+
+
 #' Aggregate simple portfolio input rows
 #'
 #' @param portfolio_data A simple portfolio dataframe.
@@ -324,16 +527,32 @@ aggregate_trisk_outputs_simple <- function(npv_results, pd_results) {
 
 #' Join simple portfolio to aggregated TRISK outputs
 #'
-#' @param portfolio_data Aggregated simple portfolio.
+#' @description
+#' Joins the portfolio to the aggregated TRISK outputs. A company-level (simple)
+#' portfolio keys only on \code{company_id} and \code{term}, so a single loan
+#' fans out across the company's technologies (exposure is later split by NPV
+#' share). A technology-resolved (row-level) portfolio that already carries
+#' \code{sector}/\code{technology} ALSO keys on those columns, so each loan row
+#' matches only its own \code{(sector, technology)} TRISK row. Keying on them
+#' additionally prevents the silent \code{sector.x}/\code{sector.y} column
+#' collision that previously collapsed expected loss to one value per debtor.
+#'
+#' @param portfolio_data Simple or technology-resolved portfolio.
 #' @param trisk_agg Aggregated TRISK outputs.
 #'
 #' @return Joined dataframe at company/term/lgd/sector/technology level.
 #' @export
 join_simple_portfolio_to_trisk <- function(portfolio_data, trisk_agg) {
+  join_keys <- c("company_id", "term")
+  for (k in c("sector", "technology")) {
+    if (k %in% colnames(portfolio_data) && k %in% colnames(trisk_agg)) {
+      join_keys <- c(join_keys, k)
+    }
+  }
   portfolio_data |>
     dplyr::left_join(
       trisk_agg,
-      by = c("company_id", "term"),
+      by = join_keys,
       relationship = "many-to-many"
     )
 }

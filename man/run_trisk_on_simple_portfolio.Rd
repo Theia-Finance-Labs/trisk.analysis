@@ -66,4 +66,12 @@ and \code{loss_given_default}. No \code{country_iso2} is required; companies
 are matched to assets by \code{company_id} across all countries.
 Reuses the same TRISK run and join logic as \code{\link{run_trisk_on_portfolio}},
 with join keys \code{company_id} and \code{term}.
+
+If the portfolio is already technology-resolved (it additionally carries
+non-empty \code{sector}, \code{technology} and \code{country_iso2}), each loan
+row is matched, joined and exposure-allocated AT its own \code{(sector,
+technology)} grain: the join keys also include \code{sector}/\code{technology}
+and the debtor exposure is split across its technologies by baseline-NPV share
+(\code{\link{add_exposure_share_from_npv_row_level}}). This keeps expected loss
+distinct across a debtor's technologies instead of collapsing it to one value.
 }
