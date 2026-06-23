@@ -170,16 +170,17 @@ shocks with your own PD/EL to get climate-adjusted expected loss.</li>
 <span><span class="co">#&gt; -- Calculating credit risk.</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">portfolio_results</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 10</span></span></span>
-<span><span class="co">#&gt;   company_id company_name  term loss_given_default exposure_value_usd</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 101        <span style="color: #BB0000;">NA</span>               3                0.7            1<span style="text-decoration: underline;">839</span>267</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 102        <span style="color: #BB0000;">NA</span>               1                0.7            6<span style="text-decoration: underline;">227</span>364</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 103        <span style="color: #BB0000;">NA</span>               5                0.5            3<span style="text-decoration: underline;">728</span>364</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 104        <span style="color: #BB0000;">NA</span>               4                0.4            9<span style="text-decoration: underline;">263</span>702</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 5 more variables: exposure_loss_shock_usd &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   exposure_change_percent &lt;dbl&gt;, expected_loss_baseline &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   expected_loss_shock &lt;dbl&gt;, expected_loss_difference &lt;dbl&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 13</span></span></span>
+<span><span class="co">#&gt;   company_id company_name country_iso2 sector  technology     term</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 101        <span style="color: #BB0000;">NA</span>           DE           Oil&amp;Gas Gas               3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 102        <span style="color: #BB0000;">NA</span>           DE           Coal    Coal              1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 103        <span style="color: #BB0000;">NA</span>           DE           Oil&amp;Gas Gas               5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 104        <span style="color: #BB0000;">NA</span>           DE           Power   RenewablesCap     4</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 7 more variables: loss_given_default &lt;dbl&gt;, exposure_value_usd &lt;int&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   exposure_loss_shock_usd &lt;dbl&gt;, exposure_change_percent &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   expected_loss_baseline &lt;dbl&gt;, expected_loss_shock &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   expected_loss_difference &lt;dbl&gt;</span></span></span></code></pre></div>
 <p>Each input row comes back with its climate-shocked exposure loss and
 expected loss alongside the original exposure.</p>
 <div class="section level3">

@@ -99,16 +99,17 @@ results <- run_trisk_on_simple_portfolio(
 #> -- Calculating credit risk.
 
 head(results$portfolio_results)
-#> # A tibble: 4 × 10
-#>   company_id company_name  term loss_given_default exposure_value_usd
-#>   <chr>      <lgl>        <int>              <dbl>              <int>
-#> 1 101        NA               3                0.7            1839267
-#> 2 102        NA               1                0.7            6227364
-#> 3 103        NA               5                0.5            3728364
-#> 4 104        NA               4                0.4            9263702
-#> # ℹ 5 more variables: exposure_loss_shock_usd <dbl>,
-#> #   exposure_change_percent <dbl>, expected_loss_baseline <dbl>,
-#> #   expected_loss_shock <dbl>, expected_loss_difference <dbl>
+#> # A tibble: 4 × 13
+#>   company_id company_name country_iso2 sector  technology     term
+#>   <chr>      <lgl>        <chr>        <chr>   <chr>         <int>
+#> 1 101        NA           DE           Oil&Gas Gas               3
+#> 2 102        NA           DE           Coal    Coal              1
+#> 3 103        NA           DE           Oil&Gas Gas               5
+#> 4 104        NA           DE           Power   RenewablesCap     4
+#> # ℹ 7 more variables: loss_given_default <dbl>, exposure_value_usd <int>,
+#> #   exposure_loss_shock_usd <dbl>, exposure_change_percent <dbl>,
+#> #   expected_loss_baseline <dbl>, expected_loss_shock <dbl>,
+#> #   expected_loss_difference <dbl>
 ```
 
 Each input row comes back with its climate-shocked exposure loss and

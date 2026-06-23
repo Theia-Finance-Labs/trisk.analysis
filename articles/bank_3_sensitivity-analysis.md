@@ -105,12 +105,12 @@ knitr::kable(head(sa_base$pd[, c("run_id", "company_id", "sector", "term",
 
 | run_id | company_id | sector | term | pd_baseline | pd_shock |
 |:---|:---|:---|---:|---:|---:|
-| 156f557a-52ef-4eb5-9bfc-9583f5749135 | 101 | Oil&Gas | 1 | 0.0000000 | 0.0000000 |
-| 156f557a-52ef-4eb5-9bfc-9583f5749135 | 101 | Oil&Gas | 2 | 0.0000000 | 0.0000013 |
-| 156f557a-52ef-4eb5-9bfc-9583f5749135 | 101 | Oil&Gas | 3 | 0.0000005 | 0.0000562 |
-| 156f557a-52ef-4eb5-9bfc-9583f5749135 | 101 | Oil&Gas | 4 | 0.0000102 | 0.0003802 |
-| 156f557a-52ef-4eb5-9bfc-9583f5749135 | 101 | Oil&Gas | 5 | 0.0000640 | 0.0012188 |
-| 156f557a-52ef-4eb5-9bfc-9583f5749135 | 101 | Oil&Gas | 6 | 0.0002202 | 0.0026780 |
+| 09308883-64d9-4802-abad-499bb02c01ac | 101 | Oil&Gas | 1 | 0.0000000 | 0.0000000 |
+| 09308883-64d9-4802-abad-499bb02c01ac | 101 | Oil&Gas | 2 | 0.0000000 | 0.0000013 |
+| 09308883-64d9-4802-abad-499bb02c01ac | 101 | Oil&Gas | 3 | 0.0000005 | 0.0000562 |
+| 09308883-64d9-4802-abad-499bb02c01ac | 101 | Oil&Gas | 4 | 0.0000102 | 0.0003802 |
+| 09308883-64d9-4802-abad-499bb02c01ac | 101 | Oil&Gas | 5 | 0.0000640 | 0.0012188 |
+| 09308883-64d9-4802-abad-499bb02c01ac | 101 | Oil&Gas | 6 | 0.0002202 | 0.0026780 |
 
 ## Sweeping any model parameter
 
@@ -197,9 +197,9 @@ knitr::kable(sa_param$params[, c("run_id", param, "baseline_scenario", "target_s
 
 | run_id | discount_rate | baseline_scenario | target_scenario |
 |:---|---:|:---|:---|
-| 39de9128-69a5-4363-af4b-c81b059afeaa | 0.07 | NGFS2024GCAM_CP | NGFS2024GCAM_NZ2050 |
-| ba4e3835-be80-4e2f-874b-790212cd932c | 0.09 | NGFS2024GCAM_CP | NGFS2024GCAM_NZ2050 |
-| 392f8849-22d0-44dd-aae6-02330fb27b4d | 0.11 | NGFS2024GCAM_CP | NGFS2024GCAM_NZ2050 |
+| e810cf8c-fc78-485f-af2e-755331fa95b1 | 0.07 | NGFS2024GCAM_CP | NGFS2024GCAM_NZ2050 |
+| 025b3eae-86b3-45fe-b821-5558885fffd7 | 0.09 | NGFS2024GCAM_CP | NGFS2024GCAM_NZ2050 |
+| 93a78618-a4ca-429b-9337-869f583fd5e7 | 0.11 | NGFS2024GCAM_CP | NGFS2024GCAM_NZ2050 |
 
 A higher discount rate shrinks the present value of distant cash flows,
 so it lowers both the baseline and the shock NPV. Because the transition

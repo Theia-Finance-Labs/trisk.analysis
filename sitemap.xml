@@ -12,6 +12,7 @@
 <url><loc>/reference/TRISK_PLOT_THEME_FUNC.html</loc></url>
 <url><loc>/reference/TRISK_SECTOR_PALETTE.html</loc></url>
 <url><loc>/reference/add_exposure_share_from_npv.html</loc></url>
+<url><loc>/reference/add_exposure_share_from_npv_row_level.html</loc></url>
 <url><loc>/reference/aggregate_el_integration.html</loc></url>
 <url><loc>/reference/aggregate_facts.html</loc></url>
 <url><loc>/reference/aggregate_facts_portfolio.html</loc></url>
@@ -19,6 +20,7 @@
 <url><loc>/reference/aggregate_pd_integration.html</loc></url>
 <url><loc>/reference/aggregate_simple_portfolio.html</loc></url>
 <url><loc>/reference/aggregate_simple_portfolio_results.html</loc></url>
+<url><loc>/reference/aggregate_simple_portfolio_results_row_level.html</loc></url>
 <url><loc>/reference/aggregate_trajectories_facts.html</loc></url>
 <url><loc>/reference/aggregate_trisk_outputs_simple.html</loc></url>
 <url><loc>/reference/build_trisk_run_meta.html</loc></url>

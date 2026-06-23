@@ -46,6 +46,9 @@ metrics.
   : Compute value-change and expected-loss metrics on exposure shares
 - [`add_exposure_share_from_npv()`](add_exposure_share_from_npv.md) :
   Compute exposure shares from baseline NPV
+- [`add_exposure_share_from_npv_row_level()`](add_exposure_share_from_npv_row_level.md)
+  : Allocate exposure across a technology-resolved portfolio by NPV
+  share
 - [`join_trisk_outputs_to_portfolio()`](join_trisk_outputs_to_portfolio.md)
   : Join TRISK Outputs to Portfolio
 - [`join_simple_portfolio_to_trisk()`](join_simple_portfolio_to_trisk.md)
@@ -63,6 +66,9 @@ Roll up firm-level facts to portfolio and sector aggregates.
   Aggregate simple portfolio input rows
 - [`aggregate_simple_portfolio_results()`](aggregate_simple_portfolio_results.md)
   : Aggregate simple portfolio tech details back to input-row shape
+- [`aggregate_simple_portfolio_results_row_level()`](aggregate_simple_portfolio_results_row_level.md)
+  : Aggregate technology-resolved portfolio details back to input-row
+  shape
 - [`aggregate_trajectories_facts()`](aggregate_trajectories_facts.md) :
   Aggregate numerical trajectories columns
 - [`aggregate_trisk_outputs_simple()`](aggregate_trisk_outputs_simple.md)

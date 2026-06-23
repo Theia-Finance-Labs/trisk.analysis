@@ -250,12 +250,12 @@ str(run_meta)
 #> List of 6
 #>  $ baseline_scenario: chr "NGFS2024GCAM_CP"
 #>  $ target_scenario  : chr "NGFS2024GCAM_NZ2050"
-#>  $ run_id           : chr "a3c5cd24-8ed1-43a6-9986-55ddf2843f0b"
+#>  $ run_id           : chr "f133d2c8-480d-4e70-a92d-2dcbb2cae628"
 #>  $ trisk_args       :List of 1
 #>   ..$ scenario_geography: chr "Global"
 #>  $ package_versions : Named chr [1:2] "1.2.3" "2.6.1"
 #>   ..- attr(*, "names")= chr [1:2] "trisk.analysis" "trisk.model"
-#>  $ created_at       : POSIXct[1:1], format: "2026-06-18 19:50:21"
+#>  $ created_at       : POSIXct[1:1], format: "2026-06-23 17:53:36"
 ```
 
 #### Integrate PD — three methods

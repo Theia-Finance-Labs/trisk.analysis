@@ -491,12 +491,12 @@ The aggregated NPV table drops the `country_iso2` column:
 
 | run_id | company_id | asset_id | company_name | asset_name | sector | technology | net_present_value_baseline | net_present_value_shock | net_present_value_difference | net_present_value_change |
 |:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|
-| b20f1d47-a228-4c86-8d1a-0b103a6acedf | 101 | 101 | Company 1 | Company 1 | Oil&Gas | Gas | 33477.77 | 11766.86 | -21710.91 | -0.6485171 |
-| b20f1d47-a228-4c86-8d1a-0b103a6acedf | 102 | 102 | Company 2 | Company 2 | Coal | Coal | 8800418.66 | 3639454.38 | -5160964.28 | -0.5864453 |
-| b20f1d47-a228-4c86-8d1a-0b103a6acedf | 103 | 103 | Company 3 | Company 3 | Oil&Gas | Gas | 17134142.10 | 8052294.99 | -9081847.11 | -0.5300439 |
-| b20f1d47-a228-4c86-8d1a-0b103a6acedf | 104 | 104 | Company 4 | Company 4 | Power | RenewablesCap | 89669830.81 | 126997382\.67 | 37327551.87 | 0.4162777 |
-| b20f1d47-a228-4c86-8d1a-0b103a6acedf | 105 | 105 | Company 5 | Company 5 | Power | CoalCap | 40948985.84 | 11763163.10 | -29185822.74 | -0.7127362 |
-| b20f1d47-a228-4c86-8d1a-0b103a6acedf | 105 | 105 | Company 5 | Company 5 | Power | OilCap | 5072527.77 | 1468208.85 | -3604318.93 | -0.7105568 |
+| 6f392362-0ec9-4bb1-81d6-218119ae23a0 | 101 | 101 | Company 1 | Company 1 | Oil&Gas | Gas | 33477.77 | 11766.86 | -21710.91 | -0.6485171 |
+| 6f392362-0ec9-4bb1-81d6-218119ae23a0 | 102 | 102 | Company 2 | Company 2 | Coal | Coal | 8800418.66 | 3639454.38 | -5160964.28 | -0.5864453 |
+| 6f392362-0ec9-4bb1-81d6-218119ae23a0 | 103 | 103 | Company 3 | Company 3 | Oil&Gas | Gas | 17134142.10 | 8052294.99 | -9081847.11 | -0.5300439 |
+| 6f392362-0ec9-4bb1-81d6-218119ae23a0 | 104 | 104 | Company 4 | Company 4 | Power | RenewablesCap | 89669830.81 | 126997382\.67 | 37327551.87 | 0.4162777 |
+| 6f392362-0ec9-4bb1-81d6-218119ae23a0 | 105 | 105 | Company 5 | Company 5 | Power | CoalCap | 40948985.84 | 11763163.10 | -29185822.74 | -0.7127362 |
+| 6f392362-0ec9-4bb1-81d6-218119ae23a0 | 105 | 105 | Company 5 | Company 5 | Power | OilCap | 5072527.77 | 1468208.85 | -3604318.93 | -0.7105568 |
 
 ### Adding a carbon tax
 
@@ -570,7 +570,7 @@ is the transition value-at-risk for that asset.
 
 str(npv_results)
 #> tibble [7 × 12] (S3: tbl_df/tbl/data.frame)
-#>  $ run_id                      : chr [1:7] "78297117-ed70-410a-af24-83c5b18d785e" "78297117-ed70-410a-af24-83c5b18d785e" "78297117-ed70-410a-af24-83c5b18d785e" "78297117-ed70-410a-af24-83c5b18d785e" ...
+#>  $ run_id                      : chr [1:7] "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" ...
 #>  $ company_id                  : chr [1:7] "101" "102" "103" "104" ...
 #>  $ asset_id                    : chr [1:7] "101" "102" "103" "104" ...
 #>  $ company_name                : chr [1:7] "Company 1" "Company 2" "Company 3" "Company 4" ...
@@ -586,12 +586,12 @@ str(npv_results)
 
 | run_id | company_id | asset_id | company_name | asset_name | sector | technology | country_iso2 | net_present_value_baseline | net_present_value_shock | net_present_value_difference | net_present_value_change |
 |:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|
-| 78297117-ed70-410a-af24-83c5b18d785e | 101 | 101 | Company 1 | Company 1 | Oil&Gas | Gas | DE | 33477.77 | 11766.86 | -21710.91 | -0.6485171 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 102 | 102 | Company 2 | Company 2 | Coal | Coal | DE | 8800418.66 | 3639454.38 | -5160964.28 | -0.5864453 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 103 | 103 | Company 3 | Company 3 | Oil&Gas | Gas | DE | 17134142.10 | 8052294.99 | -9081847.11 | -0.5300439 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 104 | 104 | Company 4 | Company 4 | Power | RenewablesCap | DE | 89669830.81 | 126997382\.67 | 37327551.87 | 0.4162777 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 105 | 105 | Company 5 | Company 5 | Power | CoalCap | DE | 40948985.84 | 11763163.10 | -29185822.74 | -0.7127362 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 105 | 105 | Company 5 | Company 5 | Power | OilCap | DE | 5072527.77 | 1468208.85 | -3604318.93 | -0.7105568 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | 101 | Company 1 | Company 1 | Oil&Gas | Gas | DE | 33477.77 | 11766.86 | -21710.91 | -0.6485171 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 102 | 102 | Company 2 | Company 2 | Coal | Coal | DE | 8800418.66 | 3639454.38 | -5160964.28 | -0.5864453 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 103 | 103 | Company 3 | Company 3 | Oil&Gas | Gas | DE | 17134142.10 | 8052294.99 | -9081847.11 | -0.5300439 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 104 | 104 | Company 4 | Company 4 | Power | RenewablesCap | DE | 89669830.81 | 126997382\.67 | 37327551.87 | 0.4162777 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 105 | 105 | Company 5 | Company 5 | Power | CoalCap | DE | 40948985.84 | 11763163.10 | -29185822.74 | -0.7127362 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 105 | 105 | Company 5 | Company 5 | Power | OilCap | DE | 5072527.77 | 1468208.85 | -3604318.93 | -0.7105568 |
 
 ### PD results
 
@@ -608,7 +608,7 @@ default risk to feed into credit models.
 
 str(pd_results)
 #> tibble [140 × 7] (S3: tbl_df/tbl/data.frame)
-#>  $ run_id      : chr [1:140] "78297117-ed70-410a-af24-83c5b18d785e" "78297117-ed70-410a-af24-83c5b18d785e" "78297117-ed70-410a-af24-83c5b18d785e" "78297117-ed70-410a-af24-83c5b18d785e" ...
+#>  $ run_id      : chr [1:140] "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" ...
 #>  $ company_id  : chr [1:140] "101" "101" "101" "101" ...
 #>  $ company_name: chr [1:140] "Company 1" "Company 1" "Company 1" "Company 1" ...
 #>  $ sector      : chr [1:140] "Oil&Gas" "Oil&Gas" "Oil&Gas" "Oil&Gas" ...
@@ -619,12 +619,12 @@ str(pd_results)
 
 | run_id | company_id | company_name | sector | term | pd_baseline | pd_shock |
 |:---|:---|:---|:---|---:|---:|---:|
-| 78297117-ed70-410a-af24-83c5b18d785e | 101 | Company 1 | Oil&Gas | 1 | 0.0000000 | 0.0000000 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 101 | Company 1 | Oil&Gas | 2 | 0.0000000 | 0.0000013 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 101 | Company 1 | Oil&Gas | 3 | 0.0000005 | 0.0000562 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 101 | Company 1 | Oil&Gas | 4 | 0.0000102 | 0.0003802 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 101 | Company 1 | Oil&Gas | 5 | 0.0000640 | 0.0012188 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 101 | Company 1 | Oil&Gas | 6 | 0.0002202 | 0.0026780 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | Oil&Gas | 1 | 0.0000000 | 0.0000000 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | Oil&Gas | 2 | 0.0000000 | 0.0000013 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | Oil&Gas | 3 | 0.0000005 | 0.0000562 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | Oil&Gas | 4 | 0.0000102 | 0.0003802 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | Oil&Gas | 5 | 0.0000640 | 0.0012188 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | Oil&Gas | 6 | 0.0002202 | 0.0026780 |
 
 ### Company trajectories
 
@@ -654,7 +654,7 @@ production collapses while its baseline holds.
 
 str(company_trajectories)
 #> tibble [203 × 23] (S3: tbl_df/tbl/data.frame)
-#>  $ run_id                                  : chr [1:203] "78297117-ed70-410a-af24-83c5b18d785e" "78297117-ed70-410a-af24-83c5b18d785e" "78297117-ed70-410a-af24-83c5b18d785e" "78297117-ed70-410a-af24-83c5b18d785e" ...
+#>  $ run_id                                  : chr [1:203] "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" ...
 #>  $ asset_id                                : chr [1:203] "101" "101" "101" "101" ...
 #>  $ asset_name                              : chr [1:203] "Company 1" "Company 1" "Company 1" "Company 1" ...
 #>  $ company_id                              : chr [1:203] "101" "101" "101" "101" ...
@@ -681,12 +681,12 @@ str(company_trajectories)
 
 | run_id | asset_id | asset_name | company_id | company_name | country_iso2 | sector | technology | year | production_plan_company_technology | production_baseline_scenario | production_target_scenario | production_shock_scenario | pd | net_profit_margin | debt_equity_ratio | volatility | scenario_price_baseline | price_shock_scenario | net_profits_baseline_scenario | net_profits_shock_scenario | discounted_net_profits_baseline_scenario | discounted_net_profits_shock_scenario |
 |:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 78297117-ed70-410a-af24-83c5b18d785e | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2023 | 5423 | 5423.000 | 5423.000 | 5423.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.961945 | 5.961945 | 2468.656 | 2468.656 | 2468.656 | 2468.656 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2024 | 6200 | 6200.000 | 5367.535 | 6200.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.984491 | 5.984491 | 2833.035 | 2833.035 | 2599.115 | 2599.115 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2025 | 7400 | 7400.000 | 5312.069 | 7400.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 6.007036 | 6.007036 | 3394.103 | 3394.103 | 2856.749 | 2856.749 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2026 | 7800 | 7800.000 | 5151.642 | 7800.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.982947 | 5.982947 | 3563.221 | 3563.221 | 2751.461 | 2751.461 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2027 | 8600 | 8600.000 | 4991.215 | 8600.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.958857 | 5.958857 | 3912.861 | 3912.861 | 2771.970 | 2771.970 |
-| 78297117-ed70-410a-af24-83c5b18d785e | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2028 | NA | 8636.001 | 4830.787 | 8636.001 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.934767 | 5.934767 | 3913.357 | 3913.357 | 2543.413 | 2543.413 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2023 | 5423 | 5423.000 | 5423.000 | 5423.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.961945 | 5.961945 | 2468.656 | 2468.656 | 2468.656 | 2468.656 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2024 | 6200 | 6200.000 | 5367.535 | 6200.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.984491 | 5.984491 | 2833.035 | 2833.035 | 2599.115 | 2599.115 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2025 | 7400 | 7400.000 | 5312.069 | 7400.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 6.007036 | 6.007036 | 3394.103 | 3394.103 | 2856.749 | 2856.749 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2026 | 7800 | 7800.000 | 5151.642 | 7800.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.982947 | 5.982947 | 3563.221 | 3563.221 | 2751.461 | 2751.461 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2027 | 8600 | 8600.000 | 4991.215 | 8600.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.958857 | 5.958857 | 3912.861 | 3912.861 | 2771.970 | 2771.970 |
+| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2028 | NA | 8636.001 | 4830.787 | 8636.001 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.934767 | 5.934767 | 3913.357 | 3913.357 | 2543.413 | 2543.413 |
 
 ## Caveats
 

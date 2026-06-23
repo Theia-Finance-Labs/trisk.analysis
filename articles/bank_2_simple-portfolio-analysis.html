@@ -94,6 +94,20 @@ bring company exposures, terms, and loss-given-default (no
 each loan’s exposure across the company’s technologies for you. The
 per-technology results feed the equity- (NPV, exposure) and credit-risk
 (PD, expected-loss) plots directly.</p>
+<blockquote>
+<p><strong>A loan is company-level.</strong> Give one row per loan with
+a company-level exposure (no <code>sector</code> or
+<code>technology</code> column). TRISK reads each business line from the
+asset data, computes a separate NPV path per technology, and allocates
+the loan’s exposure across them by baseline-NPV share. Probability of
+default is modelled at the company/sector level, so a debtor’s
+technologies share one PD and therefore one percentage change in
+expected loss, by design - the per-technology variation lives in the NPV
+and exposure split, not in PD. A portfolio that arrives already split
+into separate per-technology rows is de-duplicated back to the single
+company loan (and ambiguous inputs, such as a half-filled
+sector/technology, are flagged), so exposure is not double-counted.</p>
+</blockquote>
 </div>
 <div class="section level2">
 <h2 id="inputs">Inputs<a class="anchor" aria-label="anchor" href="#inputs"></a>

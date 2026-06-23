@@ -2,10 +2,22 @@
 
 Runs the TRISK model on a simple portfolio that has only `company_id`,
 `company_name`, `exposure_value_usd`, `term`, and `loss_given_default`.
-No `country_iso2` is required; companies are matched to assets by
-`company_id` across all countries. Reuses the same TRISK run and join
-logic as [`run_trisk_on_portfolio`](run_trisk_on_portfolio.md), with
-join keys `company_id` and `term`.
+In this company-level shape no `country_iso2` is required; companies are
+matched to assets by `company_id` across all countries. Reuses the same
+TRISK run and join logic as
+[`run_trisk_on_portfolio`](run_trisk_on_portfolio.md), with join keys
+`company_id` and `term`.
+
+If the portfolio is already technology-resolved (it additionally carries
+non-NA `sector`, `technology` and `country_iso2` on every row),
+`country_iso2` becomes required (it keys the technology-grain asset
+match), and each loan row is matched, joined and exposure-allocated AT
+its own `(sector, technology)` grain: the join keys also include
+`sector`/`technology` and the debtor exposure is split across its
+technologies by baseline-NPV share
+([`add_exposure_share_from_npv_row_level`](add_exposure_share_from_npv_row_level.md)).
+This keeps expected loss distinct across a debtor's technologies instead
+of collapsing it to one value.
 
 ## Usage
 
