@@ -57,6 +57,7 @@ reference:
   - compute_analysis_metrics
   - compute_simple_portfolio_metrics
   - add_exposure_share_from_npv
+  - add_exposure_share_from_npv_row_level
   - join_trisk_outputs_to_portfolio
   - join_simple_portfolio_to_trisk
 
@@ -67,6 +68,7 @@ reference:
   - aggregate_pd_integration
   - aggregate_simple_portfolio
   - aggregate_simple_portfolio_results
+  - aggregate_simple_portfolio_results_row_level
   - aggregate_trajectories_facts
   - aggregate_trisk_outputs_simple
 
