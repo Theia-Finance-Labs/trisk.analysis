@@ -7,7 +7,7 @@
 join_simple_portfolio_to_trisk(portfolio_data, trisk_agg)
 }
 \arguments{
-\item{portfolio_data}{Aggregated simple portfolio.}
+\item{portfolio_data}{Simple or technology-resolved portfolio.}
 
 \item{trisk_agg}{Aggregated TRISK outputs.}
 }
@@ -15,5 +15,12 @@ join_simple_portfolio_to_trisk(portfolio_data, trisk_agg)
 Joined dataframe at company/term/lgd/sector/technology level.
 }
 \description{
-Join simple portfolio to aggregated TRISK outputs
+Joins the portfolio to the aggregated TRISK outputs. A company-level (simple)
+portfolio keys only on \code{company_id} and \code{term}, so a single loan
+fans out across the company's technologies (exposure is later split by NPV
+share). A technology-resolved (row-level) portfolio that already carries
+\code{sector}/\code{technology} ALSO keys on those columns, so each loan row
+matches only its own \code{(sector, technology)} TRISK row. Keying on them
+additionally prevents the silent \code{sector.x}/\code{sector.y} column
+collision that previously collapsed expected loss to one value per debtor.
 }

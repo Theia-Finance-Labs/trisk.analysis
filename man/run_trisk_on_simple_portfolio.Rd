@@ -62,8 +62,19 @@ A named list with:
 \description{
 Runs the TRISK model on a simple portfolio that has only
 \code{company_id}, \code{company_name}, \code{exposure_value_usd}, \code{term},
-and \code{loss_given_default}. No \code{country_iso2} is required; companies
-are matched to assets by \code{company_id} across all countries.
+and \code{loss_given_default}. In this company-level shape no
+\code{country_iso2} is required; companies are matched to assets by
+\code{company_id} across all countries.
 Reuses the same TRISK run and join logic as \code{\link{run_trisk_on_portfolio}},
 with join keys \code{company_id} and \code{term}.
+
+If the portfolio is already technology-resolved (it additionally carries
+non-NA \code{sector}, \code{technology} and \code{country_iso2} on every row),
+\code{country_iso2} becomes required (it keys the technology-grain asset
+match), and each loan
+row is matched, joined and exposure-allocated AT its own \code{(sector,
+technology)} grain: the join keys also include \code{sector}/\code{technology}
+and the debtor exposure is split across its technologies by baseline-NPV share
+(\code{\link{add_exposure_share_from_npv_row_level}}). This keeps expected loss
+distinct across a debtor's technologies instead of collapsing it to one value.
 }
