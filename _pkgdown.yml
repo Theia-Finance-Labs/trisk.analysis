@@ -21,6 +21,8 @@ articles:
   - bank_2_simple-portfolio-analysis
   - bank_3_sensitivity-analysis
   - bank_4_pd-el-integration
+  - bank_5_scenario-kpi-pack
+  - bank_6_lgd-modelling
 
 # Future series (e.g. equity analysis) get their own group here:
 # - title: Equity workflow

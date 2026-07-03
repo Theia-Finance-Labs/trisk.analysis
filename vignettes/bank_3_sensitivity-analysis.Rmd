@@ -422,7 +422,9 @@ Run that integration on whichever variant you care about here — a given shock
 year, IAM, ambition tier, or model parameter — to get its bank-impact summary in
 basis points. Keeping the integration in one place is deliberate: this vignette
 stays focused on *how results move*, and `pd-el-integration` owns *how that
-becomes expected loss*.
+becomes expected loss*. To run that translation across a whole scenario suite
+at once — one KPI row per scenario, committee-ready —
+[`scenario-kpi-pack`](bank_5_scenario-kpi-pack.html) wraps exactly that loop.
 
 # See also
 

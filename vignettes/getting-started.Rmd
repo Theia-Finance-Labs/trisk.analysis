@@ -57,6 +57,10 @@ into your own expected loss. Work through them in order:
    how results move across baselines and shock scenarios.
 4. `vignette("bank_4_pd-el-integration")` — blend TRISK shocks with your own
    PD/EL to get climate-adjusted expected loss.
+5. `vignette("bank_5_scenario-kpi-pack")` — run the book under a suite of
+   scenarios and stack the PD/EL KPIs into a committee-ready panel.
+6. `vignette("bank_6_lgd-modelling")` — populate downturn / PD-conditional
+   LGDs and feed the re-populated portfolio back through the pipeline.
 
 # A first run
 

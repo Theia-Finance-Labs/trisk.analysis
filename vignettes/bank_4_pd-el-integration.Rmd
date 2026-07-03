@@ -601,7 +601,9 @@ whole "change" in credit risk, which is a proxy, not the IFRS 9 definition.
 - **Static LGD (L1).** The transition shock moves PD and NPV, but
   `loss_given_default` is held constant — there is no downturn/stress LGD. EL
   changes here reflect PD/value effects only; if your framework uses
-  scenario-conditional or downturn LGD, apply it separately.
+  scenario-conditional or downturn LGD, apply it separately —
+  [`lgd-modelling`](bank_6_lgd-modelling.html) shows two methodologies and
+  writes the re-populated portfolio file back for this workflow.
 - **Geography filtering drops out-of-region assets (G1).** With
   `scenario_geography` other than `"Global"`, the model keeps only assets in the
   selected region(s); out-of-region assets are excluded from the run silently.
@@ -621,3 +623,7 @@ whole "change" in credit risk, which is a proxy, not the IFRS 9 definition.
 - `inputs-and-outputs` — the input files and output schema in detail.
 - `simple-portfolio-analysis` — building and running a portfolio.
 - `sensitivity-analysis` — varying scenarios and parameters.
+- `scenario-kpi-pack` — this integration repeated across a scenario suite,
+  stacked into a committee panel.
+- `lgd-modelling` — populating downturn / PD-conditional LGDs for this
+  workflow.
