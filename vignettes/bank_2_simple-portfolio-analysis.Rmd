@@ -51,17 +51,14 @@ credit-risk (PD, expected-loss) plots directly.
 > [Inputs and outputs](bank_1_inputs-and-outputs.html) for `setup_trisk_inputs()`
 > and the `trisk_inputs/` folder convention.
 
-The simple runner needs the four TRISK model inputs, shipped as test data in the
-`trisk.model` package:
+The simple runner needs the four TRISK model inputs, bundled with
+`trisk.analysis` as mock data (fictional obligors on real NGFS 2024 pathways):
 
 ```{r}
-assets_testdata <- read.csv(system.file("testdata", "assets_testdata.csv", package = "trisk.model", mustWork = TRUE))
-# NGFS 2024 scenarios start in 2023; the bundled assets reach back to 2022 and
-# TRISK errors on assets outside the scenario window, so scope to 2023 onward.
-assets_testdata <- assets_testdata[assets_testdata$production_year >= 2023, ]
-scenarios_testdata <- read.csv(system.file("testdata", "scenarios_testdata.csv", package = "trisk.model", mustWork = TRUE))
-financial_features_testdata <- read.csv(system.file("testdata", "financial_features_testdata.csv", package = "trisk.model", mustWork = TRUE))
-ngfs_carbon_price_testdata <- read.csv(system.file("testdata", "ngfs_carbon_price_testdata.csv", package = "trisk.model", mustWork = TRUE))
+assets_testdata <- read.csv(system.file("testdata", "mock_assets.csv", package = "trisk.analysis", mustWork = TRUE))
+scenarios_testdata <- read.csv(system.file("testdata", "mock_scenarios.csv", package = "trisk.analysis", mustWork = TRUE))
+financial_features_testdata <- read.csv(system.file("testdata", "mock_financial_features.csv", package = "trisk.analysis", mustWork = TRUE))
+ngfs_carbon_price_testdata <- read.csv(system.file("testdata", "mock_ngfs_carbon_price.csv", package = "trisk.analysis", mustWork = TRUE))
 ```
 
 They also share the same scenario settings — a baseline and a target scenario,
@@ -85,14 +82,41 @@ The portfolio schema is covered in the example below.
 - `term`
 - `loss_given_default`
 
-No `country_iso2` is required. Load the bundled simple portfolio:
+No `country_iso2` is required. Load the bundled mock loan book — nine loans to
+eight obligors (one obligor, Rhenus Energie, carries two loans at different
+terms, as real books do):
 
 ```{r}
 simple_portfolio <- read.csv(
-  system.file("testdata", "simple_portfolio.csv", package = "trisk.analysis", mustWork = TRUE)
+  system.file("testdata", "mock_portfolio.csv", package = "trisk.analysis", mustWork = TRUE)
 )
 simple_portfolio
 ```
+
+## Coverage: what share of the book does TRISK see?
+
+Before running the model, confirm the model can see the book. Coverage is the
+first slide any validation committee asks for, and unmatched counterparties are
+the top real-world failure: a `company_id` with no row in the asset (or
+financial) data is silently absent from every result downstream. Run the check
+*before* the model — `trisk_coverage_report()` warns whenever coverage falls
+short of 100%:
+
+```{r}
+coverage <- trisk_coverage_report(simple_portfolio, assets_testdata, financial_features_testdata)
+knitr::kable(coverage$summary)
+```
+
+Per obligor — which side of the join fails, and whether the loan is runnable:
+
+```{r}
+knitr::kable(coverage$by_company)
+```
+
+On the mock book coverage is 100%: all eight obligors match both the asset and
+financial data, so every loan reaches the model. A number below 100% means the
+excluded exposure is silently unstressed — portfolio-level results speak only
+for the covered share, so reconcile the unmatched names before quoting them.
 
 Run the model:
 
@@ -202,9 +226,9 @@ as a share of baseline NPV value and as a share of exposure (EAD) — with
 technologies rendered as shades of the sector's colour (darkest = most
 carbon-intensive). The two bases can disagree: a technology can be a large share
 of *value* yet a small share of *exposure* (or the reverse), so reporting only
-one basis can mislead the credit read. On a small bundled book a sector may
-resolve to a single technology; richer multi-technology counterparties fill the
-mix out.
+one basis can mislead the credit read. The mock book's obligors carry two to
+five technologies each (coal, gas, hydro, oil and renewables capacity), so the
+mix and its value-vs-exposure gaps are visible directly.
 
 ```{r fig.width=8, fig.height=5}
 pipeline_trisk_tech_mix(npv_analysis)

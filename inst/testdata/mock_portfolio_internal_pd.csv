@@ -1,0 +1,10 @@
+company_id,company_name,exposure_value_usd,term,loss_given_default,internal_pd
+101,Vistula Power & Lignite SA,12400000,3,0.45,0.02
+102,Rhenus Energie AG,24700000,2,0.4,0.03
+102,Rhenus Energie AG,15300000,5,0.4,0.03
+103,Meridian Petroleum Plc,18200000,4,0.55,0.025
+104,Boreal Offshore Energy ASA,21600000,3,0.5,0.012
+105,Kanto Minerals & Power Corp.,8900000,2,0.6,0.035
+106,Nordlys Renewables ASA,30500000,5,0.35,0.008
+107,Ganga Thermal Power Ltd.,13800000,4,0.55,0.028
+108,Main-Franken Stadtwerke AG,19700000,3,0.42,0.01

@@ -60,24 +60,24 @@ into your own expected loss. Work through them in order:
 
 # A first run
 
-The smallest end-to-end run: load the four bundled `trisk.model` inputs and a
-bundled portfolio, then call `run_trisk_on_simple_portfolio()`.
+The smallest end-to-end run: load the four bundled mock inputs and the mock
+loan book, then call `run_trisk_on_simple_portfolio()`. The bundled data is a
+fictional eight-obligor energy book (utilities, oil & gas, coal, renewables)
+derived from production-shaped data, with real NGFS 2024 scenario pathways —
+small enough to run in seconds, rich enough to behave like a real analysis.
 
 ```{r setup}
 library(trisk.analysis)
 ```
 
 ```{r first-run}
-assets <- read.csv(system.file("testdata", "assets_testdata.csv", package = "trisk.model", mustWork = TRUE))
-# NGFS 2024 scenarios start in 2023; bundled assets reach 2022, and TRISK errors
-# on assets outside the scenario window, so scope to 2023 onward.
-assets <- assets[assets$production_year >= 2023, ]
-scenarios <- read.csv(system.file("testdata", "scenarios_testdata.csv", package = "trisk.model", mustWork = TRUE))
-financial_features <- read.csv(system.file("testdata", "financial_features_testdata.csv", package = "trisk.model", mustWork = TRUE))
-ngfs_carbon_price <- read.csv(system.file("testdata", "ngfs_carbon_price_testdata.csv", package = "trisk.model", mustWork = TRUE))
+assets <- read.csv(system.file("testdata", "mock_assets.csv", package = "trisk.analysis", mustWork = TRUE))
+scenarios <- read.csv(system.file("testdata", "mock_scenarios.csv", package = "trisk.analysis", mustWork = TRUE))
+financial_features <- read.csv(system.file("testdata", "mock_financial_features.csv", package = "trisk.analysis", mustWork = TRUE))
+ngfs_carbon_price <- read.csv(system.file("testdata", "mock_ngfs_carbon_price.csv", package = "trisk.analysis", mustWork = TRUE))
 
 portfolio <- read.csv(
-  system.file("testdata", "portfolio_ids_internal_pd_testdata.csv", package = "trisk.analysis", mustWork = TRUE)
+  system.file("testdata", "mock_portfolio.csv", package = "trisk.analysis", mustWork = TRUE)
 )
 
 results <- run_trisk_on_simple_portfolio(

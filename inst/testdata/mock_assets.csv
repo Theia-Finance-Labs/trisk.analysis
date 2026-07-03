@@ -1,0 +1,146 @@
+company_id,company_name,asset_id,country_iso2,asset_name,production_year,emission_factor,technology,sector,capacity,capacity_factor,production_unit
+101,Vistula Power & Lignite SA,A101-1,Global,Vistula Power & Lignite SA - Coal unit 1,2023,1.6732957043659045,Coal,Coal,5146700.0000,1,t coal
+101,Vistula Power & Lignite SA,A101-1,Global,Vistula Power & Lignite SA - Coal unit 1,2024,1.6830519654878568,Coal,Coal,5022580.0000,1,t coal
+101,Vistula Power & Lignite SA,A101-1,Global,Vistula Power & Lignite SA - Coal unit 1,2025,1.6723991993410214,Coal,Coal,5195920.0000,1,t coal
+101,Vistula Power & Lignite SA,A101-1,Global,Vistula Power & Lignite SA - Coal unit 1,2026,1.6850194547390842,Coal,Coal,5023650.0000,1,t coal
+101,Vistula Power & Lignite SA,A101-1,Global,Vistula Power & Lignite SA - Coal unit 1,2027,1.7232532957216735,Coal,Coal,4551780.0000,1,t coal
+101,Vistula Power & Lignite SA,A101-2,Global,Vistula Power & Lignite SA - CoalCap unit 2,2023,1.086123072707029,CoalCap,Power,604.5500,1,MW
+101,Vistula Power & Lignite SA,A101-2,Global,Vistula Power & Lignite SA - CoalCap unit 2,2024,1.0836929206066244,CoalCap,Power,604.5500,1,MW
+101,Vistula Power & Lignite SA,A101-2,Global,Vistula Power & Lignite SA - CoalCap unit 2,2025,1.0766660937163426,CoalCap,Power,283.5500,1,MW
+101,Vistula Power & Lignite SA,A101-2,Global,Vistula Power & Lignite SA - CoalCap unit 2,2026,1.075700356433375,CoalCap,Power,283.5500,1,MW
+101,Vistula Power & Lignite SA,A101-2,Global,Vistula Power & Lignite SA - CoalCap unit 2,2027,1.0745150529262175,CoalCap,Power,283.5500,1,MW
+101,Vistula Power & Lignite SA,A101-3,Global,Vistula Power & Lignite SA - RenewablesCap unit 3,2023,0,RenewablesCap,Power,133.7500,1,MW
+101,Vistula Power & Lignite SA,A101-3,Global,Vistula Power & Lignite SA - RenewablesCap unit 3,2024,0,RenewablesCap,Power,133.7500,1,MW
+101,Vistula Power & Lignite SA,A101-3,Global,Vistula Power & Lignite SA - RenewablesCap unit 3,2025,0,RenewablesCap,Power,211.8600,1,MW
+101,Vistula Power & Lignite SA,A101-3,Global,Vistula Power & Lignite SA - RenewablesCap unit 3,2026,0,RenewablesCap,Power,211.8600,1,MW
+101,Vistula Power & Lignite SA,A101-3,Global,Vistula Power & Lignite SA - RenewablesCap unit 3,2027,0,RenewablesCap,Power,211.8600,1,MW
+101,Vistula Power & Lignite SA,A101-4,Global,Vistula Power & Lignite SA - GasCap unit 4,2023,0,GasCap,Power,0.0000,1,MW
+101,Vistula Power & Lignite SA,A101-4,Global,Vistula Power & Lignite SA - GasCap unit 4,2024,0,GasCap,Power,0.0000,1,MW
+101,Vistula Power & Lignite SA,A101-4,Global,Vistula Power & Lignite SA - GasCap unit 4,2025,0.4648025674810948,GasCap,Power,321.0000,1,MW
+101,Vistula Power & Lignite SA,A101-4,Global,Vistula Power & Lignite SA - GasCap unit 4,2026,0.4667392259701384,GasCap,Power,321.0000,1,MW
+101,Vistula Power & Lignite SA,A101-4,Global,Vistula Power & Lignite SA - GasCap unit 4,2027,0.4687497156950383,GasCap,Power,321.0000,1,MW
+102,Rhenus Energie AG,A102-1,Global,Rhenus Energie AG - CoalCap unit 1,2023,1.0207802483404906,CoalCap,Power,3489.3600,1,MW
+102,Rhenus Energie AG,A102-1,Global,Rhenus Energie AG - CoalCap unit 1,2024,1.018496297756145,CoalCap,Power,2975.0700,1,MW
+102,Rhenus Energie AG,A102-1,Global,Rhenus Energie AG - CoalCap unit 1,2025,1.0169467944518626,CoalCap,Power,2116.6800,1,MW
+102,Rhenus Energie AG,A102-1,Global,Rhenus Energie AG - CoalCap unit 1,2026,1.0165468931154673,CoalCap,Power,2046.0000,1,MW
+102,Rhenus Energie AG,A102-1,Global,Rhenus Energie AG - CoalCap unit 1,2027,1.01599818225672,CoalCap,Power,2046.0000,1,MW
+102,Rhenus Energie AG,A102-2,Global,Rhenus Energie AG - GasCap unit 2,2023,0.460666073330314,GasCap,Power,7713.4200,1,MW
+102,Rhenus Energie AG,A102-2,Global,Rhenus Energie AG - GasCap unit 2,2024,0.4644999307146848,GasCap,Power,7713.4200,1,MW
+102,Rhenus Energie AG,A102-2,Global,Rhenus Energie AG - GasCap unit 2,2025,0.4683618353362086,GasCap,Power,7713.4200,1,MW
+102,Rhenus Energie AG,A102-2,Global,Rhenus Energie AG - GasCap unit 2,2026,0.4707053158174747,GasCap,Power,7713.4200,1,MW
+102,Rhenus Energie AG,A102-2,Global,Rhenus Energie AG - GasCap unit 2,2027,0.4731427536796252,GasCap,Power,7713.4200,1,MW
+102,Rhenus Energie AG,A102-3,Global,Rhenus Energie AG - HydroCap unit 3,2023,0,HydroCap,Power,489.9891,1,MW
+102,Rhenus Energie AG,A102-3,Global,Rhenus Energie AG - HydroCap unit 3,2024,0,HydroCap,Power,489.9891,1,MW
+102,Rhenus Energie AG,A102-3,Global,Rhenus Energie AG - HydroCap unit 3,2025,0,HydroCap,Power,489.9891,1,MW
+102,Rhenus Energie AG,A102-3,Global,Rhenus Energie AG - HydroCap unit 3,2026,0,HydroCap,Power,489.9891,1,MW
+102,Rhenus Energie AG,A102-3,Global,Rhenus Energie AG - HydroCap unit 3,2027,0,HydroCap,Power,489.9891,1,MW
+102,Rhenus Energie AG,A102-4,Global,Rhenus Energie AG - OilCap unit 4,2023,0.8087181777802084,OilCap,Power,60.8220,1,MW
+102,Rhenus Energie AG,A102-4,Global,Rhenus Energie AG - OilCap unit 4,2024,0.7955937229101036,OilCap,Power,60.8220,1,MW
+102,Rhenus Energie AG,A102-4,Global,Rhenus Energie AG - OilCap unit 4,2025,0.777033920126401,OilCap,Power,60.8220,1,MW
+102,Rhenus Energie AG,A102-4,Global,Rhenus Energie AG - OilCap unit 4,2026,0.7783943907165972,OilCap,Power,60.8220,1,MW
+102,Rhenus Energie AG,A102-4,Global,Rhenus Energie AG - OilCap unit 4,2027,0.7799345855979118,OilCap,Power,60.8220,1,MW
+102,Rhenus Energie AG,A102-5,Global,Rhenus Energie AG - RenewablesCap unit 5,2023,0,RenewablesCap,Power,11.2716,1,MW
+102,Rhenus Energie AG,A102-5,Global,Rhenus Energie AG - RenewablesCap unit 5,2024,0,RenewablesCap,Power,11.2716,1,MW
+102,Rhenus Energie AG,A102-5,Global,Rhenus Energie AG - RenewablesCap unit 5,2025,0,RenewablesCap,Power,187.9716,1,MW
+102,Rhenus Energie AG,A102-5,Global,Rhenus Energie AG - RenewablesCap unit 5,2026,0,RenewablesCap,Power,234.3786,1,MW
+102,Rhenus Energie AG,A102-5,Global,Rhenus Energie AG - RenewablesCap unit 5,2027,0,RenewablesCap,Power,234.3786,1,MW
+103,Meridian Petroleum Plc,A103-1,Global,Meridian Petroleum Plc - Gas unit 1,2023,0.06202737859989377,Gas,Oil&Gas,3435064.5747,1,GJ
+103,Meridian Petroleum Plc,A103-1,Global,Meridian Petroleum Plc - Gas unit 1,2024,0.06202737857487228,Gas,Oil&Gas,3059994.4347,1,GJ
+103,Meridian Petroleum Plc,A103-1,Global,Meridian Petroleum Plc - Gas unit 1,2025,0.06202737852028137,Gas,Oil&Gas,2299699.0412,1,GJ
+103,Meridian Petroleum Plc,A103-1,Global,Meridian Petroleum Plc - Gas unit 1,2026,0.06202737852028137,Gas,Oil&Gas,2299699.0412,1,GJ
+103,Meridian Petroleum Plc,A103-1,Global,Meridian Petroleum Plc - Gas unit 1,2027,0.06202737852285678,Gas,Oil&Gas,2014003.9811,1,GJ
+103,Meridian Petroleum Plc,A103-2,Global,Meridian Petroleum Plc - Oil unit 2,2023,0.08007975541926285,Oil,Oil&Gas,269450.4398,1,GJ
+103,Meridian Petroleum Plc,A103-2,Global,Meridian Petroleum Plc - Oil unit 2,2024,0.0800797559615482,Oil,Oil&Gas,229586.7901,1,GJ
+103,Meridian Petroleum Plc,A103-2,Global,Meridian Petroleum Plc - Oil unit 2,2025,0.08007975554158188,Oil,Oil&Gas,186945.8060,1,GJ
+103,Meridian Petroleum Plc,A103-2,Global,Meridian Petroleum Plc - Oil unit 2,2026,0.08007975147372229,Oil,Oil&Gas,156465.4923,1,GJ
+103,Meridian Petroleum Plc,A103-2,Global,Meridian Petroleum Plc - Oil unit 2,2027,0.08007975419916288,Oil,Oil&Gas,129180.0354,1,GJ
+103,Meridian Petroleum Plc,A103-3,Global,Meridian Petroleum Plc - GasCap unit 3,2023,0.4529779780038116,GasCap,Power,66.6000,1,MW
+103,Meridian Petroleum Plc,A103-3,Global,Meridian Petroleum Plc - GasCap unit 3,2024,0.4588632095884436,GasCap,Power,66.6000,1,MW
+103,Meridian Petroleum Plc,A103-3,Global,Meridian Petroleum Plc - GasCap unit 3,2025,0.4648025692374426,GasCap,Power,66.6000,1,MW
+103,Meridian Petroleum Plc,A103-3,Global,Meridian Petroleum Plc - GasCap unit 3,2026,0.46673922416991553,GasCap,Power,66.6000,1,MW
+103,Meridian Petroleum Plc,A103-3,Global,Meridian Petroleum Plc - GasCap unit 3,2027,0.4687497139247242,GasCap,Power,66.6000,1,MW
+103,Meridian Petroleum Plc,A103-4,Global,Meridian Petroleum Plc - RenewablesCap unit 4,2023,0,RenewablesCap,Power,13.3200,1,MW
+103,Meridian Petroleum Plc,A103-4,Global,Meridian Petroleum Plc - RenewablesCap unit 4,2024,0,RenewablesCap,Power,13.3200,1,MW
+103,Meridian Petroleum Plc,A103-4,Global,Meridian Petroleum Plc - RenewablesCap unit 4,2025,0,RenewablesCap,Power,13.3200,1,MW
+103,Meridian Petroleum Plc,A103-4,Global,Meridian Petroleum Plc - RenewablesCap unit 4,2026,0,RenewablesCap,Power,13.3200,1,MW
+103,Meridian Petroleum Plc,A103-4,Global,Meridian Petroleum Plc - RenewablesCap unit 4,2027,0,RenewablesCap,Power,13.3200,1,MW
+104,Boreal Offshore Energy ASA,A104-1,Global,Boreal Offshore Energy ASA - Gas unit 1,2023,0.06202737811441208,Gas,Oil&Gas,166102269.7718,1,GJ
+104,Boreal Offshore Energy ASA,A104-1,Global,Boreal Offshore Energy ASA - Gas unit 1,2024,0.06202737815581539,Gas,Oil&Gas,159064933.7203,1,GJ
+104,Boreal Offshore Energy ASA,A104-1,Global,Boreal Offshore Energy ASA - Gas unit 1,2025,0.06202737819853862,Gas,Oil&Gas,150523695.3946,1,GJ
+104,Boreal Offshore Energy ASA,A104-1,Global,Boreal Offshore Energy ASA - Gas unit 1,2026,0.06202737819495959,Gas,Oil&Gas,146670861.4387,1,GJ
+104,Boreal Offshore Energy ASA,A104-1,Global,Boreal Offshore Energy ASA - Gas unit 1,2027,0.06202737820937845,Gas,Oil&Gas,141283521.5504,1,GJ
+104,Boreal Offshore Energy ASA,A104-2,Global,Boreal Offshore Energy ASA - Oil unit 2,2023,0.08149850707544706,Oil,Oil&Gas,376003655.4931,1,GJ
+104,Boreal Offshore Energy ASA,A104-2,Global,Boreal Offshore Energy ASA - Oil unit 2,2024,0.08207450431555971,Oil,Oil&Gas,469449538.1789,1,GJ
+104,Boreal Offshore Energy ASA,A104-2,Global,Boreal Offshore Energy ASA - Oil unit 2,2025,0.0816658118693274,Oil,Oil&Gas,434356228.9507,1,GJ
+104,Boreal Offshore Energy ASA,A104-2,Global,Boreal Offshore Energy ASA - Oil unit 2,2026,0.08152705069154965,Oil,Oil&Gas,446911002.8112,1,GJ
+104,Boreal Offshore Energy ASA,A104-2,Global,Boreal Offshore Energy ASA - Oil unit 2,2027,0.08053395993836086,Oil,Oil&Gas,459294708.7185,1,GJ
+104,Boreal Offshore Energy ASA,A104-3,Global,Boreal Offshore Energy ASA - RenewablesCap unit 3,2023,0,RenewablesCap,Power,28.8000,1,MW
+104,Boreal Offshore Energy ASA,A104-3,Global,Boreal Offshore Energy ASA - RenewablesCap unit 3,2024,0,RenewablesCap,Power,28.8000,1,MW
+104,Boreal Offshore Energy ASA,A104-3,Global,Boreal Offshore Energy ASA - RenewablesCap unit 3,2025,0,RenewablesCap,Power,28.8000,1,MW
+104,Boreal Offshore Energy ASA,A104-3,Global,Boreal Offshore Energy ASA - RenewablesCap unit 3,2026,0,RenewablesCap,Power,28.8000,1,MW
+104,Boreal Offshore Energy ASA,A104-3,Global,Boreal Offshore Energy ASA - RenewablesCap unit 3,2027,0,RenewablesCap,Power,28.8000,1,MW
+105,Kanto Minerals & Power Corp.,A105-1,Global,Kanto Minerals & Power Corp. - Coal unit 1,2023,2.5350119109461966,Coal,Coal,224224.0000,1,t coal
+105,Kanto Minerals & Power Corp.,A105-1,Global,Kanto Minerals & Power Corp. - Coal unit 1,2024,2.535011909937888,Coal,Coal,66976.0000,1,t coal
+105,Kanto Minerals & Power Corp.,A105-1,Global,Kanto Minerals & Power Corp. - Coal unit 1,2025,2.5350119196428573,Coal,Coal,23296.0000,1,t coal
+105,Kanto Minerals & Power Corp.,A105-1,Global,Kanto Minerals & Power Corp. - Coal unit 1,2026,2.5350119196428573,Coal,Coal,23296.0000,1,t coal
+105,Kanto Minerals & Power Corp.,A105-1,Global,Kanto Minerals & Power Corp. - Coal unit 1,2027,2.5350119196428573,Coal,Coal,23296.0000,1,t coal
+105,Kanto Minerals & Power Corp.,A105-2,Global,Kanto Minerals & Power Corp. - CoalCap unit 2,2023,0.9470928226928492,CoalCap,Power,119.6000,1,MW
+105,Kanto Minerals & Power Corp.,A105-2,Global,Kanto Minerals & Power Corp. - CoalCap unit 2,2024,0.9431803587838388,CoalCap,Power,119.6000,1,MW
+105,Kanto Minerals & Power Corp.,A105-2,Global,Kanto Minerals & Power Corp. - CoalCap unit 2,2025,0.9393346847497824,CoalCap,Power,119.6000,1,MW
+105,Kanto Minerals & Power Corp.,A105-2,Global,Kanto Minerals & Power Corp. - CoalCap unit 2,2026,0.9381261748546634,CoalCap,Power,119.6000,1,MW
+105,Kanto Minerals & Power Corp.,A105-2,Global,Kanto Minerals & Power Corp. - CoalCap unit 2,2027,0.9369284533281292,CoalCap,Power,119.6000,1,MW
+105,Kanto Minerals & Power Corp.,A105-3,Global,Kanto Minerals & Power Corp. - RenewablesCap unit 3,2023,0,RenewablesCap,Power,0.1279,1,MW
+105,Kanto Minerals & Power Corp.,A105-3,Global,Kanto Minerals & Power Corp. - RenewablesCap unit 3,2024,0,RenewablesCap,Power,0.1279,1,MW
+105,Kanto Minerals & Power Corp.,A105-3,Global,Kanto Minerals & Power Corp. - RenewablesCap unit 3,2025,0,RenewablesCap,Power,0.1279,1,MW
+105,Kanto Minerals & Power Corp.,A105-3,Global,Kanto Minerals & Power Corp. - RenewablesCap unit 3,2026,0,RenewablesCap,Power,0.1279,1,MW
+105,Kanto Minerals & Power Corp.,A105-3,Global,Kanto Minerals & Power Corp. - RenewablesCap unit 3,2027,0,RenewablesCap,Power,0.1279,1,MW
+106,Nordlys Renewables ASA,A106-1,Global,Nordlys Renewables ASA - HydroCap unit 1,2023,0,HydroCap,Power,47.7750,1,MW
+106,Nordlys Renewables ASA,A106-1,Global,Nordlys Renewables ASA - HydroCap unit 1,2024,0,HydroCap,Power,47.7750,1,MW
+106,Nordlys Renewables ASA,A106-1,Global,Nordlys Renewables ASA - HydroCap unit 1,2025,0,HydroCap,Power,207.0250,1,MW
+106,Nordlys Renewables ASA,A106-1,Global,Nordlys Renewables ASA - HydroCap unit 1,2026,0,HydroCap,Power,207.0250,1,MW
+106,Nordlys Renewables ASA,A106-1,Global,Nordlys Renewables ASA - HydroCap unit 1,2027,0,HydroCap,Power,207.0250,1,MW
+106,Nordlys Renewables ASA,A106-2,Global,Nordlys Renewables ASA - RenewablesCap unit 2,2023,0,RenewablesCap,Power,125.1250,1,MW
+106,Nordlys Renewables ASA,A106-2,Global,Nordlys Renewables ASA - RenewablesCap unit 2,2024,0,RenewablesCap,Power,125.1250,1,MW
+106,Nordlys Renewables ASA,A106-2,Global,Nordlys Renewables ASA - RenewablesCap unit 2,2025,0,RenewablesCap,Power,125.1250,1,MW
+106,Nordlys Renewables ASA,A106-2,Global,Nordlys Renewables ASA - RenewablesCap unit 2,2026,0,RenewablesCap,Power,125.1250,1,MW
+106,Nordlys Renewables ASA,A106-2,Global,Nordlys Renewables ASA - RenewablesCap unit 2,2027,0,RenewablesCap,Power,125.1250,1,MW
+107,Ganga Thermal Power Ltd.,A107-1,Global,Ganga Thermal Power Ltd. - Coal unit 1,2023,1.8305456611637505,Coal,Coal,17547060.0000,1,t coal
+107,Ganga Thermal Power Ltd.,A107-1,Global,Ganga Thermal Power Ltd. - Coal unit 1,2024,1.8305456611637505,Coal,Coal,17547060.0000,1,t coal
+107,Ganga Thermal Power Ltd.,A107-1,Global,Ganga Thermal Power Ltd. - Coal unit 1,2025,1.8305456611637505,Coal,Coal,17547060.0000,1,t coal
+107,Ganga Thermal Power Ltd.,A107-1,Global,Ganga Thermal Power Ltd. - Coal unit 1,2026,1.8305456611637505,Coal,Coal,17547060.0000,1,t coal
+107,Ganga Thermal Power Ltd.,A107-1,Global,Ganga Thermal Power Ltd. - Coal unit 1,2027,1.8305456611637505,Coal,Coal,17547060.0000,1,t coal
+107,Ganga Thermal Power Ltd.,A107-2,Global,Ganga Thermal Power Ltd. - CoalCap unit 2,2023,0.9470928225149794,CoalCap,Power,5263.2000,1,MW
+107,Ganga Thermal Power Ltd.,A107-2,Global,Ganga Thermal Power Ltd. - CoalCap unit 2,2024,0.9431803586972424,CoalCap,Power,5263.2000,1,MW
+107,Ganga Thermal Power Ltd.,A107-2,Global,Ganga Thermal Power Ltd. - CoalCap unit 2,2025,0.93933468339075,CoalCap,Power,5263.2000,1,MW
+107,Ganga Thermal Power Ltd.,A107-2,Global,Ganga Thermal Power Ltd. - CoalCap unit 2,2026,0.938126174650777,CoalCap,Power,5263.2000,1,MW
+107,Ganga Thermal Power Ltd.,A107-2,Global,Ganga Thermal Power Ltd. - CoalCap unit 2,2027,0.9369284543124154,CoalCap,Power,5263.2000,1,MW
+107,Ganga Thermal Power Ltd.,A107-3,Global,Ganga Thermal Power Ltd. - GasCap unit 3,2023,0.4350176701856133,GasCap,Power,431.4600,1,MW
+107,Ganga Thermal Power Ltd.,A107-3,Global,Ganga Thermal Power Ltd. - GasCap unit 3,2024,0.43144691546113734,GasCap,Power,431.4600,1,MW
+107,Ganga Thermal Power Ltd.,A107-3,Global,Ganga Thermal Power Ltd. - GasCap unit 3,2025,0.4280537617786867,GasCap,Power,431.4600,1,MW
+107,Ganga Thermal Power Ltd.,A107-3,Global,Ganga Thermal Power Ltd. - GasCap unit 3,2026,0.4262522261424052,GasCap,Power,431.4600,1,MW
+107,Ganga Thermal Power Ltd.,A107-3,Global,Ganga Thermal Power Ltd. - GasCap unit 3,2027,0.4245219717905217,GasCap,Power,431.4600,1,MW
+107,Ganga Thermal Power Ltd.,A107-4,Global,Ganga Thermal Power Ltd. - OilCap unit 4,2023,0.8976227166789079,OilCap,Power,168.3000,1,MW
+107,Ganga Thermal Power Ltd.,A107-4,Global,Ganga Thermal Power Ltd. - OilCap unit 4,2024,0.9024538728301772,OilCap,Power,168.3000,1,MW
+107,Ganga Thermal Power Ltd.,A107-4,Global,Ganga Thermal Power Ltd. - OilCap unit 4,2025,0.9076834243214944,OilCap,Power,168.3000,1,MW
+107,Ganga Thermal Power Ltd.,A107-4,Global,Ganga Thermal Power Ltd. - OilCap unit 4,2026,0.91509481687274,OilCap,Power,168.3000,1,MW
+107,Ganga Thermal Power Ltd.,A107-4,Global,Ganga Thermal Power Ltd. - OilCap unit 4,2027,0.9231742105516564,OilCap,Power,168.3000,1,MW
+107,Ganga Thermal Power Ltd.,A107-5,Global,Ganga Thermal Power Ltd. - RenewablesCap unit 5,2023,0,RenewablesCap,Power,6534.1200,1,MW
+107,Ganga Thermal Power Ltd.,A107-5,Global,Ganga Thermal Power Ltd. - RenewablesCap unit 5,2024,0,RenewablesCap,Power,6534.1200,1,MW
+107,Ganga Thermal Power Ltd.,A107-5,Global,Ganga Thermal Power Ltd. - RenewablesCap unit 5,2025,0,RenewablesCap,Power,6534.1200,1,MW
+107,Ganga Thermal Power Ltd.,A107-5,Global,Ganga Thermal Power Ltd. - RenewablesCap unit 5,2026,0,RenewablesCap,Power,6534.1200,1,MW
+107,Ganga Thermal Power Ltd.,A107-5,Global,Ganga Thermal Power Ltd. - RenewablesCap unit 5,2027,0,RenewablesCap,Power,6534.1200,1,MW
+108,Main-Franken Stadtwerke AG,A108-1,Global,Main-Franken Stadtwerke AG - CoalCap unit 1,2023,1.020780247224934,CoalCap,Power,141.1200,1,MW
+108,Main-Franken Stadtwerke AG,A108-1,Global,Main-Franken Stadtwerke AG - CoalCap unit 1,2024,1.0184962985217645,CoalCap,Power,141.1200,1,MW
+108,Main-Franken Stadtwerke AG,A108-1,Global,Main-Franken Stadtwerke AG - CoalCap unit 1,2025,1.0154984790925292,CoalCap,Power,141.1200,1,MW
+108,Main-Franken Stadtwerke AG,A108-1,Global,Main-Franken Stadtwerke AG - CoalCap unit 1,2026,1.0145876038321051,CoalCap,Power,141.1200,1,MW
+108,Main-Franken Stadtwerke AG,A108-1,Global,Main-Franken Stadtwerke AG - CoalCap unit 1,2027,1.0134696438374022,CoalCap,Power,141.1200,1,MW
+108,Main-Franken Stadtwerke AG,A108-2,Global,Main-Franken Stadtwerke AG - GasCap unit 2,2023,0.4529779796690249,GasCap,Power,215.6000,1,MW
+108,Main-Franken Stadtwerke AG,A108-2,Global,Main-Franken Stadtwerke AG - GasCap unit 2,2024,0.4588632096308152,GasCap,Power,215.6000,1,MW
+108,Main-Franken Stadtwerke AG,A108-2,Global,Main-Franken Stadtwerke AG - GasCap unit 2,2025,0.464802566153904,GasCap,Power,215.6000,1,MW
+108,Main-Franken Stadtwerke AG,A108-2,Global,Main-Franken Stadtwerke AG - GasCap unit 2,2026,0.46673922530829537,GasCap,Power,215.6000,1,MW
+108,Main-Franken Stadtwerke AG,A108-2,Global,Main-Franken Stadtwerke AG - GasCap unit 2,2027,0.46874971549985833,GasCap,Power,215.6000,1,MW
+108,Main-Franken Stadtwerke AG,A108-3,Global,Main-Franken Stadtwerke AG - RenewablesCap unit 3,2023,0,RenewablesCap,Power,236.6308,1,MW
+108,Main-Franken Stadtwerke AG,A108-3,Global,Main-Franken Stadtwerke AG - RenewablesCap unit 3,2024,0,RenewablesCap,Power,308.5755,1,MW
+108,Main-Franken Stadtwerke AG,A108-3,Global,Main-Franken Stadtwerke AG - RenewablesCap unit 3,2025,0,RenewablesCap,Power,308.5755,1,MW
+108,Main-Franken Stadtwerke AG,A108-3,Global,Main-Franken Stadtwerke AG - RenewablesCap unit 3,2026,0,RenewablesCap,Power,308.5755,1,MW
+108,Main-Franken Stadtwerke AG,A108-3,Global,Main-Franken Stadtwerke AG - RenewablesCap unit 3,2027,0,RenewablesCap,Power,308.5755,1,MW
