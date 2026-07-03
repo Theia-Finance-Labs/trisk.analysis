@@ -54,6 +54,7 @@ reference:
   contents:
   - check_portfolio
   - check_portfolio_simple
+  - trisk_coverage_report
   - compute_analysis_metrics
   - compute_simple_portfolio_metrics
   - add_exposure_share_from_npv
@@ -93,6 +94,7 @@ reference:
   - pipeline_trisk_pd_kpi_table
   - pipeline_trisk_el_adjustment_bars
   - pipeline_trisk_el_kpi_table
+  - pipeline_trisk_counterparty_rank_table
   - pipeline_trisk_el_sector_breakdown_table
   - pipeline_trisk_expected_loss_plot
   - pipeline_trisk_exposure_change_plot

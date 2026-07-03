@@ -44,10 +44,14 @@ how to read every output column.
 > to scaffold the `trisk_inputs/` folder with templates and samples (see *Setting
 > up your input folder* below).
 
-TRISK requires four reference datasets, all shipped as test data inside
-`trisk.model`. In production you swap these for the downloaded inputs (see
-*Obtaining inputs* below) and for your own portfolio file (a list of
-`company_id`s you hold exposure to, used downstream to filter results).
+TRISK requires four reference datasets, bundled with `trisk.analysis` as
+**mock data**: a fictional eight-obligor energy book derived from
+production-shaped data, carrying real NGFS 2024 scenario pathways (GCAM,
+REMIND and MESSAGE, Global geography). The companies and exposures are
+invented; the pathway numbers are real. In production you swap these for the
+downloaded inputs (see *Obtaining inputs* below) and for your own portfolio
+file (a list of `company_id`s you hold exposure to, used downstream to filter
+results).
 
 | Input | Argument | Grain | Purpose |
 |---|---|---|---|
@@ -57,16 +61,13 @@ TRISK requires four reference datasets, all shipped as test data inside
 | NGFS carbon price | `carbon_data` | model / scenario / year | Optional carbon tax trajectories |
 | Portfolio | (downstream) | company | The counterparties you hold; filters results |
 
-Load the bundled test datasets:
+Load the bundled mock datasets:
 
 ```{r}
-assets_testdata <- read.csv(system.file("testdata", "assets_testdata.csv", package = "trisk.model"))
-# NGFS 2024 scenarios start in 2023; the bundled assets reach back to 2022 and
-# TRISK errors on assets outside the scenario window, so scope to 2023 onward.
-assets_testdata <- assets_testdata[assets_testdata$production_year >= 2023, ]
-scenarios_testdata <- read.csv(system.file("testdata", "scenarios_testdata.csv", package = "trisk.model"))
-financial_features_testdata <- read.csv(system.file("testdata", "financial_features_testdata.csv", package = "trisk.model"))
-ngfs_carbon_price_testdata <- read.csv(system.file("testdata", "ngfs_carbon_price_testdata.csv", package = "trisk.model"))
+assets_testdata <- read.csv(system.file("testdata", "mock_assets.csv", package = "trisk.analysis"))
+scenarios_testdata <- read.csv(system.file("testdata", "mock_scenarios.csv", package = "trisk.analysis"))
+financial_features_testdata <- read.csv(system.file("testdata", "mock_financial_features.csv", package = "trisk.analysis"))
+ngfs_carbon_price_testdata <- read.csv(system.file("testdata", "mock_ngfs_carbon_price.csv", package = "trisk.analysis"))
 ```
 
 ### Assets
@@ -450,9 +451,10 @@ knitr::kable(head(as.data.frame(company_trajectories))) %>%
   asset count after filtering.
 - **Carbon tax requires matching data.** A `carbon_price_model` only takes effect
   if that model exists in `carbon_data`; otherwise leave it as `no_carbon_tax`.
-- **Test data is illustrative.** The bundled datasets exist to make examples
-  runnable, not to produce representative risk numbers — use the downloaded
-  production inputs for real analysis.
+- **Bundled data is mock data.** The bundled book is fictional (invented
+  companies and exposures on real scenario pathways); it exists to make the
+  examples runnable and realistic in shape, not to produce representative risk
+  numbers — use the downloaded production inputs for real analysis.
 
 ## See also
 

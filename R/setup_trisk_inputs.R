@@ -39,11 +39,11 @@
 #' @export
 setup_trisk_inputs <- function(path = "trisk_inputs", overwrite = FALSE) {
   sources <- list(
-    assets             = list(package = "trisk.model",    file = "assets_testdata.csv"),
-    scenarios          = list(package = "trisk.model",    file = "scenarios_testdata.csv"),
-    ngfs_carbon_price  = list(package = "trisk.model",    file = "ngfs_carbon_price_testdata.csv"),
-    financial_features = list(package = "trisk.model",    file = "financial_features_testdata.csv"),
-    portfolio_ids      = list(package = "trisk.analysis", file = "portfolio_ids_testdata.csv")
+    assets             = list(package = "trisk.analysis", file = "mock_assets.csv"),
+    scenarios          = list(package = "trisk.analysis", file = "mock_scenarios.csv"),
+    ngfs_carbon_price  = list(package = "trisk.analysis", file = "mock_ngfs_carbon_price.csv"),
+    financial_features = list(package = "trisk.analysis", file = "mock_financial_features.csv"),
+    portfolio_ids      = list(package = "trisk.analysis", file = "mock_portfolio_internal_pd.csv")
   )
 
   templates_dir <- file.path(path, "templates")
