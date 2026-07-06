@@ -226,7 +226,11 @@ knitr::kable(sector_wide, align = "lrrr",
 
 The panel says which scenario binds; the watchlist says which obligors carry
 it. Take the scenario with the largest absolute overlay and rank its movers —
-the same P5 artefact as in `pd-el-integration`:
+the same P5 artefact as in `pd-el-integration`. Note that "largest absolute
+overlay" is about magnitude, not direction: on this book the binding scenario's
+overlay is *negative* (the renewables-heavy Power exposure improves), so the
+watchlist below leads with the biggest improvement — read the Direction column,
+not just the rank:
 
 ```{r}
 binding <- pack[[which.max(sapply(pack, function(p)

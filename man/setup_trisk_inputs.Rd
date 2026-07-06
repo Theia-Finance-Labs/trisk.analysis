@@ -41,8 +41,10 @@ TRISK takes five inputs. Four describe the world; the fifth is your portfolio:
   \item{financial_features}{Per-company financials (PD, margins, leverage,
     volatility). You supply this.}
   \item{portfolio_ids}{**Your loan book**, keyed by `company_id` - the main,
-    recommended portfolio input. You can instead match by company name
-    (`portfolio_names`) or by country only (`portfolio_countries`); both are
-    options. Add an `internal_pd` column for the PD/EL-integration workflows.}
+    recommended portfolio input, at company level (no sector/technology
+    split). You can instead match by company name (`portfolio_names`) or by
+    country only (`portfolio_countries`); both are options. The bundled
+    template already carries the `internal_pd` column that the
+    PD/EL-integration workflows require.}
 }
 }

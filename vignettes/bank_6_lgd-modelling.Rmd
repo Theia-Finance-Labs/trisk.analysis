@@ -196,12 +196,24 @@ portfolio_lgd_fj$company_id_chr <- as.character(portfolio_lgd_fj$company_id)
 portfolio_lgd_fj <- merge(
   portfolio_lgd_fj,
   loan_stressed_pd,
-  by.x = c("company_id_chr", "term"), by.y = c("company_id", "term")
+  by.x = c("company_id_chr", "term"), by.y = c("company_id", "term"),
+  all.x = TRUE
+)
+# A loan whose (company_id, term) fell out upstream — a term outside the Merton
+# grid, an unmatched obligor — carries NA here. Without this guard it would
+# silently vanish from (or corrupt) the deliverable file below.
+stopifnot(
+  "every loan needs a stressed PD; check the TRISK run for dropped (company_id, term) pairs" =
+    !anyNA(portfolio_lgd_fj$stressed_pd)
 )
 portfolio_lgd_fj$loss_given_default <- frye_jacobs_lgd(
   pd_lr  = portfolio_lgd_fj$internal_pd,
   lgd_lr = portfolio_lgd_fj$loss_given_default,
   c_pd   = portfolio_lgd_fj$stressed_pd
+)
+stopifnot(
+  "the re-populated LGD column must be complete before it is written out" =
+    !anyNA(portfolio_lgd_fj$loss_given_default)
 )
 
 knitr::kable(

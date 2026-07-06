@@ -85,10 +85,13 @@ portfolio_ids_internal_pd <- read.csv(system.file("testdata", "mock_portfolio_in
 stopifnot(
   "Portfolio file must include an `internal_pd` column per exposure." =
     "internal_pd" %in% colnames(portfolio_ids_internal_pd),
-  "`internal_pd` values must be numeric in [0, 1]." =
+  # No NAs allowed: an NA internal_pd would silently drop the obligor from the
+  # aggregated internal-EL lookup later (stats::aggregate removes NA rows).
+  "`internal_pd` values must be numeric in [0, 1], with no NAs." =
     is.numeric(portfolio_ids_internal_pd$internal_pd) &&
+      !anyNA(portfolio_ids_internal_pd$internal_pd) &&
       all(portfolio_ids_internal_pd$internal_pd >= 0 &
-          portfolio_ids_internal_pd$internal_pd <= 1, na.rm = TRUE)
+          portfolio_ids_internal_pd$internal_pd <= 1)
 )
 ```
 
@@ -154,9 +157,20 @@ de-sensitise the tails.
 > `integrate_el()` now report `aggregate$zscore_clipped_share` (the fraction of
 > rows clipped) and emit a warning when most of the book is clipped. If that
 > share is high, prefer `method = "absolute"`, which adds the raw PD shift and is
-> immune to underflow. (The bundled mock book does not clip —
-> `zscore_clipped_share` is 0 below — but an investment-grade or short-tenor
-> book may; check the share before trusting the z-score overlay.)
+> immune to underflow.
+>
+> The clip share can also bite from the **other bound**. Check it **per method**
+> on the bundled mock book: the PD integration below does not clip at all —
+> `zscore_clipped_share` is 0 — but the EL integration clips about a third of
+> the technology rows **at the cap, not the floor**: `integrate_el()` carries an
+> obligor's *total* internal EL onto every one of its technology rows, so on the
+> smaller rows the implied effective PD `internal_el / (EAD x LGD)` exceeds 1
+> and is pulled to the cap — the z-score anchor on those rows is the clip bound,
+> not your number (a grain mismatch; see the *normalizer basis* caveat under
+> Limitations). This stays silently below the 50% warning threshold, so inspect
+> `result_el$aggregate$zscore_clipped_share` yourself and check *which* bound
+> bit before choosing a remedy — `method = "absolute"` sidesteps the
+> effective-PD transform entirely.
 
 ### Worked example: one row through z-score
 
