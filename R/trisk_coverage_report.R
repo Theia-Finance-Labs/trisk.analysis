@@ -4,13 +4,13 @@
 #' Reports which obligors (and how much exposure) TRISK will actually see
 #' BEFORE any model run: for every portfolio obligor, whether its `company_id`
 #' exists in the asset data and (optionally) the financial data. An obligor is
-#' `runnable` when it is present in assets and — if financial data is supplied —
+#' `runnable` when it is present in assets and -- if financial data is supplied --
 #' also in financials. `company_id` is coerced with `as.character()` on every
 #' side before matching, so integer/character key mismatches across inputs
 #' still match. Loud by default: emits a `warning()` naming the excluded
 #' `company_id`(s) whenever the runnable exposure share falls below 1.
 #'
-#' This is a data function (plain data frames), not a presentation table —
+#' This is a data function (plain data frames), not a presentation table --
 #' pipe `$by_company` into your own kable/ggplot if you need a display.
 #'
 #' @param portfolio_data Data frame of loans; requires `company_id` and
@@ -138,7 +138,7 @@ trisk_coverage_report <- function(portfolio_data,
     excluded_ids <- by_company$company_id[!by_company$runnable]
     warning(
       "trisk_coverage_report(): ", length(excluded_ids),
-      " obligor(s) not runnable — TRISK will only see ",
+      " obligor(s) not runnable - TRISK will only see ",
       sprintf("%.1f%%", exposure_coverage_share * 100),
       " of portfolio exposure. Excluded company_id(s): ",
       paste(excluded_ids, collapse = ", "),
