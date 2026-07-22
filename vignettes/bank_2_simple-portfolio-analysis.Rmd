@@ -201,7 +201,10 @@ npv_analysis <- portfolio_results_tech_detail |>
 pipeline_trisk_npv_change_plot(npv_analysis)
 ```
 
-Resulting portfolio exposure change:
+**Resulting portfolio exposure change** — the grey bar is each sector's current
+exposure, and the coloured slice carved out of it is the NPV shock applied to
+that exposure (red = value destroyed, green above = value gained). It shows how
+much *market value* the shock moves, not expected credit loss:
 
 ```{r}
 pipeline_trisk_exposure_change_plot(npv_analysis)
@@ -213,7 +216,11 @@ pipeline_trisk_exposure_change_plot(npv_analysis)
 pipeline_trisk_pd_term_plot(npv_analysis)
 ```
 
-Resulting portfolio expected loss:
+**Resulting portfolio expected loss** — baseline versus shock expected loss
+(EL = EAD × LGD × PD) as two side-by-side bars per sector. Unlike the
+exposure-change plot above, this reports absolute *loss levels* under each
+scenario, so the shock's effect is the gap between the two bars rather than a
+slice carved out of an exposure reference:
 
 ```{r}
 pipeline_trisk_expected_loss_plot(npv_analysis)

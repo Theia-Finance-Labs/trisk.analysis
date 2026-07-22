@@ -9,7 +9,8 @@ draw_exposure_change_plot(
   x_var,
   y_exposure_var,
   y_value_loss_var,
-  facet_var = NULL
+  facet_var = NULL,
+  title = "Estimated impact of the Shock on Exposure"
 )
 }
 \arguments{
@@ -22,6 +23,9 @@ draw_exposure_change_plot(
 \item{y_value_loss_var}{Metric for TRISK value loss.}
 
 \item{facet_var}{Optional; variable to facet the plot by.}
+
+\item{title}{Plot title. Defaults to the exposure-impact title; parameterised
+so callers set their own title explicitly rather than silently inheriting it.}
 }
 \value{
 A ggplot object depicting exposure changes and value losses, crucial for detailed financial impact analysis.

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_expected_loss.R
 \name{pipeline_trisk_expected_loss_plot}
 \alias{pipeline_trisk_expected_loss_plot}
-\title{Financial Risk Visualization via Expected Loss and Exposure Plot}
+\title{Financial Risk Visualization via Expected Loss Plot}
 \usage{
 pipeline_trisk_expected_loss_plot(
   analysis_data,
@@ -13,13 +13,17 @@ pipeline_trisk_expected_loss_plot(
 \arguments{
 \item{analysis_data}{Dataframe with financial exposure and expected loss data, segmented by various categories.}
 
-\item{facet_var}{Categorical variable for segmenting the data, enabling detailed risk analysis across segments.}
+\item{facet_var}{Categorical variable for segmenting the data on the x-axis, enabling detailed risk analysis across segments.}
 
 \item{granularity}{Character vector specifying the grouping columns for aggregation.}
 }
 \value{
-A ggplot object displaying financial risks segmented by `facet_var`, crucial for risk management decisions.
+A ggplot object displaying expected loss segmented by `facet_var`, crucial for risk management decisions.
 }
 \description{
-Generates a plot that visualizes financial risk by showcasing expected losses and exposure across different segments. It preprocesses data for visual representation and uses faceting to provide insights into risk distribution across specified categories, aiding in targeted risk mitigation strategies.
+Generates a plot that visualizes expected loss (EL = EAD * LGD * PD) per
+segment as side-by-side baseline-versus-shock bars. Because EL is a strictly
+positive level (not a signed change), it is drawn as grouped columns rather
+than reusing the exposure-change carve-out geometry, so the shock's effect on
+loss reads directly from the height difference between the two bars.
 }

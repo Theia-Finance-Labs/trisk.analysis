@@ -138,7 +138,7 @@ trisk_coverage_report <- function(portfolio_data,
     excluded_ids <- by_company$company_id[!by_company$runnable]
     warning(
       "trisk_coverage_report(): ", length(excluded_ids),
-      " obligor(s) not runnable — TRISK will only see ",
+      " obligor(s) not runnable \u2014 TRISK will only see ",
       sprintf("%.1f%%", exposure_coverage_share * 100),
       " of portfolio exposure. Excluded company_id(s): ",
       paste(excluded_ids, collapse = ", "),

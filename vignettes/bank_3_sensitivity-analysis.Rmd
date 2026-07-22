@@ -160,10 +160,9 @@ deltas read here are directly comparable to those in
 needed.
 
 > **Caveat.** If a portfolio row has a contractual term beyond TRISK's Merton
-> grid (sized to the analysis horizon since the ADO 1943 term-grid fix in
-> `trisk.model`), the term join silently drops it. The helper below emits a
-> warning naming the dropped `(company_id, term)` pairs so the omission is
-> visible.
+> grid (since the term grid is sized to the analysis horizon), the term join
+> silently drops it. The helper below emits a warning naming the dropped
+> `(company_id, term)` pairs so the omission is visible.
 
 # Plot helpers
 
@@ -200,27 +199,26 @@ draw_pd_by_sector <- function(labelled_pd, portfolio_terms, variant_name,
     dplyr::mutate(pd_difference = .data$pd_shock - .data$pd_baseline) %>%
     dplyr::group_by(.data$sector, .data$variant) %>%
     dplyr::summarise(
-      pd_difference = stats::weighted.mean(.data$pd_difference,
-                                           w = .data$exposure_value_usd,
-                                           na.rm = TRUE),
+      # PD differences on this book are ~1e-4..1e-2; report on a linear basis-
+      # points scale (x 1e4) so per-sector bar heights are visibly distinct.
+      pd_difference_bps = stats::weighted.mean(.data$pd_difference,
+                                               w = .data$exposure_value_usd,
+                                               na.rm = TRUE) * 1e4,
       .groups = "drop"
     )
   p <- ggplot2::ggplot(agg, ggplot2::aes(x = .data$variant,
-                                         y = .data$pd_difference,
+                                         y = .data$pd_difference_bps,
                                          fill = .data$variant)) +
     ggplot2::geom_col(width = 0.7) +
     ggplot2::facet_grid(. ~ sector, scales = "free_y") +
-    ggplot2::scale_y_continuous(
-      trans  = scales::pseudo_log_trans(sigma = 1e-7),
-      labels = scales::percent_format(accuracy = 0.0001)
-    ) +
+    ggplot2::scale_y_continuous(breaks = scales::breaks_pretty(n = 4)) +
     TRISK_PLOT_THEME_FUNC() +
-    ggplot2::labs(x = variant_name, y = "EAD-weighted PD difference (shock - baseline)",
+    ggplot2::labs(x = variant_name, y = "EAD-weighted PD difference (bps)",
                   fill = variant_name,
                   title = paste("PD sensitivity to", variant_name, "by sector"),
-                  subtitle = "Actual portfolio terms; EAD-weighted; pseudo-log y per sector")
+                  subtitle = "Actual portfolio terms; EAD-weighted; linear bps scale, per-sector axes")
   if (!is.null(palette_values)) p <- p + ggplot2::scale_fill_manual(values = palette_values)
-  p
+  return(p)
 }
 
 draw_pd_by_exposure <- function(labelled_pd, portfolio_terms, variant_name,
@@ -228,24 +226,22 @@ draw_pd_by_exposure <- function(labelled_pd, portfolio_terms, variant_name,
   agg <- labelled_pd %>%
     attach_portfolio_term(portfolio_terms) %>%
     dplyr::mutate(firm = paste(.data$company_id, .data$sector, sep = "/"),
-                  pd_difference = .data$pd_shock - .data$pd_baseline)
+                  # linear basis points (x 1e4) so per-firm bars are legible
+                  pd_difference_bps = (.data$pd_shock - .data$pd_baseline) * 1e4)
   p <- ggplot2::ggplot(agg, ggplot2::aes(x = .data$firm,
-                                         y = .data$pd_difference,
+                                         y = .data$pd_difference_bps,
                                          fill = .data$variant)) +
     ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.8), width = 0.7) +
     ggplot2::facet_grid(. ~ sector, scales = "free", space = "free_x") +
-    ggplot2::scale_y_continuous(
-      trans  = scales::pseudo_log_trans(sigma = 1e-7),
-      labels = scales::percent_format(accuracy = 0.0001)
-    ) +
+    ggplot2::scale_y_continuous(breaks = scales::breaks_pretty(n = 4)) +
     TRISK_PLOT_THEME_FUNC() +
     ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1)) +
-    ggplot2::labs(x = "Firm / sector", y = "PD difference (shock - baseline)",
+    ggplot2::labs(x = "Firm / sector", y = "PD difference (bps)",
                   fill = variant_name,
                   title = paste("Per-exposure PD sensitivity to", variant_name),
-                  subtitle = "Actual portfolio terms; pseudo-log y per sector")
+                  subtitle = "Actual portfolio terms; linear bps scale, per-sector axes")
   if (!is.null(palette_values)) p <- p + ggplot2::scale_fill_manual(values = palette_values)
-  p
+  return(p)
 }
 ```
 
