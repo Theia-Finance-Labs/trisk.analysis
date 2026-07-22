@@ -35,7 +35,10 @@ pipeline_trisk_exposure_change_plot <- function(
     y_exposure_var = y_exposure_var,
     y_value_loss_var = y_value_loss_var,
     facet_var = facet_var
-  )
+  ) +
+    ggplot2::labs(
+      subtitle = "Grey bar = current exposure; red slice inside the bar = value lost under the shock; green above = value gained"
+    )
 
   return(exposure_change_plot)
 }
@@ -69,6 +72,8 @@ prepare_for_exposure_change_plot <- function(analysis_data, x_var, y_exposure_va
 #' @param y_exposure_var Metric for exposure value.
 #' @param y_value_loss_var Metric for TRISK value loss.
 #' @param facet_var Optional; variable to facet the plot by.
+#' @param title Plot title. Defaults to the exposure-impact title; parameterised
+#'   so callers set their own title explicitly rather than silently inheriting it.
 #'
 #' @return A ggplot object depicting exposure changes and value losses, crucial for detailed financial impact analysis.
 #' @keywords internal
@@ -77,7 +82,8 @@ draw_exposure_change_plot <- function(
     x_var,
     y_exposure_var,
     y_value_loss_var,
-    facet_var = NULL) {
+    facet_var = NULL,
+    title = "Estimated impact of the Shock on Exposure") {
   plot_bar_color <- TRISK_HEX_GREY
   plot_color_gradient <- c(
     TRISK_HEX_RED,
@@ -103,16 +109,17 @@ draw_exposure_change_plot <- function(
     ggplot2::scale_fill_manual(
       name = "TRISK value change",
       values = c(plot_color_gradient[1], plot_color_gradient[2]),
-      breaks = c("Loss", "Gain")
+      breaks = c("Loss", "Gain"),
+      labels = c(Loss = "Loss (value destroyed)", Gain = "Gain (value added)")
     ) +
-    ggplot2::labs(y = "Value USD", x = "") +
+    ggplot2::labs(y = "Exposure (USD)", x = "") +
     TRISK_PLOT_THEME_FUNC() +
     ggplot2::scale_y_continuous(labels = scales::unit_format(unit = "M", scale = 1e-6)) +
     ggplot2::theme(
       # legend.position = "none",
       axis.text.x = ggplot2::element_text(angle = 45, hjust = 1)
     ) +
-    ggplot2::labs(title = "Estimated impact of the Shock on Exposure")
+    ggplot2::labs(title = title)
 
   if (!is.null(facet_var)) {
     exposure_change_plot <- exposure_change_plot +

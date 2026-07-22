@@ -398,6 +398,16 @@ integrate TRISK?" Supports `granularity = "firm"` / `scale = "pseudo_log"`.*
 pipeline_trisk_pd_integration_bars(result_zs)
 ```
 
+The levels view shows *where* the PDs sit, but the adjustment is only a few bps
+on a ~2% level, so the four bars look near-identical. The `view = "delta"`
+variant plots the signed TRISK adjustment (adjusted minus internal) in bps on a
+linear axis, red where TRISK worsens risk and green where it improves it — read
+the delta view, not the levels view, when judging materiality.
+
+```{r fig.width=7, fig.height=4}
+pipeline_trisk_pd_integration_bars(result_zs, view = "delta")
+```
+
 ```{r fig.width=8, fig.height=6}
 pipeline_trisk_pd_integration_bars(
   result_zs,
