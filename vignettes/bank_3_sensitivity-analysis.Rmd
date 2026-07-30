@@ -106,8 +106,9 @@ includes the financial and valuation assumptions:
 - `risk_free_rate` — risk-free rate in the Merton PD model
 - `growth_rate` — terminal growth rate of profits
 - `div_netprofit_prop_coef` — dividend pass-through coefficient
-- `carbon_price_model` and `market_passthrough` — carbon-tax pathway and the
-  share of the tax the firm passes to customers
+- `carbon_price_model`, `market_passthrough_power`, `market_passthrough_primary`
+  — carbon-tax pathway and the sector-level shares of the tax the firm passes to
+  customers (Power vs primary/upstream sectors)
 
 Define a fixed scenario once, then vary a single parameter. Only the two lines
 under "vary ONE parameter" change to sweep something else: set `param` to any

@@ -125,7 +125,8 @@ results <- run_trisk_on_simple_portfolio(
   growth_rate        = 0.03,                    # terminal growth rate of profits
   div_netprofit_prop_coef = 1,                  # dividend pass-through coefficient
   shock_year         = 2030,                    # year the policy shock is applied
-  market_passthrough = 0                        # firm's ability to pass carbon cost to consumers
+  market_passthrough_power = 0.6,               # share of carbon tax passed to consumers (Power sector)
+  market_passthrough_primary = 0.9              # share passed to consumers in primary sectors (e.g. Oil&Gas, Coal)
 )
 ```
 

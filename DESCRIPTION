@@ -26,10 +26,10 @@ Imports:
     stringdist,
     tibble,
     tidyr,
-    trisk.model,
+    trisk.model (>= 2.7.0),
     uuid
 Remotes:
-    Theia-Finance-Labs/trisk.model
+    Theia-Finance-Labs/trisk.model@feat/extend-scenarios-testdata-for-iam-ambition-sensitivity
 Encoding: UTF-8
 RoxygenNote: 7.3.2
 Suggests:

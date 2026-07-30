@@ -42,7 +42,8 @@
 #'     \item \code{growth_rate} (default \code{0.03}): terminal growth rate of profits.
 #'     \item \code{div_netprofit_prop_coef} (default \code{1}): dividend pass-through coefficient.
 #'     \item \code{shock_year} (default \code{2030}): year the policy shock is applied.
-#'     \item \code{market_passthrough} (default \code{0}): firm's ability to pass the carbon cost to consumers.
+#'     \item \code{market_passthrough_power} (default \code{0.6}): share of the carbon tax passed to consumers in the Power sector.
+#'     \item \code{market_passthrough_primary} (default \code{0.9}): share of the carbon tax passed to consumers in primary/upstream sectors (e.g. Oil&Gas, Coal).
 #'   }
 #'
 #' @return A named list with:

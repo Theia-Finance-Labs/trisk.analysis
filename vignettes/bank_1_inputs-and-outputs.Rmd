@@ -267,7 +267,8 @@ risk_free_rate <- 0.045
 discount_rate <- 0.09
 growth_rate <- 0.03
 div_netprofit_prop_coef <- 1
-market_passthrough <- 0
+market_passthrough_power <- 0.6
+market_passthrough_primary <- 0.9
 ```
 
 Parameter reference:
@@ -278,7 +279,9 @@ Parameter reference:
   pathways.
 - `shock_year`: the year the transition shock is applied.
 - `carbon_price_model`: which carbon tax trajectory to apply (`no_carbon_tax` to skip).
-- `market_passthrough`: share of the carbon tax the firm passes to customers.
+- `market_passthrough_power`, `market_passthrough_primary`: share of the carbon
+  tax the firm passes to customers, set separately for the Power sector and for
+  primary/upstream sectors (e.g. Oil&Gas, Coal).
 - `risk_free_rate`, `discount_rate`, `growth_rate`, `div_netprofit_prop_coef`:
   DCF and PD valuation assumptions.
 
@@ -300,7 +303,8 @@ st_results <- run_trisk_model(
   discount_rate = discount_rate,
   growth_rate = growth_rate,
   div_netprofit_prop_coef = div_netprofit_prop_coef,
-  market_passthrough = market_passthrough
+  market_passthrough_power = market_passthrough_power,
+  market_passthrough_primary = market_passthrough_primary
 )
 
 npv_results <- st_results$npv_results
@@ -343,7 +347,8 @@ knitr::kable(head(as.data.frame(npv_results_agg))) %>%
 ### Adding a carbon tax
 
 To stress profits with a carbon tax, pick a `carbon_price_model` present in your
-carbon data and a `market_passthrough` between 0 and 1. The test data ships the
+carbon data and sector-level passthrough shares (`market_passthrough_power`,
+`market_passthrough_primary`) between 0 and 1. The test data ships the
 `GCAM 5.3+ NGFS` trajectory plus several illustrative flat and increasing taxes:
 
 ```{r}
@@ -361,7 +366,8 @@ st_results_tax <- run_trisk_model(
   target_scenario = target_scenario,
   scenario_geography = scenario_geography,
   carbon_price_model = "GCAM 5.3+ NGFS",
-  market_passthrough = 0.3
+  market_passthrough_power = 0.3,
+  market_passthrough_primary = 0.3
 )
 ```
 
