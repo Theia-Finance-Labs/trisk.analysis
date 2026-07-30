@@ -87,14 +87,14 @@ test_that("EL KPI table renders positive el_adjustment in red (regression for C1
   # A worsening portfolio (positive el_adjustment under positive-EL convention)
   # must render RED in the KPI table. Before the C1 fix, the zscore method
   # returned negative EL and this signal flipped to green. kableExtra renders
-  # colours as rgba(R,G,B,A); convert TRISK_HEX_RED / STATUS_GREEN to that
-  # form before grepping.
-  hex_to_rgba <- function(hex, alpha = 255) {
+  # kableExtra serializes cell_spec colours differently across versions: some
+  # emit the hex verbatim, others convert to rgba(R, G, B, A) with
+  # version-dependent spacing and alpha. Match any of those forms.
+  color_in_html <- function(hex, html) {
     rgb <- grDevices::col2rgb(hex)
-    sprintf("rgba(%d, %d, %d, %d)", rgb[1], rgb[2], rgb[3], alpha)
+    rgba_re <- sprintf("rgba\\(%d,\\s*%d,\\s*%d", rgb[1], rgb[2], rgb[3])
+    grepl(rgba_re, html) || grepl(tolower(hex), tolower(html), fixed = TRUE)
   }
-  red_rgba   <- hex_to_rgba(TRISK_HEX_RED)
-  green_rgba <- hex_to_rgba(STATUS_GREEN)
 
   fake_aggregate <- list(
     total_exposure_usd    = 1e6,
@@ -104,17 +104,17 @@ test_that("EL KPI table renders positive el_adjustment in red (regression for C1
     el_adjusted_bps       =   15
   )
   tbl_html <- as.character(pipeline_trisk_el_kpi_table(fake_aggregate))
-  expect_true(grepl(red_rgba, tbl_html, fixed = TRUE),
+  expect_true(color_in_html(TRISK_HEX_RED, tbl_html),
               info = "Positive el_adjustment must render red in the KPI table.")
-  expect_false(grepl(green_rgba, tbl_html, fixed = TRUE),
+  expect_false(color_in_html(STATUS_GREEN, tbl_html),
                info = "Positive el_adjustment must not render green.")
 
   # Negative adjustment must render green (the inverse direction).
   fake_aggregate$total_el_adjustment <- -500
   tbl_html_neg <- as.character(pipeline_trisk_el_kpi_table(fake_aggregate))
-  expect_true(grepl(green_rgba, tbl_html_neg, fixed = TRUE),
+  expect_true(color_in_html(STATUS_GREEN, tbl_html_neg),
               info = "Negative el_adjustment must render green in the KPI table.")
-  expect_false(grepl(red_rgba, tbl_html_neg, fixed = TRUE),
+  expect_false(color_in_html(TRISK_HEX_RED, tbl_html_neg),
                info = "Negative el_adjustment must not render red.")
 })
 
