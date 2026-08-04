@@ -36,14 +36,11 @@ bank-specific, EAD-weighted result — so swapping in your own
 
 ``` r
 
-assets_testdata             <- read.csv(system.file("testdata", "assets_testdata.csv",             package = "trisk.model"))
-# All NGFS 2024 scenarios start in 2023; the bundled assets reach 2022 and TRISK
-# errors on assets outside the scenario window, so scope to 2023 onward once here.
-assets_testdata             <- assets_testdata[assets_testdata$production_year >= 2023, ]
-scenarios_testdata          <- read.csv(system.file("testdata", "scenarios_testdata.csv",          package = "trisk.model"))
-financial_features_testdata <- read.csv(system.file("testdata", "financial_features_testdata.csv", package = "trisk.model"))
-ngfs_carbon_price_testdata  <- read.csv(system.file("testdata", "ngfs_carbon_price_testdata.csv",  package = "trisk.model"))
-portfolio_ids               <- read.csv(system.file("testdata", "portfolio_ids_testdata.csv",
+assets_testdata             <- read.csv(system.file("testdata", "mock_assets.csv",             package = "trisk.analysis"))
+scenarios_testdata          <- read.csv(system.file("testdata", "mock_scenarios.csv",          package = "trisk.analysis"))
+financial_features_testdata <- read.csv(system.file("testdata", "mock_financial_features.csv", package = "trisk.analysis"))
+ngfs_carbon_price_testdata  <- read.csv(system.file("testdata", "mock_ngfs_carbon_price.csv",  package = "trisk.analysis"))
+portfolio_ids               <- read.csv(system.file("testdata", "mock_portfolio.csv",
                                                     package = "trisk.analysis"))
 
 # TRISK echoes company_id back as a character key; read.csv infers integers for
@@ -105,12 +102,12 @@ knitr::kable(head(sa_base$pd[, c("run_id", "company_id", "sector", "term",
 
 | run_id | company_id | sector | term | pd_baseline | pd_shock |
 |:---|:---|:---|---:|---:|---:|
-| 09308883-64d9-4802-abad-499bb02c01ac | 101 | Oil&Gas | 1 | 0.0000000 | 0.0000000 |
-| 09308883-64d9-4802-abad-499bb02c01ac | 101 | Oil&Gas | 2 | 0.0000000 | 0.0000013 |
-| 09308883-64d9-4802-abad-499bb02c01ac | 101 | Oil&Gas | 3 | 0.0000005 | 0.0000562 |
-| 09308883-64d9-4802-abad-499bb02c01ac | 101 | Oil&Gas | 4 | 0.0000102 | 0.0003802 |
-| 09308883-64d9-4802-abad-499bb02c01ac | 101 | Oil&Gas | 5 | 0.0000640 | 0.0012188 |
-| 09308883-64d9-4802-abad-499bb02c01ac | 101 | Oil&Gas | 6 | 0.0002202 | 0.0026780 |
+| d86bebf7-ad2e-4f38-bb91-2d57ff4e984c | 101 | Coal | 1 | 0.0028773 | 0.0160827 |
+| d86bebf7-ad2e-4f38-bb91-2d57ff4e984c | 101 | Coal | 2 | 0.0276454 | 0.0695952 |
+| d86bebf7-ad2e-4f38-bb91-2d57ff4e984c | 101 | Coal | 3 | 0.0623374 | 0.1193973 |
+| d86bebf7-ad2e-4f38-bb91-2d57ff4e984c | 101 | Coal | 4 | 0.0960763 | 0.1599445 |
+| d86bebf7-ad2e-4f38-bb91-2d57ff4e984c | 101 | Coal | 5 | 0.1263655 | 0.1930066 |
+| d86bebf7-ad2e-4f38-bb91-2d57ff4e984c | 101 | Coal | 6 | 0.1530899 | 0.2204948 |
 
 ## Sweeping any model parameter
 
@@ -126,8 +123,10 @@ valuation assumptions:
 - `risk_free_rate` — risk-free rate in the Merton PD model
 - `growth_rate` — terminal growth rate of profits
 - `div_netprofit_prop_coef` — dividend pass-through coefficient
-- `carbon_price_model` and `market_passthrough` — carbon-tax pathway and
-  the share of the tax the firm passes to customers
+- `carbon_price_model`, `market_passthrough_power`,
+  `market_passthrough_primary` — carbon-tax pathway and the sector-level
+  shares of the tax the firm passes to customers (Power vs
+  primary/upstream sectors)
 
 Define a fixed scenario once, then vary a single parameter. Only the two
 lines under “vary ONE parameter” change to sweep something else: set
@@ -197,9 +196,9 @@ knitr::kable(sa_param$params[, c("run_id", param, "baseline_scenario", "target_s
 
 | run_id | discount_rate | baseline_scenario | target_scenario |
 |:---|---:|:---|:---|
-| e810cf8c-fc78-485f-af2e-755331fa95b1 | 0.07 | NGFS2024GCAM_CP | NGFS2024GCAM_NZ2050 |
-| 025b3eae-86b3-45fe-b821-5558885fffd7 | 0.09 | NGFS2024GCAM_CP | NGFS2024GCAM_NZ2050 |
-| 93a78618-a4ca-429b-9337-869f583fd5e7 | 0.11 | NGFS2024GCAM_CP | NGFS2024GCAM_NZ2050 |
+| eaa01a53-d601-4af1-b421-ba0a97092f6b | 0.07 | NGFS2024GCAM_CP | NGFS2024GCAM_NZ2050 |
+| 4a61f5c7-2a32-4422-83eb-879d938b26e8 | 0.09 | NGFS2024GCAM_CP | NGFS2024GCAM_NZ2050 |
+| a8055eef-11ac-4487-b011-b8e81c6a6ccb | 0.11 | NGFS2024GCAM_CP | NGFS2024GCAM_NZ2050 |
 
 A higher discount rate shrinks the present value of distant cash flows,
 so it lowers both the baseline and the shock NPV. Because the transition
@@ -220,10 +219,10 @@ and EL deltas read here are directly comparable to those in
 translation needed.
 
 > **Caveat.** If a portfolio row has a contractual term beyond TRISK’s
-> Merton grid (sized to the analysis horizon since the ADO 1943
-> term-grid fix in `trisk.model`), the term join silently drops it. The
-> helper below emits a warning naming the dropped `(company_id, term)`
-> pairs so the omission is visible.
+> Merton grid (since the term grid is sized to the analysis horizon),
+> the term join silently drops it. The helper below emits a warning
+> naming the dropped `(company_id, term)` pairs so the omission is
+> visible.
 
 ## Plot helpers
 
@@ -262,27 +261,26 @@ draw_pd_by_sector <- function(labelled_pd, portfolio_terms, variant_name,
     dplyr::mutate(pd_difference = .data$pd_shock - .data$pd_baseline) %>%
     dplyr::group_by(.data$sector, .data$variant) %>%
     dplyr::summarise(
-      pd_difference = stats::weighted.mean(.data$pd_difference,
-                                           w = .data$exposure_value_usd,
-                                           na.rm = TRUE),
+      # PD differences on this book are ~1e-4..1e-2; report on a linear basis-
+      # points scale (x 1e4) so per-sector bar heights are visibly distinct.
+      pd_difference_bps = stats::weighted.mean(.data$pd_difference,
+                                               w = .data$exposure_value_usd,
+                                               na.rm = TRUE) * 1e4,
       .groups = "drop"
     )
   p <- ggplot2::ggplot(agg, ggplot2::aes(x = .data$variant,
-                                         y = .data$pd_difference,
+                                         y = .data$pd_difference_bps,
                                          fill = .data$variant)) +
     ggplot2::geom_col(width = 0.7) +
     ggplot2::facet_grid(. ~ sector, scales = "free_y") +
-    ggplot2::scale_y_continuous(
-      trans  = scales::pseudo_log_trans(sigma = 1e-7),
-      labels = scales::percent_format(accuracy = 0.0001)
-    ) +
+    ggplot2::scale_y_continuous(breaks = scales::breaks_pretty(n = 4)) +
     TRISK_PLOT_THEME_FUNC() +
-    ggplot2::labs(x = variant_name, y = "EAD-weighted PD difference (shock - baseline)",
+    ggplot2::labs(x = variant_name, y = "EAD-weighted PD difference (bps)",
                   fill = variant_name,
                   title = paste("PD sensitivity to", variant_name, "by sector"),
-                  subtitle = "Actual portfolio terms; EAD-weighted; pseudo-log y per sector")
+                  subtitle = "Actual portfolio terms; EAD-weighted; linear bps scale, per-sector axes")
   if (!is.null(palette_values)) p <- p + ggplot2::scale_fill_manual(values = palette_values)
-  p
+  return(p)
 }
 
 draw_pd_by_exposure <- function(labelled_pd, portfolio_terms, variant_name,
@@ -290,24 +288,22 @@ draw_pd_by_exposure <- function(labelled_pd, portfolio_terms, variant_name,
   agg <- labelled_pd %>%
     attach_portfolio_term(portfolio_terms) %>%
     dplyr::mutate(firm = paste(.data$company_id, .data$sector, sep = "/"),
-                  pd_difference = .data$pd_shock - .data$pd_baseline)
+                  # linear basis points (x 1e4) so per-firm bars are legible
+                  pd_difference_bps = (.data$pd_shock - .data$pd_baseline) * 1e4)
   p <- ggplot2::ggplot(agg, ggplot2::aes(x = .data$firm,
-                                         y = .data$pd_difference,
+                                         y = .data$pd_difference_bps,
                                          fill = .data$variant)) +
     ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.8), width = 0.7) +
     ggplot2::facet_grid(. ~ sector, scales = "free", space = "free_x") +
-    ggplot2::scale_y_continuous(
-      trans  = scales::pseudo_log_trans(sigma = 1e-7),
-      labels = scales::percent_format(accuracy = 0.0001)
-    ) +
+    ggplot2::scale_y_continuous(breaks = scales::breaks_pretty(n = 4)) +
     TRISK_PLOT_THEME_FUNC() +
     ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1)) +
-    ggplot2::labs(x = "Firm / sector", y = "PD difference (shock - baseline)",
+    ggplot2::labs(x = "Firm / sector", y = "PD difference (bps)",
                   fill = variant_name,
                   title = paste("Per-exposure PD sensitivity to", variant_name),
-                  subtitle = "Actual portfolio terms; pseudo-log y per sector")
+                  subtitle = "Actual portfolio terms; linear bps scale, per-sector axes")
   if (!is.null(palette_values)) p <- p + ggplot2::scale_fill_manual(values = palette_values)
-  p
+  return(p)
 }
 ```
 
@@ -413,49 +409,31 @@ NZ2050 scenarios under three IAMs — GCAM, REMIND, and MESSAGE. Bank
 readers who pick one IAM should know how their numbers move under the
 other two.
 
-> **Scope of the bundled IAM/ambition data.** The bundled REMIND and
-> MESSAGE variants — and the B2DS / DT ambition variants used in the
-> next section — cover the **Power sector**, spanning **2023–2050**. The
-> multi-sector `NGFS2024GCAM_*` scenarios used in the sections above run
-> **2023–2100** across Coal, Oil & Gas, Power and Cement (the Cement
-> rows simply never join the bundled assets). Every 2024 scenario
-> therefore starts in 2023, which is why the assets were scoped to 2023
-> onward once at the top of the vignette; the IAM and ambition sweeps
-> additionally restrict to the bank’s **power** exposure (below) to keep
-> the cross-variant comparison apples-to-apples.
+> **Scope of the bundled IAM data.** The bundled mock scenarios carry
+> all three IAMs (GCAM, REMIND, MESSAGE) for the CP baseline and the
+> NZ2050 target, at Global geography across Coal, Oil & Gas and Power,
+> 2023–2100 — real NGFS 2024 pathways under mock company data. The sweep
+> therefore runs on the **full book**; no sector scoping is needed.
 
 ``` r
 
-# assets_testdata is already scoped to 2023 onward (top of the vignette), so this
-# is just a Power-facing alias. It does NOT do sector scoping — assets_power still
-# holds Coal and Oil & Gas rows. The Power-only restriction happens automatically
-# downstream: the model inner-joins assets to the scenario technologies, which are
-# Power-only for these variants, so the other sectors drop out without error.
-assets_power <- assets_testdata
-
-# Scope the term table to the portfolio's Power exposure so the term-join
-# warning flags only genuine term-grid drops, not the Coal / Oil & Gas firms
-# that these Power-only scenarios legitimately exclude.
-power_ids <- portfolio_ids$company_id[portfolio_ids$sector == "Power"]
-portfolio_terms_power <- portfolio_terms[portfolio_terms$company_id %in% power_ids, ]
-
 run_params_iam <- list(
   list(scenario_geography = "Global",
-       baseline_scenario  = "NGFS2024_GCAM_CP",
-       target_scenario    = "NGFS2024_GCAM_NZ2050",
+       baseline_scenario  = "NGFS2024GCAM_CP",
+       target_scenario    = "NGFS2024GCAM_NZ2050",
        shock_year         = 2030),
   list(scenario_geography = "Global",
-       baseline_scenario  = "NGFS2024_REMIND_CP",
-       target_scenario    = "NGFS2024_REMIND_NZ2050",
+       baseline_scenario  = "NGFS2024REMIND_CP",
+       target_scenario    = "NGFS2024REMIND_NZ2050",
        shock_year         = 2030),
   list(scenario_geography = "Global",
-       baseline_scenario  = "NGFS2024_MESSAGE_CP",
-       target_scenario    = "NGFS2024_MESSAGE_NZ2050",
+       baseline_scenario  = "NGFS2024MESSAGE_CP",
+       target_scenario    = "NGFS2024MESSAGE_NZ2050",
        shock_year         = 2030)
 )
 
 sa_iam <- run_trisk_sa(
-  assets_data    = assets_power,
+  assets_data    = assets_testdata,
   scenarios_data = scenarios_testdata,
   financial_data = financial_features_testdata,
   carbon_data    = ngfs_carbon_price_testdata,
@@ -495,14 +473,14 @@ sa_iam <- run_trisk_sa(
 #> [1] "All runs completed: 3 succeeded, 0 failed."
 
 pd_iam <- label_by_variant(sa_iam, function(d) {
-  iam <- sub("^NGFS2024_([A-Z]+)_.*", "\\1", d$baseline_scenario)
+  iam <- sub("^NGFS2024([A-Z]+)_.*", "\\1", d$baseline_scenario)
   factor(iam, levels = c("GCAM", "REMIND", "MESSAGE"))
 })
 ```
 
 ``` r
 
-draw_pd_by_sector(pd_iam, portfolio_terms_power, "IAM",
+draw_pd_by_sector(pd_iam, portfolio_terms, "IAM",
                   palette_values = stats::setNames(TRAJ_PALETTE,
                                                    c("GCAM", "REMIND", "MESSAGE")))
 ```
@@ -513,7 +491,7 @@ draw_pd_by_sector(pd_iam, portfolio_terms_power, "IAM",
 
 ``` r
 
-draw_pd_by_exposure(pd_iam, portfolio_terms_power, "IAM",
+draw_pd_by_exposure(pd_iam, portfolio_terms, "IAM",
                     palette_values = stats::setNames(TRAJ_PALETTE,
                                                      c("GCAM", "REMIND", "MESSAGE")))
 ```
@@ -530,21 +508,21 @@ measured against Current Policies as the baseline?
 
 run_params_ambition <- list(
   list(scenario_geography = "Global",
-       baseline_scenario  = "NGFS2024_GCAM_CP",
-       target_scenario    = "NGFS2024_GCAM_NZ2050",
+       baseline_scenario  = "NGFS2024GCAM_CP",
+       target_scenario    = "NGFS2024GCAM_NZ2050",
        shock_year         = 2030),
   list(scenario_geography = "Global",
-       baseline_scenario  = "NGFS2024_GCAM_CP",
-       target_scenario    = "NGFS2024_GCAM_B2DS",
+       baseline_scenario  = "NGFS2024GCAM_CP",
+       target_scenario    = "NGFS2024GCAM_B2DS",
        shock_year         = 2030),
   list(scenario_geography = "Global",
-       baseline_scenario  = "NGFS2024_GCAM_CP",
-       target_scenario    = "NGFS2024_GCAM_DT",
+       baseline_scenario  = "NGFS2024GCAM_CP",
+       target_scenario    = "NGFS2024GCAM_DT",
        shock_year         = 2030)
 )
 
 sa_ambition <- run_trisk_sa(
-  assets_data    = assets_power,
+  assets_data    = assets_testdata,
   scenarios_data = scenarios_testdata,
   financial_data = financial_features_testdata,
   carbon_data    = ngfs_carbon_price_testdata,
@@ -584,14 +562,14 @@ sa_ambition <- run_trisk_sa(
 #> [1] "All runs completed: 3 succeeded, 0 failed."
 
 pd_ambition <- label_by_variant(sa_ambition, function(d) {
-  ambition <- sub("^NGFS2024_GCAM_(.*)$", "\\1", d$target_scenario)
+  ambition <- sub("^NGFS2024GCAM_(.*)$", "\\1", d$target_scenario)
   factor(ambition, levels = c("NZ2050", "B2DS", "DT"))
 })
 ```
 
 ``` r
 
-draw_pd_by_sector(pd_ambition, portfolio_terms_power, "ambition policy",
+draw_pd_by_sector(pd_ambition, portfolio_terms, "ambition policy",
                   palette_values = stats::setNames(TRAJ_PALETTE,
                                                    c("NZ2050", "B2DS", "DT")))
 ```
@@ -602,7 +580,7 @@ draw_pd_by_sector(pd_ambition, portfolio_terms_power, "ambition policy",
 
 ``` r
 
-draw_pd_by_exposure(pd_ambition, portfolio_terms_power, "ambition policy",
+draw_pd_by_exposure(pd_ambition, portfolio_terms, "ambition policy",
                     palette_values = stats::setNames(TRAJ_PALETTE,
                                                      c("NZ2050", "B2DS", "DT")))
 ```
@@ -623,7 +601,11 @@ Run that integration on whichever variant you care about here — a given
 shock year, IAM, ambition tier, or model parameter — to get its
 bank-impact summary in basis points. Keeping the integration in one
 place is deliberate: this vignette stays focused on *how results move*,
-and `pd-el-integration` owns *how that becomes expected loss*.
+and `pd-el-integration` owns *how that becomes expected loss*. To run
+that translation across a whole scenario suite at once — one KPI row per
+scenario, committee-ready —
+[`scenario-kpi-pack`](bank_5_scenario-kpi-pack.md) wraps exactly that
+loop.
 
 ## See also
 

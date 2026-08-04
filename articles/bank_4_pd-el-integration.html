@@ -42,6 +42,8 @@
     <li><a class="dropdown-item" href="../articles/bank_2_simple-portfolio-analysis.html">Bank workflow 2: Simple portfolio analysis</a></li>
     <li><a class="dropdown-item" href="../articles/bank_3_sensitivity-analysis.html">Bank workflow 3: Sensitivity analysis (bank-impact view)</a></li>
     <li><a class="dropdown-item" href="../articles/bank_4_pd-el-integration.html">Bank workflow 4: PD and EL integration</a></li>
+    <li><a class="dropdown-item" href="../articles/bank_5_scenario-kpi-pack.html">Bank workflow 5: Scenario KPI pack</a></li>
+    <li><a class="dropdown-item" href="../articles/bank_6_lgd-modelling.html">Bank workflow 6: LGD modelling</a></li>
   </ul>
 </li>
       </ul>
@@ -91,7 +93,7 @@ philosophy, and point-in-time vs through-the-cycle treatment. Only the
 that TRISK shift onto your own internal scale, using one of three
 methods (<code>zscore</code>, the default; <code>absolute</code>;
 <code>relative</code>). This vignette covers the maths, a worked numeric
-example, the input schema, the seven pipeline plots/tables, and the
+example, the input schema, the eight pipeline plots/tables, and the
 limitations a credit-risk analyst should keep in mind.</p>
 <p>Audience: an analyst who already knows PD / EL / IFRS-9 but is new to
 TRISK.</p>
@@ -119,10 +121,12 @@ outputs</a> for <code><a href="../reference/setup_trisk_inputs.html">setup_trisk
 <h4 id="portfolio-file-schema">Portfolio file schema<a class="anchor" aria-label="anchor" href="#portfolio-file-schema"></a>
 </h4>
 <p>Integration needs the bank’s own PD per exposure, so it runs on the
-augmented portfolio file
-<code>portfolio_ids_internal_pd_testdata.csv</code> — the classic
-<code>portfolio_ids_testdata.csv</code> plus a mandatory
-<code>internal_pd</code> column.</p>
+augmented loan book <code>mock_portfolio_internal_pd.csv</code> — the
+same book as <code>mock_portfolio.csv</code> (see <a href="bank_2_simple-portfolio-analysis.html">simple-portfolio-analysis</a>)
+plus a mandatory <code>internal_pd</code> column. Loans are
+<strong>company-level</strong> (no <code>sector</code> /
+<code>technology</code> split — TRISK allocates that for you), and an
+obligor may carry several loans at different terms.</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -143,43 +147,27 @@ augmented portfolio file
 <tr class="even">
 <td><code>company_name</code></td>
 <td>chr</td>
-<td>Display label (may be <code>NA</code>).</td>
+<td>Display label.</td>
 </tr>
 <tr class="odd">
-<td><code>sector</code></td>
-<td>chr</td>
-<td>TRISK sector (e.g. <code>Oil&amp;Gas</code>, <code>Coal</code>,
-<code>Power</code>).</td>
-</tr>
-<tr class="even">
-<td><code>technology</code></td>
-<td>chr</td>
-<td>Production technology within the sector.</td>
-</tr>
-<tr class="odd">
-<td><code>country_iso2</code></td>
-<td>chr</td>
-<td>ISO-2 country code of the asset.</td>
-</tr>
-<tr class="even">
 <td><code>exposure_value_usd</code></td>
 <td>dbl</td>
 <td>Exposure / outstanding, USD. Used as the EAD basis.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>term</code></td>
 <td>int</td>
 <td>Loan term in years.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>loss_given_default</code></td>
 <td>dbl</td>
 <td>LGD as a fraction in <code>[0, 1]</code>.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>internal_pd</code></td>
 <td>dbl</td>
-<td>Bank’s own PD per exposure, in <code>[0, 1]</code>.
+<td>Bank’s own PD per obligor, in <code>[0, 1]</code>.
 <strong>Mandatory.</strong>
 </td>
 </tr>
@@ -192,23 +180,23 @@ EL is <strong>derived</strong>, not stored:
 <code>internal_el = EAD * LGD * internal_pd</code> (see the EL
 section).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">assets_testdata</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"assets_testdata.csv"</span>,    package <span class="op">=</span> <span class="st">"trisk.model"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># NGFS 2024 scenarios start in 2023; bundled assets reach 2022 and TRISK errors</span></span>
-<span><span class="co"># on assets outside the scenario window, so scope to 2023 onward.</span></span>
-<span><span class="va">assets_testdata</span>    <span class="op">&lt;-</span> <span class="va">assets_testdata</span><span class="op">[</span><span class="va">assets_testdata</span><span class="op">$</span><span class="va">production_year</span> <span class="op">&gt;=</span> <span class="fl">2023</span>, <span class="op">]</span></span>
-<span><span class="va">scenarios_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"scenarios_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">fin_testdata</span>       <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"financial_features_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">carbon_testdata</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"ngfs_carbon_price_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">portfolio_ids_internal_pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"portfolio_ids_internal_pd_testdata.csv"</span>,</span>
+<code class="sourceCode R"><span><span class="va">assets_testdata</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_assets.csv"</span>,    package <span class="op">=</span> <span class="st">"trisk.analysis"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">scenarios_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_scenarios.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fin_testdata</span>       <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_financial_features.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">carbon_testdata</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_ngfs_carbon_price.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">portfolio_ids_internal_pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_portfolio_internal_pd.csv"</span>,</span>
 <span>                                                  package <span class="op">=</span> <span class="st">"trisk.analysis"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Portfolio file must include an `internal_pd` column per exposure."</span> <span class="op">=</span></span>
 <span>    <span class="st">"internal_pd"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">portfolio_ids_internal_pd</span><span class="op">)</span>,</span>
-<span>  <span class="st">"`internal_pd` values must be numeric in [0, 1]."</span> <span class="op">=</span></span>
+<span>  <span class="co"># No NAs allowed: an NA internal_pd would silently drop the obligor from the</span></span>
+<span>  <span class="co"># aggregated internal-EL lookup later (stats::aggregate removes NA rows).</span></span>
+<span>  <span class="st">"`internal_pd` values must be numeric in [0, 1], with no NAs."</span> <span class="op">=</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">is.numeric</a></span><span class="op">(</span><span class="va">portfolio_ids_internal_pd</span><span class="op">$</span><span class="va">internal_pd</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span>
+<span>      <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">portfolio_ids_internal_pd</span><span class="op">$</span><span class="va">internal_pd</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">portfolio_ids_internal_pd</span><span class="op">$</span><span class="va">internal_pd</span> <span class="op">&gt;=</span> <span class="fl">0</span> <span class="op">&amp;</span></span>
-<span>          <span class="va">portfolio_ids_internal_pd</span><span class="op">$</span><span class="va">internal_pd</span> <span class="op">&lt;=</span> <span class="fl">1</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>          <span class="va">portfolio_ids_internal_pd</span><span class="op">$</span><span class="va">internal_pd</span> <span class="op">&lt;=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
@@ -280,6 +268,22 @@ underflow well below <code>1e-4</code>. <code><a href="../reference/integrate_pd
 clipped) and emit a warning when most of the book is clipped. If that
 share is high, prefer <code>method = "absolute"</code>, which adds the
 raw PD shift and is immune to underflow.</p>
+<p>The clip share can also bite from the <strong>other bound</strong>.
+Check it <strong>per method</strong> on the bundled mock book: the PD
+integration below does not clip at all —
+<code>zscore_clipped_share</code> is 0 — but the EL integration clips
+about a third of the technology rows <strong>at the cap, not the
+floor</strong>: <code><a href="../reference/integrate_el.html">integrate_el()</a></code> carries an obligor’s
+<em>total</em> internal EL onto every one of its technology rows, so on
+the smaller rows the implied effective PD
+<code>internal_el / (EAD x LGD)</code> exceeds 1 and is pulled to the
+cap — the z-score anchor on those rows is the clip bound, not your
+number (a grain mismatch; see the <em>normalizer basis</em> caveat under
+Limitations). This stays silently below the 50% warning threshold, so
+inspect <code>result_el$aggregate$zscore_clipped_share</code> yourself
+and check <em>which</em> bound bit before choosing a remedy —
+<code>method = "absolute"</code> sidesteps the effective-PD transform
+entirely.</p>
 </blockquote>
 </div>
 <div class="section level4">
@@ -344,10 +348,13 @@ book and use its per-technology detail as the analysis frame:</p>
 <span><span class="va">analysis_data</span> <span class="op">&lt;-</span> <span class="va">simple_results</span><span class="op">$</span><span class="va">portfolio_results_tech_detail</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>exposure_value_usd <span class="op">=</span> <span class="va">exposure_at_default</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># The internal_pd lookup used throughout the rest of the vignette. TRISK returns</span></span>
-<span><span class="co"># company_id as character, so coerce the lookup key to match and keep the join</span></span>
-<span><span class="co"># on like types (read.csv reads it as integer).</span></span>
-<span><span class="va">internal_pd_lookup</span> <span class="op">&lt;-</span> <span class="va">portfolio_ids_internal_pd</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"company_id"</span>, <span class="st">"internal_pd"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co"># The internal_pd lookup used throughout the rest of the vignette. Two details:</span></span>
+<span><span class="co"># (1) internal PD is an *obligor* attribute, but the book holds one row per</span></span>
+<span><span class="co">#     loan — Rhenus Energie carries two loans — so de-duplicate to one row per</span></span>
+<span><span class="co">#     company_id (integrate_pd() fails loudly on duplicate keys);</span></span>
+<span><span class="co"># (2) TRISK returns company_id as character, so coerce the lookup key to match</span></span>
+<span><span class="co">#     and keep the join on like types (read.csv reads it as integer).</span></span>
+<span><span class="va">internal_pd_lookup</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">portfolio_ids_internal_pd</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"company_id"</span>, <span class="st">"internal_pd"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">internal_pd_lookup</span><span class="op">$</span><span class="va">company_id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">internal_pd_lookup</span><span class="op">$</span><span class="va">company_id</span><span class="op">)</span></span></code></pre></div>
 <div style="border: 1px solid #ddd; padding: 0px; overflow-y: scroll; height:300px; overflow-x: scroll; width:100%; ">
 <table class="table table table-striped table-hover table-condensed" style="margin-left: auto; margin-right: auto;">
@@ -383,82 +390,82 @@ net_present_value_shock
 101
 </td>
 <td style="text-align:left;">
-Oil&amp;Gas
+Coal
 </td>
 <td style="text-align:left;">
-Gas
+Coal
 </td>
 <td style="text-align:right;">
 3
 </td>
 <td style="text-align:right;">
-5.00e-07
+0.0623374
 </td>
 <td style="text-align:right;">
-0.0000562
+0.1193973
 </td>
 <td style="text-align:right;">
-33477.77
+97528861
 </td>
 <td style="text-align:right;">
-11766.86
+42910542
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-102
+101
 </td>
 <td style="text-align:left;">
-Coal
+Power
 </td>
 <td style="text-align:left;">
-Coal
+CoalCap
 </td>
 <td style="text-align:right;">
-1
+3
 </td>
 <td style="text-align:right;">
-0.00e+00
+0.0623374
 </td>
 <td style="text-align:right;">
-0.0000000
+0.0864233
 </td>
 <td style="text-align:right;">
-8800418.66
+28130929
 </td>
 <td style="text-align:right;">
-3639454.38
+2219614
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-103
+101
 </td>
 <td style="text-align:left;">
-Oil&amp;Gas
+Power
 </td>
 <td style="text-align:left;">
-Gas
+GasCap
 </td>
 <td style="text-align:right;">
-5
+3
 </td>
 <td style="text-align:right;">
-3.24e-05
+0.0623374
 </td>
 <td style="text-align:right;">
-0.0003722
+0.0864233
 </td>
 <td style="text-align:right;">
-17134142.10
+0
 </td>
 <td style="text-align:right;">
-8052294.99
+0
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-104
+101
 </td>
 <td style="text-align:left;">
 Power
@@ -467,19 +474,71 @@ Power
 RenewablesCap
 </td>
 <td style="text-align:right;">
-4
+3
 </td>
 <td style="text-align:right;">
-1.20e-06
+0.0623374
 </td>
 <td style="text-align:right;">
-0.0000001
+0.0864233
 </td>
 <td style="text-align:right;">
-89669830.81
+20595776
 </td>
 <td style="text-align:right;">
-126997382.67
+33227226
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+102
+</td>
+<td style="text-align:left;">
+Power
+</td>
+<td style="text-align:left;">
+CoalCap
+</td>
+<td style="text-align:right;">
+2
+</td>
+<td style="text-align:right;">
+0.1404162
+</td>
+<td style="text-align:right;">
+0.2335426
+</td>
+<td style="text-align:right;">
+311771227
+</td>
+<td style="text-align:right;">
+43509747
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+102
+</td>
+<td style="text-align:left;">
+Power
+</td>
+<td style="text-align:left;">
+GasCap
+</td>
+<td style="text-align:right;">
+2
+</td>
+<td style="text-align:right;">
+0.1404162
+</td>
+<td style="text-align:right;">
+0.2335426
+</td>
+<td style="text-align:right;">
+1119222079
+</td>
+<td style="text-align:right;">
+356818766
 </td>
 </tr>
 </tbody>
@@ -500,12 +559,12 @@ validation:</p>
 <span><span class="co">#&gt; List of 6</span></span>
 <span><span class="co">#&gt;  $ baseline_scenario: chr "NGFS2024GCAM_CP"</span></span>
 <span><span class="co">#&gt;  $ target_scenario  : chr "NGFS2024GCAM_NZ2050"</span></span>
-<span><span class="co">#&gt;  $ run_id           : chr "f133d2c8-480d-4e70-a92d-2dcbb2cae628"</span></span>
+<span><span class="co">#&gt;  $ run_id           : chr "edc3897a-b895-4acc-8f55-4f7bd4375675"</span></span>
 <span><span class="co">#&gt;  $ trisk_args       :List of 1</span></span>
 <span><span class="co">#&gt;   ..$ scenario_geography: chr "Global"</span></span>
-<span><span class="co">#&gt;  $ package_versions : Named chr [1:2] "1.2.3" "2.6.1"</span></span>
+<span><span class="co">#&gt;  $ package_versions : Named chr [1:2] "1.2.3" "2.7.0"</span></span>
 <span><span class="co">#&gt;   ..- attr(*, "names")= chr [1:2] "trisk.analysis" "trisk.model"</span></span>
-<span><span class="co">#&gt;  $ created_at       : POSIXct[1:1], format: "2026-06-23 17:53:36"</span></span></code></pre></div>
+<span><span class="co">#&gt;  $ created_at       : POSIXct[1:1], format: "2026-08-04 19:24:48"</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level4">
@@ -521,12 +580,7 @@ validation:</p>
 <span><span class="co"># zscore is the default; explicit here for clarity.</span></span>
 <span><span class="va">result_zs</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/integrate_pd.html">integrate_pd</a></span><span class="op">(</span><span class="va">analysis_data</span>,</span>
 <span>                           internal_pd <span class="op">=</span> <span class="va">internal_pd_lookup</span>,</span>
-<span>                           method      <span class="op">=</span> <span class="st">"zscore"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: integrate_pd(): 100% of rows have a PD clipped to the z-score</span></span>
-<span><span class="co">#&gt; floor/cap before qnorm(); the overlay is governed by the clip bound, not the</span></span>
-<span><span class="co">#&gt; model. Baseline PDs below the floor erase the shock signal. Consider method =</span></span>
-<span><span class="co">#&gt; "absolute" for underflow-prone (e.g. IG / short-horizon) books, or review</span></span>
-<span><span class="co">#&gt; zscore_floor.</span></span></code></pre></div>
+<span>                           method      <span class="op">=</span> <span class="st">"zscore"</span><span class="op">)</span></span></code></pre></div>
 <div style="border: 1px solid #ddd; padding: 0px; overflow-y: scroll; height:300px; overflow-x: scroll; width:100%; ">
 <table class="table table table-striped table-hover table-condensed" style="margin-left: auto; margin-right: auto;">
 <thead><tr>
@@ -558,22 +612,91 @@ pd_adjustment
 101
 </td>
 <td style="text-align:left;">
-Oil&amp;Gas
+Coal
 </td>
 <td style="text-align:right;">
-0.025
+0.02
 </td>
 <td style="text-align:right;">
-5.00e-07
+0.0623374
 </td>
 <td style="text-align:right;">
-0.0000562
+0.1193973
 </td>
 <td style="text-align:right;">
-0.0250000
+0.0449136
 </td>
 <td style="text-align:right;">
-0.0000000
+0.0249136
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+101
+</td>
+<td style="text-align:left;">
+Power
+</td>
+<td style="text-align:right;">
+0.02
+</td>
+<td style="text-align:right;">
+0.0623374
+</td>
+<td style="text-align:right;">
+0.0864233
+</td>
+<td style="text-align:right;">
+0.0299575
+</td>
+<td style="text-align:right;">
+0.0099575
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+101
+</td>
+<td style="text-align:left;">
+Power
+</td>
+<td style="text-align:right;">
+0.02
+</td>
+<td style="text-align:right;">
+0.0623374
+</td>
+<td style="text-align:right;">
+0.0864233
+</td>
+<td style="text-align:right;">
+0.0299575
+</td>
+<td style="text-align:right;">
+0.0099575
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+101
+</td>
+<td style="text-align:left;">
+Power
+</td>
+<td style="text-align:right;">
+0.02
+</td>
+<td style="text-align:right;">
+0.0623374
+</td>
+<td style="text-align:right;">
+0.0864233
+</td>
+<td style="text-align:right;">
+0.0299575
+</td>
+<td style="text-align:right;">
+0.0099575
 </td>
 </tr>
 <tr>
@@ -581,68 +704,45 @@ Oil&amp;Gas
 102
 </td>
 <td style="text-align:left;">
-Coal
+Power
 </td>
 <td style="text-align:right;">
-0.040
+0.03
 </td>
 <td style="text-align:right;">
-0.00e+00
+0.1404162
 </td>
 <td style="text-align:right;">
-0.0000000
+0.2335426
 </td>
 <td style="text-align:right;">
-0.0400000
+0.0630613
 </td>
 <td style="text-align:right;">
-0.0000000
+0.0330613
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-103
-</td>
-<td style="text-align:left;">
-Oil&amp;Gas
-</td>
-<td style="text-align:right;">
-0.030
-</td>
-<td style="text-align:right;">
-3.24e-05
-</td>
-<td style="text-align:right;">
-0.0003722
-</td>
-<td style="text-align:right;">
-0.0624542
-</td>
-<td style="text-align:right;">
-0.0324542
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-104
+102
 </td>
 <td style="text-align:left;">
 Power
 </td>
 <td style="text-align:right;">
-0.015
+0.03
 </td>
 <td style="text-align:right;">
-1.20e-06
+0.1404162
 </td>
 <td style="text-align:right;">
-0.0000001
+0.2335426
 </td>
 <td style="text-align:right;">
-0.0150000
+0.0630613
 </td>
 <td style="text-align:right;">
-0.0000000
+0.0330613
 </td>
 </tr>
 </tbody>
@@ -655,12 +755,7 @@ a sanity-check stress:</p>
 <code class="sourceCode R"><span><span class="va">flat_internal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0.03</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">analysis_data</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">result_custom</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/integrate_pd.html">integrate_pd</a></span><span class="op">(</span><span class="va">analysis_data</span>,</span>
 <span>                              internal_pd <span class="op">=</span> <span class="va">flat_internal</span>,</span>
-<span>                              method      <span class="op">=</span> <span class="st">"zscore"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: integrate_pd(): 100% of rows have a PD clipped to the z-score</span></span>
-<span><span class="co">#&gt; floor/cap before qnorm(); the overlay is governed by the clip bound, not the</span></span>
-<span><span class="co">#&gt; model. Baseline PDs below the floor erase the shock signal. Consider method =</span></span>
-<span><span class="co">#&gt; "absolute" for underflow-prone (e.g. IG / short-horizon) books, or review</span></span>
-<span><span class="co">#&gt; zscore_floor.</span></span></code></pre></div>
+<span>                              method      <span class="op">=</span> <span class="st">"zscore"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="integrate-el">Integrate EL<a class="anchor" aria-label="anchor" href="#integrate-el"></a>
@@ -671,26 +766,29 @@ emits in its per-technology detail (<code>EAD * LGD * PD</code>). For
 the bank’s internal EL we use the same identity on the company-level
 loan book: <code>internal_el = EAD * LGD * internal_pd</code>.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">internal_el_lookup</span> <span class="op">&lt;-</span> <span class="va">portfolio_ids_internal_pd</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"company_id"</span>, <span class="st">"exposure_value_usd"</span>, <span class="st">"loss_given_default"</span></span>
+<code class="sourceCode R"><span><span class="co"># EL is additive, so an obligor's internal EL is the sum over its loans</span></span>
+<span><span class="co"># (Rhenus Energie has two): compute EAD * LGD * internal_pd per loan, then</span></span>
+<span><span class="co"># aggregate to one row per company_id — the same obligor grain as the PD lookup.</span></span>
+<span><span class="va">internal_el_lookup</span> <span class="op">&lt;-</span> <span class="va">portfolio_ids_internal_pd</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"company_id"</span>, <span class="st">"exposure_value_usd"</span>, <span class="st">"loss_given_default"</span>, <span class="st">"internal_pd"</span></span>
 <span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">internal_el_lookup</span><span class="op">$</span><span class="va">company_id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">internal_el_lookup</span><span class="op">$</span><span class="va">company_id</span><span class="op">)</span></span>
-<span><span class="va">internal_el_lookup</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">internal_el_lookup</span>, <span class="va">internal_pd_lookup</span>, by <span class="op">=</span> <span class="st">"company_id"</span><span class="op">)</span></span>
 <span><span class="co"># Positive magnitude, matching the package-wide EL convention.</span></span>
-<span><span class="va">internal_el_lookup</span><span class="op">$</span><span class="va">internal_el</span> <span class="op">&lt;-</span></span>
+<span><span class="va">internal_el_lookup</span><span class="op">$</span><span class="va">internal_el_loan</span> <span class="op">&lt;-</span></span>
 <span>  <span class="va">internal_el_lookup</span><span class="op">$</span><span class="va">exposure_value_usd</span> <span class="op">*</span></span>
 <span>  <span class="va">internal_el_lookup</span><span class="op">$</span><span class="va">loss_given_default</span> <span class="op">*</span></span>
 <span>  <span class="va">internal_el_lookup</span><span class="op">$</span><span class="va">internal_pd</span></span>
+<span><span class="va">internal_el_lookup</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span></span>
+<span>  <span class="va">internal_el</span> <span class="op">~</span> <span class="va">company_id</span>,</span>
+<span>  data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>company_id <span class="op">=</span> <span class="va">internal_el_lookup</span><span class="op">$</span><span class="va">company_id</span>,</span>
+<span>                    internal_el <span class="op">=</span> <span class="va">internal_el_lookup</span><span class="op">$</span><span class="va">internal_el_loan</span><span class="op">)</span>,</span>
+<span>  FUN <span class="op">=</span> <span class="va">sum</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">result_el</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/integrate_el.html">integrate_el</a></span><span class="op">(</span></span>
 <span>  <span class="va">analysis_data</span>,</span>
 <span>  internal_el <span class="op">=</span> <span class="va">internal_el_lookup</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"company_id"</span>, <span class="st">"internal_el"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: integrate_el(): 100% of rows have a PD clipped to the z-score</span></span>
-<span><span class="co">#&gt; floor/cap before qnorm(); the overlay is governed by the clip bound, not the</span></span>
-<span><span class="co">#&gt; model. Baseline PDs below the floor erase the shock signal. Consider method =</span></span>
-<span><span class="co">#&gt; "absolute" for underflow-prone (e.g. IG / short-horizon) books, or review</span></span>
-<span><span class="co">#&gt; zscore_floor.</span></span>
 <span><span class="co"># default method is "zscore": effective-PD probit recombination, zero-safe.</span></span></code></pre></div>
 </div>
 </div>
@@ -744,9 +842,9 @@ re-annualising.</li>
 </ul>
 </div>
 <div class="section level4">
-<h4 id="the-seven-pipeline-artefacts">The seven pipeline artefacts<a class="anchor" aria-label="anchor" href="#the-seven-pipeline-artefacts"></a>
+<h4 id="the-eight-pipeline-artefacts">The eight pipeline artefacts<a class="anchor" aria-label="anchor" href="#the-eight-pipeline-artefacts"></a>
 </h4>
-<p>The pipeline ships seven ready-made plots/tables. Each has a one-line
+<p>The pipeline ships eight ready-made plots/tables. Each has a one-line
 “when to use”.</p>
 <p><strong>N1 — PD method comparison.</strong> The three methods
 overlaid: a black tick for the internal PD, a coloured shape per method
@@ -756,12 +854,7 @@ number a lot. <em>When to use: the methodology choice is on the table
 method is a non-decision.</em></p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pipeline_trisk_pd_method_comparison.html">pipeline_trisk_pd_method_comparison</a></span><span class="op">(</span><span class="va">analysis_data</span>,</span>
-<span>                                     internal_pd <span class="op">=</span> <span class="va">internal_pd_lookup</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: integrate_pd(): 100% of rows have a PD clipped to the z-score</span></span>
-<span><span class="co">#&gt; floor/cap before qnorm(); the overlay is governed by the clip bound, not the</span></span>
-<span><span class="co">#&gt; model. Baseline PDs below the floor erase the shock signal. Consider method =</span></span>
-<span><span class="co">#&gt; "absolute" for underflow-prone (e.g. IG / short-horizon) books, or review</span></span>
-<span><span class="co">#&gt; zscore_floor.</span></span></code></pre></div>
+<span>                                     internal_pd <span class="op">=</span> <span class="va">internal_pd_lookup</span><span class="op">)</span></span></code></pre></div>
 <p><img src="bank_4_pd-el-integration_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="672"></p>
 <p>On sparse portfolios, <code>granularity = "firm"</code> and
 <code>scale = "pseudo_log"</code> open up the per-firm picture when
@@ -773,12 +866,7 @@ axis:</p>
 <span>  internal_pd <span class="op">=</span> <span class="va">internal_pd_lookup</span>,</span>
 <span>  granularity <span class="op">=</span> <span class="st">"firm"</span>,</span>
 <span>  scale       <span class="op">=</span> <span class="st">"pseudo_log"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: integrate_pd(): 100% of rows have a PD clipped to the z-score</span></span>
-<span><span class="co">#&gt; floor/cap before qnorm(); the overlay is governed by the clip bound, not the</span></span>
-<span><span class="co">#&gt; model. Baseline PDs below the floor erase the shock signal. Consider method =</span></span>
-<span><span class="co">#&gt; "absolute" for underflow-prone (e.g. IG / short-horizon) books, or review</span></span>
-<span><span class="co">#&gt; zscore_floor.</span></span></code></pre></div>
+<span><span class="op">)</span></span></code></pre></div>
 <p><img src="bank_4_pd-el-integration_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="768"></p>
 <p><strong>N2 — PD waterfall.</strong> Per-sector decomposition:
 Internal -&gt; signed Adjustment -&gt; Adjusted. The middle bar flips
@@ -799,27 +887,36 @@ Supports <code>granularity = "firm"</code> /
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pipeline_trisk_pd_integration_bars.html">pipeline_trisk_pd_integration_bars</a></span><span class="op">(</span><span class="va">result_zs</span><span class="op">)</span></span></code></pre></div>
 <p><img src="bank_4_pd-el-integration_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="672"></p>
+<p>The levels view shows <em>where</em> the PDs sit, but the adjustment
+is only a few bps on a ~2% level, so the four bars look near-identical.
+The <code>view = "delta"</code> variant plots the signed TRISK
+adjustment (adjusted minus internal) in bps on a linear axis, red where
+TRISK worsens risk and green where it improves it — read the delta view,
+not the levels view, when judging materiality.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/pipeline_trisk_pd_integration_bars.html">pipeline_trisk_pd_integration_bars</a></span><span class="op">(</span><span class="va">result_zs</span>, view <span class="op">=</span> <span class="st">"delta"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="bank_4_pd-el-integration_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="672"></p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pipeline_trisk_pd_integration_bars.html">pipeline_trisk_pd_integration_bars</a></span><span class="op">(</span></span>
 <span>  <span class="va">result_zs</span>,</span>
 <span>  granularity <span class="op">=</span> <span class="st">"firm"</span>,</span>
 <span>  scale       <span class="op">=</span> <span class="st">"pseudo_log"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="bank_4_pd-el-integration_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="bank_4_pd-el-integration_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="768"></p>
 <p><strong>P2 — EL adjustment bars.</strong> Horizontal bars of the
 signed EL delta (Adjusted minus Internal) by sector. Red = integration
 says expect <strong>more</strong> loss than your own model; green =
 less. Levels are not on this plot — only the adjustment. <em>When to
 use: the question is sign and magnitude of EL impact by sector — “where
 does TRISK think you’re under-reserving?”</em></p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pipeline_trisk_el_adjustment_bars.html">pipeline_trisk_el_adjustment_bars</a></span><span class="op">(</span><span class="va">result_el</span><span class="op">)</span></span></code></pre></div>
-<p><img src="bank_4_pd-el-integration_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="672"></p>
+<p><img src="bank_4_pd-el-integration_files/figure-html/unnamed-chunk-17-1.png" class="r-plt" alt="" width="672"></p>
 <p><strong>P3a — PD KPI table.</strong> One-row portfolio summary:
 weighted internal PD, weighted adjusted PD, the adjustment in pp, and
 direction. <em>When to use: top of a report or first slide;
 portfolio-level headline only.</em></p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pipeline_trisk_pd_kpi_table.html">pipeline_trisk_pd_kpi_table</a></span><span class="op">(</span><span class="va">result_zs</span><span class="op">$</span><span class="va">aggregate</span><span class="op">)</span></span></code></pre></div>
 <table class="table table table-striped table-hover table-condensed" style="margin-left: auto; margin-right: auto;">
 <thead><tr>
@@ -841,20 +938,20 @@ Adjustment %
 </tr></thead>
 <tbody><tr>
 <td style="text-align:right;">
-21.06M
+165.10M
 </td>
 <td style="text-align:right;">
-2.592%
+1.999%
 </td>
 <td style="text-align:right;">
-3.167%
+3.774%
 </td>
 <td style="text-align:right;">
-<span style=" font-weight: bold;    color: rgba(245, 61, 63, 255) !important;">+0.575
+<span style="font-weight: bold;    color: rgba(245, 61, 63, 1) !important;">+1.774
 pp</span>
 </td>
 <td style="text-align:right;">
-22.166%
+88.740%
 </td>
 </tr></tbody>
 </table>
@@ -870,7 +967,7 @@ denominator: dividing by <code>lgd_weighted_exposure</code> (= EAD ×
 LGD) would instead yield PD-in-bps, not a loss rate. <em>When to use:
 same as P3a but for EL; lead with the adjusted EL level, then point to
 the delta to attribute how much of it is climate.</em></p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pipeline_trisk_el_kpi_table.html">pipeline_trisk_el_kpi_table</a></span><span class="op">(</span><span class="va">result_el</span><span class="op">$</span><span class="va">aggregate</span><span class="op">)</span></span></code></pre></div>
 <table class="table table table-striped table-hover table-condensed" style="margin-left: auto; margin-right: auto;">
 <thead><tr>
@@ -895,22 +992,22 @@ EL/exposure delta (bps)
 </tr></thead>
 <tbody><tr>
 <td style="text-align:right;">
-21.06M
+165.10M
 </td>
 <td style="text-align:right;">
-318.1K
+8.68M
 </td>
 <td style="text-align:right;">
-378.6K
+8.77M
 </td>
 <td style="text-align:right;">
-<span style=" font-weight: bold;    color: rgba(245, 61, 63, 255) !important;">60.5K</span>
+<span style="font-weight: bold;    color: rgba(245, 61, 63, 1) !important;">88.8K</span>
 </td>
 <td style="text-align:right;">
-179.8 bps
+531.0 bps
 </td>
 <td style="text-align:right;">
-28.7 bps
+5.4 bps
 </td>
 </tr></tbody>
 </table>
@@ -921,7 +1018,7 @@ the adjusted EL level as a loss rate
 only) and P3b (one number). <em>When to use: the reference table for any
 EL discussion; the bps column makes sectors with different exposure
 magnitudes comparable.</em></p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pipeline_trisk_el_sector_breakdown_table.html">pipeline_trisk_el_sector_breakdown_table</a></span><span class="op">(</span><span class="va">result_el</span><span class="op">$</span><span class="va">portfolio</span><span class="op">)</span></span></code></pre></div>
 <table class="table table table-striped table-hover table-condensed" style="margin-left: auto; margin-right: auto;">
 <thead><tr>
@@ -956,25 +1053,25 @@ Adjusted EL (bps)
 Coal
 </td>
 <td style="text-align:right;">
-<ul><li></ul>
+↑
 </td>
 <td style="text-align:right;">
-1
+3
 </td>
 <td style="text-align:right;">
-6.23M
+11.54M
 </td>
 <td style="text-align:right;">
-174.4K
+511.0K
 </td>
 <td style="text-align:right;">
-174.4K
+769.5K
 </td>
 <td style="text-align:right;">
-0.00
+258.5K
 </td>
 <td style="text-align:right;">
-280.0 bps
+667.0 bps
 </td>
 </tr>
 <tr>
@@ -985,22 +1082,22 @@ Oil&amp;Gas
 ↑
 </td>
 <td style="text-align:right;">
-2
+4
 </td>
 <td style="text-align:right;">
-5.57M
+29.88M
 </td>
 <td style="text-align:right;">
-88.1K
+759.7K
 </td>
 <td style="text-align:right;">
-148.6K
+1.53M
 </td>
 <td style="text-align:right;">
-60.5K
+773.9K
 </td>
 <td style="text-align:right;">
-266.9 bps
+513.2 bps
 </td>
 </tr>
 <tr>
@@ -1008,40 +1105,245 @@ Oil&amp;Gas
 Power
 </td>
 <td style="text-align:right;">
-<ul><li></ul>
+↓
 </td>
+<td style="text-align:right;">
+27
+</td>
+<td style="text-align:right;">
+123.68M
+</td>
+<td style="text-align:right;">
+7.41M
+</td>
+<td style="text-align:right;">
+6.46M
+</td>
+<td style="text-align:right;">
+-943.5K
+</td>
+<td style="text-align:right;">
+522.6 bps
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>P5 — Counterparty watchlist.</strong> Top movers by EL
+adjustment at obligor level: one row per counterparty, ranked by
+<em>absolute</em> adjustment — a large improvement ranks alongside a
+large deterioration, and the sign still shows. The sector tables answer
+“where”; the watchlist answers “which names do we act on”. <em>When to
+use: turning the sector story into an action list — the first names to
+take to credit review or client outreach.</em></p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/pipeline_trisk_counterparty_rank_table.html">pipeline_trisk_counterparty_rank_table</a></span><span class="op">(</span><span class="va">result_el</span><span class="op">$</span><span class="va">portfolio</span>, top_n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
+<table class="table table table-striped table-hover table-condensed" style="margin-left: auto; margin-right: auto;">
+<thead><tr>
+<th style="text-align:right;">
+Rank
+</th>
+<th style="text-align:right;">
+Company
+</th>
+<th style="text-align:right;">
+Sector
+</th>
+<th style="text-align:right;">
+Positions
+</th>
+<th style="text-align:right;">
+Exposure
+</th>
+<th style="text-align:right;">
+Internal EL
+</th>
+<th style="text-align:right;">
+Adjusted EL
+</th>
+<th style="text-align:right;">
+EL Adjustment
+</th>
+<th style="text-align:right;">
+Adjustment (bps)
+</th>
+<th style="text-align:right;">
+Direction
+</th>
+</tr></thead>
+<tbody>
+<tr>
 <td style="text-align:right;">
 1
 </td>
 <td style="text-align:right;">
-9.26M
+102 — Rhenus Energie AG
 </td>
 <td style="text-align:right;">
-55.6K
+Power
 </td>
 <td style="text-align:right;">
-55.6K
+10
 </td>
 <td style="text-align:right;">
-0.00
+40.00M
 </td>
 <td style="text-align:right;">
-60.0 bps
+4.80M
+</td>
+<td style="text-align:right;">
+3.71M
+</td>
+<td style="text-align:right;">
+<span style="font-weight: bold;    color: rgba(61, 139, 94, 1) !important;">-1.09M</span>
+</td>
+<td style="text-align:right;">
+-272.9 bps
+</td>
+<td style="text-align:right;">
+↓
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+2
+</td>
+<td style="text-align:right;">
+103 — Meridian Petroleum Plc
+</td>
+<td style="text-align:right;">
+Multiple
+</td>
+<td style="text-align:right;">
+4
+</td>
+<td style="text-align:right;">
+18.20M
+</td>
+<td style="text-align:right;">
+1.00M
+</td>
+<td style="text-align:right;">
+1.73M
+</td>
+<td style="text-align:right;">
+<span style="font-weight: bold;    color: rgba(245, 61, 63, 1) !important;">732.9K</span>
+</td>
+<td style="text-align:right;">
+402.7 bps
+</td>
+<td style="text-align:right;">
+↑
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:right;">
+104 — Boreal Offshore Energy ASA
+</td>
+<td style="text-align:right;">
+Multiple
+</td>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:right;">
+21.60M
+</td>
+<td style="text-align:right;">
+388.8K
+</td>
+<td style="text-align:right;">
+679.9K
+</td>
+<td style="text-align:right;">
+<span style="font-weight: bold;    color: rgba(245, 61, 63, 1) !important;">291.1K</span>
+</td>
+<td style="text-align:right;">
+134.8 bps
+</td>
+<td style="text-align:right;">
+↑
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+4
+</td>
+<td style="text-align:right;">
+107 — Ganga Thermal Power Ltd. 
+</td>
+<td style="text-align:right;">
+Multiple
+</td>
+<td style="text-align:right;">
+5
+</td>
+<td style="text-align:right;">
+13.80M
+</td>
+<td style="text-align:right;">
+1.06M
+</td>
+<td style="text-align:right;">
+1.18M
+</td>
+<td style="text-align:right;">
+<span style="font-weight: bold;    color: rgba(245, 61, 63, 1) !important;">118.1K</span>
+</td>
+<td style="text-align:right;">
+85.6 bps
+</td>
+<td style="text-align:right;">
+↑
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+5
+</td>
+<td style="text-align:right;">
+101 — Vistula Power &amp; Lignite SA
+</td>
+<td style="text-align:right;">
+Multiple
+</td>
+<td style="text-align:right;">
+4
+</td>
+<td style="text-align:right;">
+12.40M
+</td>
+<td style="text-align:right;">
+446.4K
+</td>
+<td style="text-align:right;">
+531.0K
+</td>
+<td style="text-align:right;">
+<span style="font-weight: bold;    color: rgba(245, 61, 63, 1) !important;">84.6K</span>
+</td>
+<td style="text-align:right;">
+68.2 bps
+</td>
+<td style="text-align:right;">
+↑
 </td>
 </tr>
 </tbody>
 </table>
 <p><strong>Reading order for a bank-facing report:</strong> P3a + P3b
 (headline), then N2 + P2 (the change story), then P1 + P4 (full
-reference levels), and N1 only if the method choice is being
-questioned.</p>
+reference levels), then P5 for the names to escalate, and N1 only if the
+method choice is being questioned.</p>
 </div>
 <div class="section level4">
 <h4 id="custom-views">Custom views<a class="anchor" aria-label="anchor" href="#custom-views"></a>
 </h4>
 <p>The pipeline plots cover the standard story; a couple of custom
 chunks round it out. Expected loss by sector, baseline vs shock:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">el_by_sector</span> <span class="op">&lt;-</span> <span class="va">analysis_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sector</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
@@ -1063,10 +1365,10 @@ chunks round it out. Expected loss by sector, baseline vs shock:</p>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Sector"</span>, y <span class="op">=</span> <span class="st">"Expected loss (USD, millions)"</span>,</span>
 <span>                fill <span class="op">=</span> <span class="st">"Scenario"</span>,</span>
 <span>                title <span class="op">=</span> <span class="st">"Expected loss by sector: baseline vs shock"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="bank_4_pd-el-integration_files/figure-html/unnamed-chunk-20-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="bank_4_pd-el-integration_files/figure-html/unnamed-chunk-22-1.png" class="r-plt" alt="" width="768"></p>
 <p>Internal EL vs TRISK-Adjusted EL, per sector (both are positive
 magnitudes):</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">el_compare_sector</span> <span class="op">&lt;-</span> <span class="va">result_el</span><span class="op">$</span><span class="va">portfolio</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sector</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
@@ -1090,7 +1392,229 @@ magnitudes):</p>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Sector"</span>, y <span class="op">=</span> <span class="st">"Expected loss (USD, millions)"</span>,</span>
 <span>                fill <span class="op">=</span> <span class="st">""</span>,</span>
 <span>                title <span class="op">=</span> <span class="st">"Internal EL vs TRISK-Adjusted EL by sector"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="bank_4_pd-el-integration_files/figure-html/unnamed-chunk-21-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="bank_4_pd-el-integration_files/figure-html/unnamed-chunk-23-1.png" class="r-plt" alt="" width="768"></p>
+</div>
+</div>
+<div class="section level3">
+<h3 id="from-integrated-el-to-ifrs-9-inputs">From integrated EL to IFRS 9 inputs<a class="anchor" aria-label="anchor" href="#from-integrated-el-to-ifrs-9-inputs"></a>
+</h3>
+<div class="section level4">
+<h4 id="annualising-the-integrated-pd">Annualising the integrated PD<a class="anchor" aria-label="anchor" href="#annualising-the-integrated-pd"></a>
+</h4>
+<p>The integrated PDs above are <strong>term-cumulative</strong>:
+<code>trisk_adjusted_pd</code> is the probability of default over the
+whole loan <code>term</code>, a lifetime quantity. An IFRS 9 Stage 1
+slot wants a <strong>12-month</strong> PD, so the lifetime figure must
+be annualised first — feeding it in unconverted overstates provisions.
+<code>pd_lifetime_to_annual(pd, term)</code> does the conversion under a
+constant-hazard assumption. PD lives at the company/sector grain
+(technologies within an obligor share it), so collapse the
+per-technology rows with <code><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct()</a></code> first:</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pd_annual_tbl</span> <span class="op">&lt;-</span> <span class="va">result_zs</span><span class="op">$</span><span class="va">portfolio</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span></span>
+<span>    <span class="va">.data</span><span class="op">$</span><span class="va">company_id</span>, <span class="va">.data</span><span class="op">$</span><span class="va">company_name</span>, <span class="va">.data</span><span class="op">$</span><span class="va">sector</span>, <span class="va">.data</span><span class="op">$</span><span class="va">term</span>,</span>
+<span>    <span class="va">.data</span><span class="op">$</span><span class="va">internal_pd</span>, <span class="va">.data</span><span class="op">$</span><span class="va">trisk_adjusted_pd</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>    internal_pd_annual <span class="op">=</span> <span class="fu"><a href="../reference/pd_lifetime_to_annual.html">pd_lifetime_to_annual</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">internal_pd</span>, <span class="va">.data</span><span class="op">$</span><span class="va">term</span><span class="op">)</span>,</span>
+<span>    adjusted_pd_annual <span class="op">=</span> <span class="fu"><a href="../reference/pd_lifetime_to_annual.html">pd_lifetime_to_annual</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">trisk_adjusted_pd</span>, <span class="va">.data</span><span class="op">$</span><span class="va">term</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pd_annual_tbl</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="9%">
+<col width="22%">
+<col width="6%">
+<col width="4%">
+<col width="10%">
+<col width="15%">
+<col width="15%">
+<col width="15%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">company_id</th>
+<th align="left">company_name</th>
+<th align="left">sector</th>
+<th align="right">term</th>
+<th align="right">internal_pd</th>
+<th align="right">trisk_adjusted_pd</th>
+<th align="right">internal_pd_annual</th>
+<th align="right">adjusted_pd_annual</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">101</td>
+<td align="left">Vistula Power &amp; Lignite SA</td>
+<td align="left">Coal</td>
+<td align="right">3</td>
+<td align="right">0.020</td>
+<td align="right">0.0449</td>
+<td align="right">0.0067</td>
+<td align="right">0.0152</td>
+</tr>
+<tr class="even">
+<td align="left">101</td>
+<td align="left">Vistula Power &amp; Lignite SA</td>
+<td align="left">Power</td>
+<td align="right">3</td>
+<td align="right">0.020</td>
+<td align="right">0.0300</td>
+<td align="right">0.0067</td>
+<td align="right">0.0101</td>
+</tr>
+<tr class="odd">
+<td align="left">102</td>
+<td align="left">Rhenus Energie AG</td>
+<td align="left">Power</td>
+<td align="right">2</td>
+<td align="right">0.030</td>
+<td align="right">0.0631</td>
+<td align="right">0.0151</td>
+<td align="right">0.0320</td>
+</tr>
+<tr class="even">
+<td align="left">102</td>
+<td align="left">Rhenus Energie AG</td>
+<td align="left">Power</td>
+<td align="right">5</td>
+<td align="right">0.030</td>
+<td align="right">0.0486</td>
+<td align="right">0.0061</td>
+<td align="right">0.0099</td>
+</tr>
+<tr class="odd">
+<td align="left">103</td>
+<td align="left">Meridian Petroleum Plc</td>
+<td align="left">Oil&amp;Gas</td>
+<td align="right">4</td>
+<td align="right">0.025</td>
+<td align="right">0.0630</td>
+<td align="right">0.0063</td>
+<td align="right">0.0161</td>
+</tr>
+<tr class="even">
+<td align="left">103</td>
+<td align="left">Meridian Petroleum Plc</td>
+<td align="left">Power</td>
+<td align="right">4</td>
+<td align="right">0.025</td>
+<td align="right">0.0549</td>
+<td align="right">0.0063</td>
+<td align="right">0.0140</td>
+</tr>
+</tbody>
+</table>
+<p>The annualised pair is directly comparable across loans of different
+terms — the 2-year and 5-year Rhenus Energie loans now sit on the same
+12-month scale.</p>
+</div>
+<div class="section level4">
+<h4 id="sicr-staging-illustration">SICR staging illustration<a class="anchor" aria-label="anchor" href="#sicr-staging-illustration"></a>
+</h4>
+<p>IFRS 9 moves an exposure to Stage 2 on a <strong>significant increase
+in credit risk</strong> (SICR). What counts as “significant” is
+<strong>bank policy</strong> — every institution sets its own
+thresholds, and nothing in this package prescribes them. As an
+<em>illustration only</em>, the chunk below applies a common
+doubling-plus-floor heuristic: flag a Stage 2 candidate when the
+adjusted annual PD more than doubles the internal annual PD <em>and</em>
+the absolute increase exceeds 50 bps (the floor keeps near-zero PDs from
+tripping the ratio alone):</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sicr_flags</span> <span class="op">&lt;-</span> <span class="va">pd_annual_tbl</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>    pd_ratio <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">adjusted_pd_annual</span> <span class="op">/</span> <span class="va">.data</span><span class="op">$</span><span class="va">internal_pd_annual</span>,</span>
+<span>    sicr <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">adjusted_pd_annual</span> <span class="op">&gt;</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">.data</span><span class="op">$</span><span class="va">internal_pd_annual</span> <span class="op">&amp;</span></span>
+<span>      <span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">adjusted_pd_annual</span> <span class="op">-</span> <span class="va">.data</span><span class="op">$</span><span class="va">internal_pd_annual</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0.005</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">sicr</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span></span>
+<span>    <span class="st">"company_name"</span>, <span class="st">"sector"</span>, <span class="st">"term"</span>,</span>
+<span>    <span class="st">"internal_pd_annual"</span>, <span class="st">"adjusted_pd_annual"</span>, <span class="st">"pd_ratio"</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">sicr_flags</span>, digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="31%">
+<col width="9%">
+<col width="5%">
+<col width="21%">
+<col width="21%">
+<col width="10%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">company_name</th>
+<th align="left">sector</th>
+<th align="right">term</th>
+<th align="right">internal_pd_annual</th>
+<th align="right">adjusted_pd_annual</th>
+<th align="right">pd_ratio</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Vistula Power &amp; Lignite SA</td>
+<td align="left">Coal</td>
+<td align="right">3</td>
+<td align="right">0.0067</td>
+<td align="right">0.0152</td>
+<td align="right">2.2649</td>
+</tr>
+<tr class="even">
+<td align="left">Rhenus Energie AG</td>
+<td align="left">Power</td>
+<td align="right">2</td>
+<td align="right">0.0151</td>
+<td align="right">0.0320</td>
+<td align="right">2.1201</td>
+</tr>
+<tr class="odd">
+<td align="left">Meridian Petroleum Plc</td>
+<td align="left">Oil&amp;Gas</td>
+<td align="right">4</td>
+<td align="right">0.0063</td>
+<td align="right">0.0161</td>
+<td align="right">2.5554</td>
+</tr>
+<tr class="even">
+<td align="left">Meridian Petroleum Plc</td>
+<td align="left">Power</td>
+<td align="right">4</td>
+<td align="right">0.0063</td>
+<td align="right">0.0140</td>
+<td align="right">2.2198</td>
+</tr>
+<tr class="odd">
+<td align="left">Boreal Offshore Energy ASA</td>
+<td align="left">Oil&amp;Gas</td>
+<td align="right">3</td>
+<td align="right">0.0040</td>
+<td align="right">0.0125</td>
+<td align="right">3.1038</td>
+</tr>
+<tr class="even">
+<td align="left">Ganga Thermal Power Ltd.</td>
+<td align="left">Coal</td>
+<td align="right">4</td>
+<td align="right">0.0071</td>
+<td align="right">0.0147</td>
+<td align="right">2.0778</td>
+</tr>
+</tbody>
+</table>
+<p>Three caveats before this goes anywhere near a provisioning run.
+First, the usual PIT/TTC mismatch: if your internal PD is
+through-the-cycle and the TRISK overlay is scenario-conditional
+(point-in-time in spirit), the ratio mixes calibration philosophies.
+Second, the annualisation assumes a constant hazard over the term (see
+the horizon caveat below) — TRISK’s PD curve is not flat, so the
+12-month figure is an approximation. Third, a real SICR test compares
+the lifetime PD <strong>at origination</strong> against the lifetime PD
+<strong>now</strong>; comparing internal against adjusted instead treats
+the climate overlay as the whole “change” in credit risk, which is a
+proxy, not the IFRS 9 definition.</p>
 </div>
 </div>
 <div class="section level3">
@@ -1140,7 +1664,9 @@ its inverse).</li>
 NPV, but <code>loss_given_default</code> is held constant — there is no
 downturn/stress LGD. EL changes here reflect PD/value effects only; if
 your framework uses scenario-conditional or downturn LGD, apply it
-separately.</li>
+separately — <a href="bank_6_lgd-modelling.html"><code>lgd-modelling</code></a> shows
+two methodologies and writes the re-populated portfolio file back for
+this workflow.</li>
 <li>
 <strong>Geography filtering drops out-of-region assets
 (G1).</strong> With <code>scenario_geography</code> other than
@@ -1177,6 +1703,12 @@ portfolio.</li>
 <li>
 <code>sensitivity-analysis</code> — varying scenarios and
 parameters.</li>
+<li>
+<code>scenario-kpi-pack</code> — this integration repeated across a
+scenario suite, stacked into a committee panel.</li>
+<li>
+<code>lgd-modelling</code> — populating downturn / PD-conditional
+LGDs for this workflow.</li>
 </ul>
 </div>
 </div>
@@ -1191,7 +1723,7 @@ parameters.</li>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

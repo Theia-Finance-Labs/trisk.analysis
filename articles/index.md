@@ -12,3 +12,5 @@
 - [Bank workflow 3: Sensitivity analysis (bank-impact
   view)](bank_3_sensitivity-analysis.md):
 - [Bank workflow 4: PD and EL integration](bank_4_pd-el-integration.md):
+- [Bank workflow 5: Scenario KPI pack](bank_5_scenario-kpi-pack.md):
+- [Bank workflow 6: LGD modelling](bank_6_lgd-modelling.md):

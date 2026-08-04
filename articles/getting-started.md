@@ -52,12 +52,22 @@ order:
 4.  [`vignette("bank_4_pd-el-integration")`](../articles/bank_4_pd-el-integration.md)
     — blend TRISK shocks with your own PD/EL to get climate-adjusted
     expected loss.
+5.  [`vignette("bank_5_scenario-kpi-pack")`](../articles/bank_5_scenario-kpi-pack.md)
+    — run the book under a suite of scenarios and stack the PD/EL KPIs
+    into a committee-ready panel.
+6.  [`vignette("bank_6_lgd-modelling")`](../articles/bank_6_lgd-modelling.md)
+    — populate downturn / PD-conditional LGDs and feed the re-populated
+    portfolio back through the pipeline.
 
 ## A first run
 
-The smallest end-to-end run: load the four bundled `trisk.model` inputs
-and a bundled portfolio, then call
+The smallest end-to-end run: load the four bundled mock inputs and the
+mock loan book, then call
 [`run_trisk_on_simple_portfolio()`](../reference/run_trisk_on_simple_portfolio.md).
+The bundled data is a fictional eight-obligor energy book (utilities,
+oil & gas, coal, renewables) derived from production-shaped data, with
+real NGFS 2024 scenario pathways — small enough to run in seconds, rich
+enough to behave like a real analysis.
 
 ``` r
 
@@ -66,16 +76,13 @@ library(trisk.analysis)
 
 ``` r
 
-assets <- read.csv(system.file("testdata", "assets_testdata.csv", package = "trisk.model", mustWork = TRUE))
-# NGFS 2024 scenarios start in 2023; bundled assets reach 2022, and TRISK errors
-# on assets outside the scenario window, so scope to 2023 onward.
-assets <- assets[assets$production_year >= 2023, ]
-scenarios <- read.csv(system.file("testdata", "scenarios_testdata.csv", package = "trisk.model", mustWork = TRUE))
-financial_features <- read.csv(system.file("testdata", "financial_features_testdata.csv", package = "trisk.model", mustWork = TRUE))
-ngfs_carbon_price <- read.csv(system.file("testdata", "ngfs_carbon_price_testdata.csv", package = "trisk.model", mustWork = TRUE))
+assets <- read.csv(system.file("testdata", "mock_assets.csv", package = "trisk.analysis", mustWork = TRUE))
+scenarios <- read.csv(system.file("testdata", "mock_scenarios.csv", package = "trisk.analysis", mustWork = TRUE))
+financial_features <- read.csv(system.file("testdata", "mock_financial_features.csv", package = "trisk.analysis", mustWork = TRUE))
+ngfs_carbon_price <- read.csv(system.file("testdata", "mock_ngfs_carbon_price.csv", package = "trisk.analysis", mustWork = TRUE))
 
 portfolio <- read.csv(
-  system.file("testdata", "portfolio_ids_internal_pd_testdata.csv", package = "trisk.analysis", mustWork = TRUE)
+  system.file("testdata", "mock_portfolio.csv", package = "trisk.analysis", mustWork = TRUE)
 )
 
 results <- run_trisk_on_simple_portfolio(
@@ -99,17 +106,18 @@ results <- run_trisk_on_simple_portfolio(
 #> -- Calculating credit risk.
 
 head(results$portfolio_results)
-#> # A tibble: 4 × 13
-#>   company_id company_name country_iso2 sector  technology     term
-#>   <chr>      <lgl>        <chr>        <chr>   <chr>         <int>
-#> 1 101        NA           DE           Oil&Gas Gas               3
-#> 2 102        NA           DE           Coal    Coal              1
-#> 3 103        NA           DE           Oil&Gas Gas               5
-#> 4 104        NA           DE           Power   RenewablesCap     4
-#> # ℹ 7 more variables: loss_given_default <dbl>, exposure_value_usd <int>,
-#> #   exposure_loss_shock_usd <dbl>, exposure_change_percent <dbl>,
-#> #   expected_loss_baseline <dbl>, expected_loss_shock <dbl>,
-#> #   expected_loss_difference <dbl>
+#> # A tibble: 6 × 10
+#>   company_id company_name             term loss_given_default exposure_value_usd
+#>   <chr>      <chr>                   <int>              <dbl>              <int>
+#> 1 101        Vistula Power & Lignit…     3               0.45           12400000
+#> 2 102        Rhenus Energie AG           2               0.4            24700000
+#> 3 102        Rhenus Energie AG           5               0.4            15300000
+#> 4 103        Meridian Petroleum Plc      4               0.55           18200000
+#> 5 104        Boreal Offshore Energy…     3               0.5            21600000
+#> 6 105        Kanto Minerals & Power…     2               0.6             8900000
+#> # ℹ 5 more variables: exposure_loss_shock_usd <dbl>,
+#> #   exposure_change_percent <dbl>, expected_loss_baseline <dbl>,
+#> #   expected_loss_shock <dbl>, expected_loss_difference <dbl>
 ```
 
 Each input row comes back with its climate-shocked exposure loss and
@@ -142,7 +150,8 @@ results <- run_trisk_on_simple_portfolio(
   growth_rate        = 0.03,                    # terminal growth rate of profits
   div_netprofit_prop_coef = 1,                  # dividend pass-through coefficient
   shock_year         = 2030,                    # year the policy shock is applied
-  market_passthrough = 0                        # firm's ability to pass carbon cost to consumers
+  market_passthrough_power = 0.6,               # share of carbon tax passed to consumers (Power sector)
+  market_passthrough_primary = 0.9              # share passed to consumers in primary sectors (e.g. Oil&Gas, Coal)
 )
 ```
 

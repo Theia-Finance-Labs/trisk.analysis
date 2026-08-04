@@ -42,6 +42,8 @@
     <li><a class="dropdown-item" href="../articles/bank_2_simple-portfolio-analysis.html">Bank workflow 2: Simple portfolio analysis</a></li>
     <li><a class="dropdown-item" href="../articles/bank_3_sensitivity-analysis.html">Bank workflow 3: Sensitivity analysis (bank-impact view)</a></li>
     <li><a class="dropdown-item" href="../articles/bank_4_pd-el-integration.html">Bank workflow 4: PD and EL integration</a></li>
+    <li><a class="dropdown-item" href="../articles/bank_5_scenario-kpi-pack.html">Bank workflow 5: Scenario KPI pack</a></li>
+    <li><a class="dropdown-item" href="../articles/bank_6_lgd-modelling.html">Bank workflow 6: LGD modelling</a></li>
   </ul>
 </li>
       </ul>
@@ -108,14 +110,11 @@ is what makes every chart below reflect <em>your</em> book. (No
 <code>internal_pd</code> is needed here; the expected-loss translation
 lives in <a href="bank_4_pd-el-integration.html"><code>pd-el-integration</code></a>.)</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">assets_testdata</span>             <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"assets_testdata.csv"</span>,             package <span class="op">=</span> <span class="st">"trisk.model"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># All NGFS 2024 scenarios start in 2023; the bundled assets reach 2022 and TRISK</span></span>
-<span><span class="co"># errors on assets outside the scenario window, so scope to 2023 onward once here.</span></span>
-<span><span class="va">assets_testdata</span>             <span class="op">&lt;-</span> <span class="va">assets_testdata</span><span class="op">[</span><span class="va">assets_testdata</span><span class="op">$</span><span class="va">production_year</span> <span class="op">&gt;=</span> <span class="fl">2023</span>, <span class="op">]</span></span>
-<span><span class="va">scenarios_testdata</span>          <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"scenarios_testdata.csv"</span>,          package <span class="op">=</span> <span class="st">"trisk.model"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">financial_features_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"financial_features_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">ngfs_carbon_price_testdata</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"ngfs_carbon_price_testdata.csv"</span>,  package <span class="op">=</span> <span class="st">"trisk.model"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">portfolio_ids</span>               <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"portfolio_ids_testdata.csv"</span>,</span>
+<code class="sourceCode R"><span><span class="va">assets_testdata</span>             <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_assets.csv"</span>,             package <span class="op">=</span> <span class="st">"trisk.analysis"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">scenarios_testdata</span>          <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_scenarios.csv"</span>,          package <span class="op">=</span> <span class="st">"trisk.analysis"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">financial_features_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_financial_features.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ngfs_carbon_price_testdata</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_ngfs_carbon_price.csv"</span>,  package <span class="op">=</span> <span class="st">"trisk.analysis"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">portfolio_ids</span>               <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_portfolio.csv"</span>,</span>
 <span>                                                    package <span class="op">=</span> <span class="st">"trisk.analysis"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># TRISK echoes company_id back as a character key; read.csv infers integers for</span></span>
@@ -176,9 +175,9 @@ rate (see <em>Sweeping any model parameter</em> below).</p>
 <span>                                 <span class="st">"pd_baseline"</span>, <span class="st">"pd_shock"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="44%">
+<col width="45%">
 <col width="13%">
-<col width="9%">
+<col width="8%">
 <col width="6%">
 <col width="14%">
 <col width="12%">
@@ -193,52 +192,52 @@ rate (see <em>Sweeping any model parameter</em> below).</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">09308883-64d9-4802-abad-499bb02c01ac</td>
+<td align="left">d86bebf7-ad2e-4f38-bb91-2d57ff4e984c</td>
 <td align="left">101</td>
-<td align="left">Oil&amp;Gas</td>
+<td align="left">Coal</td>
 <td align="right">1</td>
-<td align="right">0.0000000</td>
-<td align="right">0.0000000</td>
+<td align="right">0.0028773</td>
+<td align="right">0.0160827</td>
 </tr>
 <tr class="even">
-<td align="left">09308883-64d9-4802-abad-499bb02c01ac</td>
+<td align="left">d86bebf7-ad2e-4f38-bb91-2d57ff4e984c</td>
 <td align="left">101</td>
-<td align="left">Oil&amp;Gas</td>
+<td align="left">Coal</td>
 <td align="right">2</td>
-<td align="right">0.0000000</td>
-<td align="right">0.0000013</td>
+<td align="right">0.0276454</td>
+<td align="right">0.0695952</td>
 </tr>
 <tr class="odd">
-<td align="left">09308883-64d9-4802-abad-499bb02c01ac</td>
+<td align="left">d86bebf7-ad2e-4f38-bb91-2d57ff4e984c</td>
 <td align="left">101</td>
-<td align="left">Oil&amp;Gas</td>
+<td align="left">Coal</td>
 <td align="right">3</td>
-<td align="right">0.0000005</td>
-<td align="right">0.0000562</td>
+<td align="right">0.0623374</td>
+<td align="right">0.1193973</td>
 </tr>
 <tr class="even">
-<td align="left">09308883-64d9-4802-abad-499bb02c01ac</td>
+<td align="left">d86bebf7-ad2e-4f38-bb91-2d57ff4e984c</td>
 <td align="left">101</td>
-<td align="left">Oil&amp;Gas</td>
+<td align="left">Coal</td>
 <td align="right">4</td>
-<td align="right">0.0000102</td>
-<td align="right">0.0003802</td>
+<td align="right">0.0960763</td>
+<td align="right">0.1599445</td>
 </tr>
 <tr class="odd">
-<td align="left">09308883-64d9-4802-abad-499bb02c01ac</td>
+<td align="left">d86bebf7-ad2e-4f38-bb91-2d57ff4e984c</td>
 <td align="left">101</td>
-<td align="left">Oil&amp;Gas</td>
+<td align="left">Coal</td>
 <td align="right">5</td>
-<td align="right">0.0000640</td>
-<td align="right">0.0012188</td>
+<td align="right">0.1263655</td>
+<td align="right">0.1930066</td>
 </tr>
 <tr class="even">
-<td align="left">09308883-64d9-4802-abad-499bb02c01ac</td>
+<td align="left">d86bebf7-ad2e-4f38-bb91-2d57ff4e984c</td>
 <td align="left">101</td>
-<td align="left">Oil&amp;Gas</td>
+<td align="left">Coal</td>
 <td align="right">6</td>
-<td align="right">0.0002202</td>
-<td align="right">0.0026780</td>
+<td align="right">0.1530899</td>
+<td align="right">0.2204948</td>
 </tr>
 </tbody>
 </table>
@@ -265,9 +264,11 @@ model</li>
 <code>div_netprofit_prop_coef</code> — dividend pass-through
 coefficient</li>
 <li>
-<code>carbon_price_model</code> and <code>market_passthrough</code>
-— carbon-tax pathway and the share of the tax the firm passes to
-customers</li>
+<code>carbon_price_model</code>,
+<code>market_passthrough_power</code>,
+<code>market_passthrough_primary</code> — carbon-tax pathway and the
+sector-level shares of the tax the firm passes to customers (Power vs
+primary/upstream sectors)</li>
 </ul>
 <p>Define a fixed scenario once, then vary a single parameter. Only the
 two lines under “vary ONE parameter” change to sweep something else: set
@@ -346,19 +347,19 @@ two lines under “vary ONE parameter” change to sweep something else: set
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">e810cf8c-fc78-485f-af2e-755331fa95b1</td>
+<td align="left">eaa01a53-d601-4af1-b421-ba0a97092f6b</td>
 <td align="right">0.07</td>
 <td align="left">NGFS2024GCAM_CP</td>
 <td align="left">NGFS2024GCAM_NZ2050</td>
 </tr>
 <tr class="even">
-<td align="left">025b3eae-86b3-45fe-b821-5558885fffd7</td>
+<td align="left">4a61f5c7-2a32-4422-83eb-879d938b26e8</td>
 <td align="right">0.09</td>
 <td align="left">NGFS2024GCAM_CP</td>
 <td align="left">NGFS2024GCAM_NZ2050</td>
 </tr>
 <tr class="odd">
-<td align="left">93a78618-a4ca-429b-9337-869f583fd5e7</td>
+<td align="left">a8055eef-11ac-4487-b011-b8e81c6a6ccb</td>
 <td align="right">0.11</td>
 <td align="left">NGFS2024GCAM_CP</td>
 <td align="left">NGFS2024GCAM_NZ2050</td>
@@ -386,10 +387,10 @@ comparable to those in <a href="bank_4_pd-el-integration.html"><code>pd-el-integ
 — no per-section translation needed.</p>
 <blockquote>
 <p><strong>Caveat.</strong> If a portfolio row has a contractual term
-beyond TRISK’s Merton grid (sized to the analysis horizon since the ADO
-1943 term-grid fix in <code>trisk.model</code>), the term join silently
-drops it. The helper below emits a warning naming the dropped
-<code>(company_id, term)</code> pairs so the omission is visible.</p>
+beyond TRISK’s Merton grid (since the term grid is sized to the analysis
+horizon), the term join silently drops it. The helper below emits a
+warning naming the dropped <code>(company_id, term)</code> pairs so the
+omission is visible.</p>
 </blockquote>
 </div>
 <div class="section level2">
@@ -428,27 +429,26 @@ terms, and produces a comparison plot of PD difference
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>pd_difference <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">pd_shock</span> <span class="op">-</span> <span class="va">.data</span><span class="op">$</span><span class="va">pd_baseline</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">sector</span>, <span class="va">.data</span><span class="op">$</span><span class="va">variant</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>      pd_difference <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/weighted.mean.html" class="external-link">weighted.mean</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">pd_difference</span>,</span>
-<span>                                           w <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">exposure_value_usd</span>,</span>
-<span>                                           na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>      <span class="co"># PD differences on this book are ~1e-4..1e-2; report on a linear basis-</span></span>
+<span>      <span class="co"># points scale (x 1e4) so per-sector bar heights are visibly distinct.</span></span>
+<span>      pd_difference_bps <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/weighted.mean.html" class="external-link">weighted.mean</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">pd_difference</span>,</span>
+<span>                                               w <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">exposure_value_usd</span>,</span>
+<span>                                               na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1e4</span>,</span>
 <span>      .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">agg</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">variant</span>,</span>
-<span>                                         y <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">pd_difference</span>,</span>
+<span>                                         y <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">pd_difference_bps</span>,</span>
 <span>                                         fill <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">variant</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">.</span> <span class="op">~</span> <span class="va">sector</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span></span>
-<span>      trans  <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/transform_log.html" class="external-link">pseudo_log_trans</a></span><span class="op">(</span>sigma <span class="op">=</span> <span class="fl">1e-7</span><span class="op">)</span>,</span>
-<span>      labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/percent_format.html" class="external-link">percent_format</a></span><span class="op">(</span>accuracy <span class="op">=</span> <span class="fl">0.0001</span><span class="op">)</span></span>
-<span>    <span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/breaks_pretty.html" class="external-link">breaks_pretty</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="../reference/TRISK_PLOT_THEME_FUNC.html">TRISK_PLOT_THEME_FUNC</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">variant_name</span>, y <span class="op">=</span> <span class="st">"EAD-weighted PD difference (shock - baseline)"</span>,</span>
+<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">variant_name</span>, y <span class="op">=</span> <span class="st">"EAD-weighted PD difference (bps)"</span>,</span>
 <span>                  fill <span class="op">=</span> <span class="va">variant_name</span>,</span>
 <span>                  title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"PD sensitivity to"</span>, <span class="va">variant_name</span>, <span class="st">"by sector"</span><span class="op">)</span>,</span>
-<span>                  subtitle <span class="op">=</span> <span class="st">"Actual portfolio terms; EAD-weighted; pseudo-log y per sector"</span><span class="op">)</span></span>
+<span>                  subtitle <span class="op">=</span> <span class="st">"Actual portfolio terms; EAD-weighted; linear bps scale, per-sector axes"</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">palette_values</span><span class="op">)</span><span class="op">)</span> <span class="va">p</span> <span class="op">&lt;-</span> <span class="va">p</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="va">palette_values</span><span class="op">)</span></span>
-<span>  <span class="va">p</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">draw_pd_by_exposure</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">labelled_pd</span>, <span class="va">portfolio_terms</span>, <span class="va">variant_name</span>,</span>
@@ -456,24 +456,22 @@ terms, and produces a comparison plot of PD difference
 <span>  <span class="va">agg</span> <span class="op">&lt;-</span> <span class="va">labelled_pd</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>    <span class="fu">attach_portfolio_term</span><span class="op">(</span><span class="va">portfolio_terms</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>firm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">company_id</span>, <span class="va">.data</span><span class="op">$</span><span class="va">sector</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span>,</span>
-<span>                  pd_difference <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">pd_shock</span> <span class="op">-</span> <span class="va">.data</span><span class="op">$</span><span class="va">pd_baseline</span><span class="op">)</span></span>
+<span>                  <span class="co"># linear basis points (x 1e4) so per-firm bars are legible</span></span>
+<span>                  pd_difference_bps <span class="op">=</span> <span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">pd_shock</span> <span class="op">-</span> <span class="va">.data</span><span class="op">$</span><span class="va">pd_baseline</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1e4</span><span class="op">)</span></span>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">agg</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">firm</span>,</span>
-<span>                                         y <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">pd_difference</span>,</span>
+<span>                                         y <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">pd_difference_bps</span>,</span>
 <span>                                         fill <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">variant</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span>position <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/position_dodge.html" class="external-link">position_dodge</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">.</span> <span class="op">~</span> <span class="va">sector</span>, scales <span class="op">=</span> <span class="st">"free"</span>, space <span class="op">=</span> <span class="st">"free_x"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span></span>
-<span>      trans  <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/transform_log.html" class="external-link">pseudo_log_trans</a></span><span class="op">(</span>sigma <span class="op">=</span> <span class="fl">1e-7</span><span class="op">)</span>,</span>
-<span>      labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/percent_format.html" class="external-link">percent_format</a></span><span class="op">(</span>accuracy <span class="op">=</span> <span class="fl">0.0001</span><span class="op">)</span></span>
-<span>    <span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/breaks_pretty.html" class="external-link">breaks_pretty</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="../reference/TRISK_PLOT_THEME_FUNC.html">TRISK_PLOT_THEME_FUNC</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">45</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Firm / sector"</span>, y <span class="op">=</span> <span class="st">"PD difference (shock - baseline)"</span>,</span>
+<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Firm / sector"</span>, y <span class="op">=</span> <span class="st">"PD difference (bps)"</span>,</span>
 <span>                  fill <span class="op">=</span> <span class="va">variant_name</span>,</span>
 <span>                  title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Per-exposure PD sensitivity to"</span>, <span class="va">variant_name</span><span class="op">)</span>,</span>
-<span>                  subtitle <span class="op">=</span> <span class="st">"Actual portfolio terms; pseudo-log y per sector"</span><span class="op">)</span></span>
+<span>                  subtitle <span class="op">=</span> <span class="st">"Actual portfolio terms; linear bps scale, per-sector axes"</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">palette_values</span><span class="op">)</span><span class="op">)</span> <span class="va">p</span> <span class="op">&lt;-</span> <span class="va">p</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="va">palette_values</span><span class="op">)</span></span>
-<span>  <span class="va">p</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>A small palette shared across the three dimension sections so the
 same variant index gets the same colour everywhere:</p>
@@ -567,49 +565,31 @@ NZ2050 scenarios under three IAMs — GCAM, REMIND, and MESSAGE. Bank
 readers who pick one IAM should know how their numbers move under the
 other two.</p>
 <blockquote>
-<p><strong>Scope of the bundled IAM/ambition data.</strong> The bundled
-REMIND and MESSAGE variants — and the B2DS / DT ambition variants used
-in the next section — cover the <strong>Power sector</strong>, spanning
-<strong>2023–2050</strong>. The multi-sector <code>NGFS2024GCAM_*</code>
-scenarios used in the sections above run <strong>2023–2100</strong>
-across Coal, Oil &amp; Gas, Power and Cement (the Cement rows simply
-never join the bundled assets). Every 2024 scenario therefore starts in
-2023, which is why the assets were scoped to 2023 onward once at the top
-of the vignette; the IAM and ambition sweeps additionally restrict to
-the bank’s <strong>power</strong> exposure (below) to keep the
-cross-variant comparison apples-to-apples.</p>
+<p><strong>Scope of the bundled IAM data.</strong> The bundled mock
+scenarios carry all three IAMs (GCAM, REMIND, MESSAGE) for the CP
+baseline and the NZ2050 target, at Global geography across Coal, Oil
+&amp; Gas and Power, 2023–2100 — real NGFS 2024 pathways under mock
+company data. The sweep therefore runs on the <strong>full
+book</strong>; no sector scoping is needed.</p>
 </blockquote>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># assets_testdata is already scoped to 2023 onward (top of the vignette), so this</span></span>
-<span><span class="co"># is just a Power-facing alias. It does NOT do sector scoping — assets_power still</span></span>
-<span><span class="co"># holds Coal and Oil &amp; Gas rows. The Power-only restriction happens automatically</span></span>
-<span><span class="co"># downstream: the model inner-joins assets to the scenario technologies, which are</span></span>
-<span><span class="co"># Power-only for these variants, so the other sectors drop out without error.</span></span>
-<span><span class="va">assets_power</span> <span class="op">&lt;-</span> <span class="va">assets_testdata</span></span>
-<span></span>
-<span><span class="co"># Scope the term table to the portfolio's Power exposure so the term-join</span></span>
-<span><span class="co"># warning flags only genuine term-grid drops, not the Coal / Oil &amp; Gas firms</span></span>
-<span><span class="co"># that these Power-only scenarios legitimately exclude.</span></span>
-<span><span class="va">power_ids</span> <span class="op">&lt;-</span> <span class="va">portfolio_ids</span><span class="op">$</span><span class="va">company_id</span><span class="op">[</span><span class="va">portfolio_ids</span><span class="op">$</span><span class="va">sector</span> <span class="op">==</span> <span class="st">"Power"</span><span class="op">]</span></span>
-<span><span class="va">portfolio_terms_power</span> <span class="op">&lt;-</span> <span class="va">portfolio_terms</span><span class="op">[</span><span class="va">portfolio_terms</span><span class="op">$</span><span class="va">company_id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">power_ids</span>, <span class="op">]</span></span>
-<span></span>
-<span><span class="va">run_params_iam</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">run_params_iam</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>scenario_geography <span class="op">=</span> <span class="st">"Global"</span>,</span>
-<span>       baseline_scenario  <span class="op">=</span> <span class="st">"NGFS2024_GCAM_CP"</span>,</span>
-<span>       target_scenario    <span class="op">=</span> <span class="st">"NGFS2024_GCAM_NZ2050"</span>,</span>
+<span>       baseline_scenario  <span class="op">=</span> <span class="st">"NGFS2024GCAM_CP"</span>,</span>
+<span>       target_scenario    <span class="op">=</span> <span class="st">"NGFS2024GCAM_NZ2050"</span>,</span>
 <span>       shock_year         <span class="op">=</span> <span class="fl">2030</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>scenario_geography <span class="op">=</span> <span class="st">"Global"</span>,</span>
-<span>       baseline_scenario  <span class="op">=</span> <span class="st">"NGFS2024_REMIND_CP"</span>,</span>
-<span>       target_scenario    <span class="op">=</span> <span class="st">"NGFS2024_REMIND_NZ2050"</span>,</span>
+<span>       baseline_scenario  <span class="op">=</span> <span class="st">"NGFS2024REMIND_CP"</span>,</span>
+<span>       target_scenario    <span class="op">=</span> <span class="st">"NGFS2024REMIND_NZ2050"</span>,</span>
 <span>       shock_year         <span class="op">=</span> <span class="fl">2030</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>scenario_geography <span class="op">=</span> <span class="st">"Global"</span>,</span>
-<span>       baseline_scenario  <span class="op">=</span> <span class="st">"NGFS2024_MESSAGE_CP"</span>,</span>
-<span>       target_scenario    <span class="op">=</span> <span class="st">"NGFS2024_MESSAGE_NZ2050"</span>,</span>
+<span>       baseline_scenario  <span class="op">=</span> <span class="st">"NGFS2024MESSAGE_CP"</span>,</span>
+<span>       target_scenario    <span class="op">=</span> <span class="st">"NGFS2024MESSAGE_NZ2050"</span>,</span>
 <span>       shock_year         <span class="op">=</span> <span class="fl">2030</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sa_iam</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_trisk_sa.html">run_trisk_sa</a></span><span class="op">(</span></span>
-<span>  assets_data    <span class="op">=</span> <span class="va">assets_power</span>,</span>
+<span>  assets_data    <span class="op">=</span> <span class="va">assets_testdata</span>,</span>
 <span>  scenarios_data <span class="op">=</span> <span class="va">scenarios_testdata</span>,</span>
 <span>  financial_data <span class="op">=</span> <span class="va">financial_features_testdata</span>,</span>
 <span>  carbon_data    <span class="op">=</span> <span class="va">ngfs_carbon_price_testdata</span>,</span>
@@ -649,11 +629,11 @@ cross-variant comparison apples-to-apples.</p>
 <span><span class="co">#&gt; [1] "All runs completed: 3 succeeded, 0 failed."</span></span>
 <span></span>
 <span><span class="va">pd_iam</span> <span class="op">&lt;-</span> <span class="fu">label_by_variant</span><span class="op">(</span><span class="va">sa_iam</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">iam</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^NGFS2024_([A-Z]+)_.*"</span>, <span class="st">"\\1"</span>, <span class="va">d</span><span class="op">$</span><span class="va">baseline_scenario</span><span class="op">)</span></span>
+<span>  <span class="va">iam</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^NGFS2024([A-Z]+)_.*"</span>, <span class="st">"\\1"</span>, <span class="va">d</span><span class="op">$</span><span class="va">baseline_scenario</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">iam</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GCAM"</span>, <span class="st">"REMIND"</span>, <span class="st">"MESSAGE"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">draw_pd_by_sector</span><span class="op">(</span><span class="va">pd_iam</span>, <span class="va">portfolio_terms_power</span>, <span class="st">"IAM"</span>,</span>
+<code class="sourceCode R"><span><span class="fu">draw_pd_by_sector</span><span class="op">(</span><span class="va">pd_iam</span>, <span class="va">portfolio_terms</span>, <span class="st">"IAM"</span>,</span>
 <span>                  palette_values <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">TRAJ_PALETTE</span>,</span>
 <span>                                                   <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GCAM"</span>, <span class="st">"REMIND"</span>, <span class="st">"MESSAGE"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="bank_3_sensitivity-analysis_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="768"></p>
@@ -661,7 +641,7 @@ cross-variant comparison apples-to-apples.</p>
 <h4 id="advanced-per-firm-view-1">Advanced: per-firm view<a class="anchor" aria-label="anchor" href="#advanced-per-firm-view-1"></a>
 </h4>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">draw_pd_by_exposure</span><span class="op">(</span><span class="va">pd_iam</span>, <span class="va">portfolio_terms_power</span>, <span class="st">"IAM"</span>,</span>
+<code class="sourceCode R"><span><span class="fu">draw_pd_by_exposure</span><span class="op">(</span><span class="va">pd_iam</span>, <span class="va">portfolio_terms</span>, <span class="st">"IAM"</span>,</span>
 <span>                    palette_values <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">TRAJ_PALETTE</span>,</span>
 <span>                                                     <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GCAM"</span>, <span class="st">"REMIND"</span>, <span class="st">"MESSAGE"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="bank_3_sensitivity-analysis_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="960"></p>
@@ -676,21 +656,21 @@ measured against Current Policies as the baseline?</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">run_params_ambition</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>scenario_geography <span class="op">=</span> <span class="st">"Global"</span>,</span>
-<span>       baseline_scenario  <span class="op">=</span> <span class="st">"NGFS2024_GCAM_CP"</span>,</span>
-<span>       target_scenario    <span class="op">=</span> <span class="st">"NGFS2024_GCAM_NZ2050"</span>,</span>
+<span>       baseline_scenario  <span class="op">=</span> <span class="st">"NGFS2024GCAM_CP"</span>,</span>
+<span>       target_scenario    <span class="op">=</span> <span class="st">"NGFS2024GCAM_NZ2050"</span>,</span>
 <span>       shock_year         <span class="op">=</span> <span class="fl">2030</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>scenario_geography <span class="op">=</span> <span class="st">"Global"</span>,</span>
-<span>       baseline_scenario  <span class="op">=</span> <span class="st">"NGFS2024_GCAM_CP"</span>,</span>
-<span>       target_scenario    <span class="op">=</span> <span class="st">"NGFS2024_GCAM_B2DS"</span>,</span>
+<span>       baseline_scenario  <span class="op">=</span> <span class="st">"NGFS2024GCAM_CP"</span>,</span>
+<span>       target_scenario    <span class="op">=</span> <span class="st">"NGFS2024GCAM_B2DS"</span>,</span>
 <span>       shock_year         <span class="op">=</span> <span class="fl">2030</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>scenario_geography <span class="op">=</span> <span class="st">"Global"</span>,</span>
-<span>       baseline_scenario  <span class="op">=</span> <span class="st">"NGFS2024_GCAM_CP"</span>,</span>
-<span>       target_scenario    <span class="op">=</span> <span class="st">"NGFS2024_GCAM_DT"</span>,</span>
+<span>       baseline_scenario  <span class="op">=</span> <span class="st">"NGFS2024GCAM_CP"</span>,</span>
+<span>       target_scenario    <span class="op">=</span> <span class="st">"NGFS2024GCAM_DT"</span>,</span>
 <span>       shock_year         <span class="op">=</span> <span class="fl">2030</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sa_ambition</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_trisk_sa.html">run_trisk_sa</a></span><span class="op">(</span></span>
-<span>  assets_data    <span class="op">=</span> <span class="va">assets_power</span>,</span>
+<span>  assets_data    <span class="op">=</span> <span class="va">assets_testdata</span>,</span>
 <span>  scenarios_data <span class="op">=</span> <span class="va">scenarios_testdata</span>,</span>
 <span>  financial_data <span class="op">=</span> <span class="va">financial_features_testdata</span>,</span>
 <span>  carbon_data    <span class="op">=</span> <span class="va">ngfs_carbon_price_testdata</span>,</span>
@@ -730,11 +710,11 @@ measured against Current Policies as the baseline?</p>
 <span><span class="co">#&gt; [1] "All runs completed: 3 succeeded, 0 failed."</span></span>
 <span></span>
 <span><span class="va">pd_ambition</span> <span class="op">&lt;-</span> <span class="fu">label_by_variant</span><span class="op">(</span><span class="va">sa_ambition</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">ambition</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^NGFS2024_GCAM_(.*)$"</span>, <span class="st">"\\1"</span>, <span class="va">d</span><span class="op">$</span><span class="va">target_scenario</span><span class="op">)</span></span>
+<span>  <span class="va">ambition</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^NGFS2024GCAM_(.*)$"</span>, <span class="st">"\\1"</span>, <span class="va">d</span><span class="op">$</span><span class="va">target_scenario</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">ambition</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NZ2050"</span>, <span class="st">"B2DS"</span>, <span class="st">"DT"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">draw_pd_by_sector</span><span class="op">(</span><span class="va">pd_ambition</span>, <span class="va">portfolio_terms_power</span>, <span class="st">"ambition policy"</span>,</span>
+<code class="sourceCode R"><span><span class="fu">draw_pd_by_sector</span><span class="op">(</span><span class="va">pd_ambition</span>, <span class="va">portfolio_terms</span>, <span class="st">"ambition policy"</span>,</span>
 <span>                  palette_values <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">TRAJ_PALETTE</span>,</span>
 <span>                                                   <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NZ2050"</span>, <span class="st">"B2DS"</span>, <span class="st">"DT"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="bank_3_sensitivity-analysis_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="768"></p>
@@ -742,7 +722,7 @@ measured against Current Policies as the baseline?</p>
 <h4 id="advanced-per-firm-view-2">Advanced: per-firm view<a class="anchor" aria-label="anchor" href="#advanced-per-firm-view-2"></a>
 </h4>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">draw_pd_by_exposure</span><span class="op">(</span><span class="va">pd_ambition</span>, <span class="va">portfolio_terms_power</span>, <span class="st">"ambition policy"</span>,</span>
+<code class="sourceCode R"><span><span class="fu">draw_pd_by_exposure</span><span class="op">(</span><span class="va">pd_ambition</span>, <span class="va">portfolio_terms</span>, <span class="st">"ambition policy"</span>,</span>
 <span>                    palette_values <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">TRAJ_PALETTE</span>,</span>
 <span>                                                     <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NZ2050"</span>, <span class="st">"B2DS"</span>, <span class="st">"DT"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="bank_3_sensitivity-analysis_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="960"></p>
@@ -762,7 +742,9 @@ given shock year, IAM, ambition tier, or model parameter — to get its
 bank-impact summary in basis points. Keeping the integration in one
 place is deliberate: this vignette stays focused on <em>how results
 move</em>, and <code>pd-el-integration</code> owns <em>how that becomes
-expected loss</em>.</p>
+expected loss</em>. To run that translation across a whole scenario
+suite at once — one KPI row per scenario, committee-ready — <a href="bank_5_scenario-kpi-pack.html"><code>scenario-kpi-pack</code></a>
+wraps exactly that loop.</p>
 </div>
 <div class="section level2">
 <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a>
@@ -792,7 +774,7 @@ variant you sweep here.</li>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

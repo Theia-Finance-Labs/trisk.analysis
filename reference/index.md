@@ -40,6 +40,8 @@ metrics.
   Company IDs
 - [`check_portfolio_simple()`](check_portfolio_simple.md) : Check Simple
   Portfolio
+- [`trisk_coverage_report()`](trisk_coverage_report.md) : Pre-run TRISK
+  data-coverage report
 - [`compute_analysis_metrics()`](compute_analysis_metrics.md) : Compute
   Analysis Metrics
 - [`compute_simple_portfolio_metrics()`](compute_simple_portfolio_metrics.md)
@@ -107,10 +109,12 @@ Visualisations and summary tables for PD, EL, NPV, and exposure results.
   : EL Adjustment Bar Plot (horizontal, sign-filled)
 - [`pipeline_trisk_el_kpi_table()`](pipeline_trisk_el_kpi_table.md) : EL
   Integration KPI Table
+- [`pipeline_trisk_counterparty_rank_table()`](pipeline_trisk_counterparty_rank_table.md)
+  : Counterparty EL Adjustment Ranking Table
 - [`pipeline_trisk_el_sector_breakdown_table()`](pipeline_trisk_el_sector_breakdown_table.md)
   : EL Sector Breakdown Table
 - [`pipeline_trisk_expected_loss_plot()`](pipeline_trisk_expected_loss_plot.md)
-  : Financial Risk Visualization via Expected Loss and Exposure Plot
+  : Financial Risk Visualization via Expected Loss Plot
 - [`pipeline_trisk_exposure_change_plot()`](pipeline_trisk_exposure_change_plot.md)
   : Visualize Exposure and Value Loss Changes
 - [`pipeline_trisk_npv_change_plot()`](pipeline_trisk_npv_change_plot.md)

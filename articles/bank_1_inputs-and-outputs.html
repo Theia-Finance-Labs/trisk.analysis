@@ -42,6 +42,8 @@
     <li><a class="dropdown-item" href="../articles/bank_2_simple-portfolio-analysis.html">Bank workflow 2: Simple portfolio analysis</a></li>
     <li><a class="dropdown-item" href="../articles/bank_3_sensitivity-analysis.html">Bank workflow 3: Sensitivity analysis (bank-impact view)</a></li>
     <li><a class="dropdown-item" href="../articles/bank_4_pd-el-integration.html">Bank workflow 4: PD and EL integration</a></li>
+    <li><a class="dropdown-item" href="../articles/bank_5_scenario-kpi-pack.html">Bank workflow 5: Scenario KPI pack</a></li>
+    <li><a class="dropdown-item" href="../articles/bank_6_lgd-modelling.html">Bank workflow 6: LGD modelling</a></li>
   </ul>
 </li>
       </ul>
@@ -115,11 +117,15 @@ your own files. Use <code><a href="../reference/setup_trisk_inputs.html">setup_t
 <code>trisk_inputs/</code> folder with templates and samples (see
 <em>Setting up your input folder</em> below).</p>
 </blockquote>
-<p>TRISK requires four reference datasets, all shipped as test data
-inside <code>trisk.model</code>. In production you swap these for the
-downloaded inputs (see <em>Obtaining inputs</em> below) and for your own
-portfolio file (a list of <code>company_id</code>s you hold exposure to,
-used downstream to filter results).</p>
+<p>TRISK requires four reference datasets, bundled with
+<code>trisk.analysis</code> as <strong>mock data</strong>: a fictional
+eight-obligor energy book derived from production-shaped data, carrying
+real NGFS 2024 scenario pathways (GCAM, REMIND and MESSAGE, Global
+geography). The companies and exposures are invented; the pathway
+numbers are real. In production you swap these for the downloaded inputs
+(see <em>Obtaining inputs</em> below) and for your own portfolio file (a
+list of <code>company_id</code>s you hold exposure to, used downstream
+to filter results).</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -166,15 +172,12 @@ used downstream to filter results).</p>
 </tr>
 </tbody>
 </table>
-<p>Load the bundled test datasets:</p>
+<p>Load the bundled mock datasets:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">assets_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"assets_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># NGFS 2024 scenarios start in 2023; the bundled assets reach back to 2022 and</span></span>
-<span><span class="co"># TRISK errors on assets outside the scenario window, so scope to 2023 onward.</span></span>
-<span><span class="va">assets_testdata</span> <span class="op">&lt;-</span> <span class="va">assets_testdata</span><span class="op">[</span><span class="va">assets_testdata</span><span class="op">$</span><span class="va">production_year</span> <span class="op">&gt;=</span> <span class="fl">2023</span>, <span class="op">]</span></span>
-<span><span class="va">scenarios_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"scenarios_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">financial_features_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"financial_features_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">ngfs_carbon_price_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"ngfs_carbon_price_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">assets_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_assets.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">scenarios_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_scenarios.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">financial_features_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_financial_features.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ngfs_carbon_price_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_ngfs_carbon_price.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="assets">Assets<a class="anchor" aria-label="anchor" href="#assets"></a>
 </h3>
@@ -188,7 +191,9 @@ identifiers.</li>
 <code>asset_id</code>, <code>asset_name</code>: asset
 identifiers.</li>
 <li>
-<code>country_iso2</code>: ISO 3166-1 alpha-2 country code.</li>
+<code>country_iso2</code>: ISO 3166-1 alpha-2 country code (or a
+scenario-geography label such as <code>Global</code>, as in the bundled
+mock data).</li>
 <li>
 <code>production_year</code>: year of the production record.</li>
 <li>
@@ -204,31 +209,29 @@ capacity and utilisation.</li>
 </ul>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">assets_testdata</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 'data.frame':    35 obs. of  12 variables:</span></span>
-<span><span class="co">#&gt;  $ company_id     : int  101 101 101 101 101 102 102 102 102 102 ...</span></span>
-<span><span class="co">#&gt;  $ company_name   : chr  "Company 1" "Company 1" "Company 1" "Company 1" ...</span></span>
-<span><span class="co">#&gt;  $ asset_id       : int  101 101 101 101 101 102 102 102 102 102 ...</span></span>
-<span><span class="co">#&gt;  $ country_iso2   : chr  "DE" "DE" "DE" "DE" ...</span></span>
-<span><span class="co">#&gt;  $ asset_name     : chr  "Company 1" "Company 1" "Company 1" "Company 1" ...</span></span>
+<span><span class="co">#&gt; 'data.frame':    145 obs. of  12 variables:</span></span>
+<span><span class="co">#&gt;  $ company_id     : int  101 101 101 101 101 101 101 101 101 101 ...</span></span>
+<span><span class="co">#&gt;  $ company_name   : chr  "Vistula Power &amp; Lignite SA" "Vistula Power &amp; Lignite SA" "Vistula Power &amp; Lignite SA" "Vistula Power &amp; Lignite SA" ...</span></span>
+<span><span class="co">#&gt;  $ asset_id       : chr  "A101-1" "A101-1" "A101-1" "A101-1" ...</span></span>
+<span><span class="co">#&gt;  $ country_iso2   : chr  "Global" "Global" "Global" "Global" ...</span></span>
+<span><span class="co">#&gt;  $ asset_name     : chr  "Vistula Power &amp; Lignite SA - Coal unit 1" "Vistula Power &amp; Lignite SA - Coal unit 1" "Vistula Power &amp; Lignite SA - Coal unit 1" "Vistula Power &amp; Lignite SA - Coal unit 1" ...</span></span>
 <span><span class="co">#&gt;  $ production_year: int  2023 2024 2025 2026 2027 2023 2024 2025 2026 2027 ...</span></span>
-<span><span class="co">#&gt;  $ emission_factor: num  0.062 0.062 0.062 0.062 0.062 ...</span></span>
-<span><span class="co">#&gt;  $ technology     : chr  "Gas" "Gas" "Gas" "Gas" ...</span></span>
-<span><span class="co">#&gt;  $ sector         : chr  "Oil&amp;Gas" "Oil&amp;Gas" "Oil&amp;Gas" "Oil&amp;Gas" ...</span></span>
-<span><span class="co">#&gt;  $ capacity       : num  8600 8600 8600 8600 8600 ...</span></span>
-<span><span class="co">#&gt;  $ capacity_factor: num  0.631 0.721 0.86 0.907 1 ...</span></span>
-<span><span class="co">#&gt;  $ production_unit: chr  "GJ" "GJ" "GJ" "GJ" ...</span></span></code></pre></div>
+<span><span class="co">#&gt;  $ emission_factor: num  1.67 1.68 1.67 1.69 1.72 ...</span></span>
+<span><span class="co">#&gt;  $ technology     : chr  "Coal" "Coal" "Coal" "Coal" ...</span></span>
+<span><span class="co">#&gt;  $ sector         : chr  "Coal" "Coal" "Coal" "Coal" ...</span></span>
+<span><span class="co">#&gt;  $ capacity       : num  5146700 5022580 5195920 5023650 4551780 ...</span></span>
+<span><span class="co">#&gt;  $ capacity_factor: int  1 1 1 1 1 1 1 1 1 1 ...</span></span>
+<span><span class="co">#&gt;  $ production_unit: chr  "t coal" "t coal" "t coal" "t coal" ...</span></span></code></pre></div>
 <div style="border: 1px solid #ddd; padding: 0px; overflow-y: scroll; height:400px; overflow-x: scroll; width:100%; ">
 <table class="table table table-striped table-hover table-condensed" style="margin-left: auto; margin-right: auto;">
 <thead><tr>
-<th style="text-align:left;position: sticky; top:0; background-color: #FFFFFF;">
-</th>
 <th style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;">
 company_id
 </th>
 <th style="text-align:left;position: sticky; top:0; background-color: #FFFFFF;">
 company_name
 </th>
-<th style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;">
+<th style="text-align:left;position: sticky; top:0; background-color: #FFFFFF;">
 asset_id
 </th>
 <th style="text-align:left;position: sticky; top:0; background-color: #FFFFFF;">
@@ -261,249 +264,231 @@ production_unit
 </tr></thead>
 <tbody>
 <tr>
-<td style="text-align:left;width: 150px; ">
-2
-</td>
 <td style="text-align:right;width: 150px; ">
 101
 </td>
 <td style="text-align:left;width: 150px; ">
-Company 1
-</td>
-<td style="text-align:right;width: 150px; ">
-101
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;width: 150px; ">
-DE
+A101-1
 </td>
 <td style="text-align:left;width: 150px; ">
-Company 1
+Global
+</td>
+<td style="text-align:left;width: 150px; ">
+Vistula Power &amp; Lignite SA - Coal unit 1
 </td>
 <td style="text-align:right;width: 150px; ">
 2023
 </td>
 <td style="text-align:right;width: 150px; ">
-0.0620259
+1.673296
 </td>
 <td style="text-align:left;width: 150px; ">
-Gas
+Coal
 </td>
 <td style="text-align:left;width: 150px; ">
-Oil&amp;Gas
+Coal
 </td>
 <td style="text-align:right;width: 150px; ">
-8600
+5146700.00
 </td>
 <td style="text-align:right;width: 150px; ">
-0.6305814
+1
 </td>
-<td style="text-align:left;">
-GJ
+<td style="text-align:left;width: 150px; ">
+t coal
 </td>
 </tr>
 <tr>
-<td style="text-align:left;width: 150px; ">
-3
-</td>
 <td style="text-align:right;width: 150px; ">
 101
 </td>
 <td style="text-align:left;width: 150px; ">
-Company 1
-</td>
-<td style="text-align:right;width: 150px; ">
-101
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;width: 150px; ">
-DE
+A101-1
 </td>
 <td style="text-align:left;width: 150px; ">
-Company 1
+Global
+</td>
+<td style="text-align:left;width: 150px; ">
+Vistula Power &amp; Lignite SA - Coal unit 1
 </td>
 <td style="text-align:right;width: 150px; ">
 2024
 </td>
 <td style="text-align:right;width: 150px; ">
-0.0620259
+1.683052
 </td>
 <td style="text-align:left;width: 150px; ">
-Gas
+Coal
 </td>
 <td style="text-align:left;width: 150px; ">
-Oil&amp;Gas
+Coal
 </td>
 <td style="text-align:right;width: 150px; ">
-8600
+5022580.00
 </td>
 <td style="text-align:right;width: 150px; ">
-0.7209302
+1
 </td>
-<td style="text-align:left;">
-GJ
+<td style="text-align:left;width: 150px; ">
+t coal
 </td>
 </tr>
 <tr>
-<td style="text-align:left;width: 150px; ">
-4
-</td>
 <td style="text-align:right;width: 150px; ">
 101
 </td>
 <td style="text-align:left;width: 150px; ">
-Company 1
-</td>
-<td style="text-align:right;width: 150px; ">
-101
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;width: 150px; ">
-DE
+A101-1
 </td>
 <td style="text-align:left;width: 150px; ">
-Company 1
+Global
+</td>
+<td style="text-align:left;width: 150px; ">
+Vistula Power &amp; Lignite SA - Coal unit 1
 </td>
 <td style="text-align:right;width: 150px; ">
 2025
 </td>
 <td style="text-align:right;width: 150px; ">
-0.0620259
+1.672399
 </td>
 <td style="text-align:left;width: 150px; ">
-Gas
+Coal
 </td>
 <td style="text-align:left;width: 150px; ">
-Oil&amp;Gas
+Coal
 </td>
 <td style="text-align:right;width: 150px; ">
-8600
+5195920.00
 </td>
 <td style="text-align:right;width: 150px; ">
-0.8604651
+1
 </td>
-<td style="text-align:left;">
-GJ
+<td style="text-align:left;width: 150px; ">
+t coal
 </td>
 </tr>
 <tr>
-<td style="text-align:left;width: 150px; ">
-5
-</td>
 <td style="text-align:right;width: 150px; ">
 101
 </td>
 <td style="text-align:left;width: 150px; ">
-Company 1
-</td>
-<td style="text-align:right;width: 150px; ">
-101
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;width: 150px; ">
-DE
+A101-1
 </td>
 <td style="text-align:left;width: 150px; ">
-Company 1
+Global
+</td>
+<td style="text-align:left;width: 150px; ">
+Vistula Power &amp; Lignite SA - Coal unit 1
 </td>
 <td style="text-align:right;width: 150px; ">
 2026
 </td>
 <td style="text-align:right;width: 150px; ">
-0.0620259
+1.685019
 </td>
 <td style="text-align:left;width: 150px; ">
-Gas
+Coal
 </td>
 <td style="text-align:left;width: 150px; ">
-Oil&amp;Gas
+Coal
 </td>
 <td style="text-align:right;width: 150px; ">
-8600
+5023650.00
 </td>
 <td style="text-align:right;width: 150px; ">
-0.9069767
+1
 </td>
-<td style="text-align:left;">
-GJ
+<td style="text-align:left;width: 150px; ">
+t coal
 </td>
 </tr>
 <tr>
-<td style="text-align:left;width: 150px; ">
-6
-</td>
 <td style="text-align:right;width: 150px; ">
 101
 </td>
 <td style="text-align:left;width: 150px; ">
-Company 1
-</td>
-<td style="text-align:right;width: 150px; ">
-101
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;width: 150px; ">
-DE
+A101-1
 </td>
 <td style="text-align:left;width: 150px; ">
-Company 1
+Global
+</td>
+<td style="text-align:left;width: 150px; ">
+Vistula Power &amp; Lignite SA - Coal unit 1
 </td>
 <td style="text-align:right;width: 150px; ">
 2027
 </td>
 <td style="text-align:right;width: 150px; ">
-0.0620259
+1.723253
 </td>
 <td style="text-align:left;width: 150px; ">
-Gas
+Coal
 </td>
 <td style="text-align:left;width: 150px; ">
-Oil&amp;Gas
+Coal
 </td>
 <td style="text-align:right;width: 150px; ">
-8600
+4551780.00
 </td>
 <td style="text-align:right;width: 150px; ">
-1.0000000
+1
 </td>
-<td style="text-align:left;">
-GJ
+<td style="text-align:left;width: 150px; ">
+t coal
 </td>
 </tr>
 <tr>
-<td style="text-align:left;width: 150px; ">
-8
-</td>
 <td style="text-align:right;width: 150px; ">
-102
+101
 </td>
 <td style="text-align:left;width: 150px; ">
-Company 2
-</td>
-<td style="text-align:right;width: 150px; ">
-102
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;width: 150px; ">
-DE
+A101-2
 </td>
 <td style="text-align:left;width: 150px; ">
-Company 2
+Global
+</td>
+<td style="text-align:left;width: 150px; ">
+Vistula Power &amp; Lignite SA - CoalCap unit 2
 </td>
 <td style="text-align:right;width: 150px; ">
 2023
 </td>
 <td style="text-align:right;width: 150px; ">
-1.8305371
+1.086123
 </td>
 <td style="text-align:left;width: 150px; ">
-Coal
+CoalCap
 </td>
 <td style="text-align:left;width: 150px; ">
-Coal
+Power
 </td>
 <td style="text-align:right;width: 150px; ">
-187700
+604.55
 </td>
 <td style="text-align:right;width: 150px; ">
-1.0000000
+1
 </td>
-<td style="text-align:left;">
-t coal
+<td style="text-align:left;width: 150px; ">
+MW
 </td>
 </tr>
 </tbody>
@@ -539,21 +524,21 @@ produced the pathway.</li>
 </ul>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">scenarios_testdata</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 'data.frame':    5670 obs. of  14 variables:</span></span>
-<span><span class="co">#&gt;  $ scenario                : chr  "NGFS2023GCAM_CP" "NGFS2023GCAM_CP" "NGFS2023GCAM_CP" "NGFS2023GCAM_CP" ...</span></span>
-<span><span class="co">#&gt;  $ scenario_type           : chr  "baseline" "baseline" "baseline" "baseline" ...</span></span>
+<span><span class="co">#&gt; 'data.frame':    5616 obs. of  14 variables:</span></span>
+<span><span class="co">#&gt;  $ scenario                : chr  "NGFS2024GCAM_B2DS" "NGFS2024GCAM_B2DS" "NGFS2024GCAM_B2DS" "NGFS2024GCAM_B2DS" ...</span></span>
+<span><span class="co">#&gt;  $ scenario_type           : chr  "target" "target" "target" "target" ...</span></span>
 <span><span class="co">#&gt;  $ scenario_geography      : chr  "Global" "Global" "Global" "Global" ...</span></span>
 <span><span class="co">#&gt;  $ sector                  : chr  "Coal" "Coal" "Coal" "Coal" ...</span></span>
 <span><span class="co">#&gt;  $ technology              : chr  "Coal" "Coal" "Coal" "Coal" ...</span></span>
-<span><span class="co">#&gt;  $ scenario_year           : int  2022 2023 2024 2025 2026 2027 2028 2029 2030 2031 ...</span></span>
+<span><span class="co">#&gt;  $ scenario_year           : int  2023 2024 2025 2026 2027 2028 2029 2030 2031 2032 ...</span></span>
 <span><span class="co">#&gt;  $ price_unit              : chr  "$/tonnes" "$/tonnes" "$/tonnes" "$/tonnes" ...</span></span>
-<span><span class="co">#&gt;  $ scenario_price          : num  57 57.4 57.7 58 58.4 ...</span></span>
+<span><span class="co">#&gt;  $ scenario_price          : num  62.1 62.9 63.7 64.1 64.6 ...</span></span>
 <span><span class="co">#&gt;  $ pathway_unit            : chr  "EJ/yr" "EJ/yr" "EJ/yr" "EJ/yr" ...</span></span>
-<span><span class="co">#&gt;  $ scenario_pathway        : num  159 160 161 162 162 ...</span></span>
+<span><span class="co">#&gt;  $ scenario_pathway        : num  165 163 162 152 141 ...</span></span>
 <span><span class="co">#&gt;  $ technology_type         : chr  "carbontech" "carbontech" "carbontech" "carbontech" ...</span></span>
 <span><span class="co">#&gt;  $ scenario_capacity_factor: num  1 1 1 1 1 1 1 1 1 1 ...</span></span>
 <span><span class="co">#&gt;  $ country_iso2_list       : logi  NA NA NA NA NA NA ...</span></span>
-<span><span class="co">#&gt;  $ scenario_provider       : chr  "NGFS2023GCAM" "NGFS2023GCAM" "NGFS2023GCAM" "NGFS2023GCAM" ...</span></span></code></pre></div>
+<span><span class="co">#&gt;  $ scenario_provider       : chr  "NGFS2024GCAM" "NGFS2024GCAM" "NGFS2024GCAM" "NGFS2024GCAM" ...</span></span></code></pre></div>
 <div style="border: 1px solid #ddd; padding: 0px; overflow-y: scroll; height:400px; overflow-x: scroll; width:200%; ">
 <table class="table table table-striped table-hover table-condensed" style="margin-left: auto; margin-right: auto;">
 <thead><tr>
@@ -603,54 +588,10 @@ scenario_provider
 <tbody>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
-</td>
-<td style="text-align:left;">
-Global
-</td>
-<td style="text-align:left;">
-Coal
-</td>
-<td style="text-align:left;">
-Coal
-</td>
-<td style="text-align:right;">
-2022
-</td>
-<td style="text-align:left;">
-$/tonnes
-</td>
-<td style="text-align:right;">
-57.03917
-</td>
-<td style="text-align:left;">
-EJ/yr
-</td>
-<td style="text-align:right;">
-159.4468
-</td>
-<td style="text-align:left;">
-carbontech
-</td>
-<td style="text-align:right;">
-1
-</td>
-<td style="text-align:left;">
-NA
-</td>
-<td style="text-align:left;">
-NGFS2023GCAM
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-NGFS2023GCAM_CP
-</td>
-<td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -668,13 +609,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-57.35451
+62.14449
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-160.4324
+164.84645
 </td>
 <td style="text-align:left;">
 carbontech
@@ -686,15 +627,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -712,13 +653,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-57.66985
+62.91357
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-161.4180
+163.19418
 </td>
 <td style="text-align:left;">
 carbontech
@@ -730,15 +671,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -756,13 +697,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-57.98520
+63.68264
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-162.4035
+161.54191
 </td>
 <td style="text-align:left;">
 carbontech
@@ -774,15 +715,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -800,13 +741,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-58.41776
+64.11960
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-162.4545
+151.51419
 </td>
 <td style="text-align:left;">
 carbontech
@@ -818,15 +759,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -844,13 +785,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-58.85032
+64.55656
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-162.5055
+141.48648
 </td>
 <td style="text-align:left;">
 carbontech
@@ -862,15 +803,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -888,13 +829,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-59.28289
+64.99351
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-162.5565
+131.45876
 </td>
 <td style="text-align:left;">
 carbontech
@@ -906,15 +847,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -932,13 +873,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-59.71545
+65.43047
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-162.6075
+121.43104
 </td>
 <td style="text-align:left;">
 carbontech
@@ -950,15 +891,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -976,13 +917,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-60.14802
+65.86743
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-162.6585
+111.40332
 </td>
 <td style="text-align:left;">
 carbontech
@@ -994,15 +935,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1020,13 +961,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-60.53991
+66.11680
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-163.5647
+106.93812
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1038,15 +979,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1064,13 +1005,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-60.93181
+66.36617
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-164.4709
+102.47292
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1082,15 +1023,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1108,13 +1049,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-61.32370
+66.61554
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-165.3771
+98.00772
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1126,15 +1067,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1152,13 +1093,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-61.71560
+66.86491
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-166.2833
+93.54252
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1170,15 +1111,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1196,13 +1137,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-62.10749
+67.11428
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-167.1895
+89.07732
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1214,15 +1155,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1240,13 +1181,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-62.28684
+67.48523
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-167.6793
+85.05729
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1258,15 +1199,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1284,13 +1225,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-62.46619
+67.85617
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-168.1691
+81.03726
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1302,15 +1243,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1328,13 +1269,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-62.64553
+68.22711
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-168.6589
+77.01722
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1346,15 +1287,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1372,13 +1313,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-62.82488
+68.59805
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-169.1487
+72.99719
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1390,15 +1331,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1416,13 +1357,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.00422
+68.96899
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-169.6385
+68.97716
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1434,15 +1375,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1460,13 +1401,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.11835
+69.85193
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-169.6492
+65.33773
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1478,15 +1419,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1504,13 +1445,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.23248
+70.73486
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-169.6599
+61.69831
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1522,15 +1463,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1548,13 +1489,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.34661
+71.61780
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-169.6706
+58.05888
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1566,15 +1507,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1592,13 +1533,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.46074
+72.50073
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-169.6813
+54.41945
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1610,15 +1551,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1636,13 +1577,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.57487
+73.38366
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-169.6920
+50.78002
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1654,15 +1595,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1680,13 +1621,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.60577
+74.19801
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-169.3689
+48.01154
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1698,15 +1639,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1724,13 +1665,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.63667
+75.01235
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-169.0457
+45.24306
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1742,15 +1683,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1768,13 +1709,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.66757
+75.82669
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-168.7226
+42.47458
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1786,15 +1727,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1812,13 +1753,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.69847
+76.64103
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-168.3994
+39.70610
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1830,15 +1771,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1856,13 +1797,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.72937
+77.45538
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-168.0763
+36.93761
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1874,15 +1815,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1900,13 +1841,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.73330
+78.50027
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-167.9941
+36.06153
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1918,15 +1859,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1944,13 +1885,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.73723
+79.54515
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-167.9119
+35.18544
 </td>
 <td style="text-align:left;">
 carbontech
@@ -1962,15 +1903,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -1988,13 +1929,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.74115
+80.59004
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-167.8298
+34.30936
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2006,15 +1947,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2032,13 +1973,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.74508
+81.63493
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-167.7476
+33.43327
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2050,15 +1991,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2076,13 +2017,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.74900
+82.67982
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-167.6655
+32.55718
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2094,15 +2035,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2120,13 +2061,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.66008
+83.81036
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-167.3440
+30.47496
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2138,15 +2079,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2164,13 +2105,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.57115
+84.94091
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-167.0226
+28.39274
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2182,15 +2123,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2208,13 +2149,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.48223
+86.07145
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-166.7011
+26.31052
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2226,15 +2167,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2252,13 +2193,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.39331
+87.20199
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-166.3796
+24.22830
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2270,15 +2211,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2296,13 +2237,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.30438
+88.33254
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-166.0582
+22.14608
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2314,15 +2255,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2340,13 +2281,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.18854
+89.58146
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-165.4385
+20.81817
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2358,15 +2299,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2384,13 +2325,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-63.07270
+90.83039
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-164.8189
+19.49026
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2402,15 +2343,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2428,13 +2369,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-62.95686
+92.07932
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-164.1992
+18.16235
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2446,15 +2387,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2472,13 +2413,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-62.84101
+93.32825
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-163.5796
+16.83444
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2490,15 +2431,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2516,13 +2457,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-62.72517
+94.57718
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-162.9599
+15.50653
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2534,15 +2475,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2560,13 +2501,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-62.58408
+95.11567
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-161.8002
+14.75758
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2578,15 +2519,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2604,13 +2545,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-62.44300
+95.65416
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-160.6404
+14.00863
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2622,15 +2563,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2648,13 +2589,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-62.30191
+96.19265
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-159.4807
+13.25969
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2666,15 +2607,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2692,13 +2633,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-62.16082
+96.73114
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-158.3210
+12.51074
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2710,15 +2651,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2736,13 +2677,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-62.01973
+97.26963
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-157.1612
+11.76179
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2754,15 +2695,15 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_B2DS
 </td>
 <td style="text-align:left;">
-baseline
+target
 </td>
 <td style="text-align:left;">
 Global
@@ -2780,13 +2721,13 @@ Coal
 $/tonnes
 </td>
 <td style="text-align:right;">
-61.87448
+98.66708
 </td>
 <td style="text-align:left;">
 EJ/yr
 </td>
 <td style="text-align:right;">
-156.1628
+11.29369
 </td>
 <td style="text-align:left;">
 carbontech
@@ -2798,7 +2739,51 @@ carbontech
 NA
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+NGFS2024GCAM_B2DS
+</td>
+<td style="text-align:left;">
+target
+</td>
+<td style="text-align:left;">
+Global
+</td>
+<td style="text-align:left;">
+Coal
+</td>
+<td style="text-align:left;">
+Coal
+</td>
+<td style="text-align:right;">
+2072
+</td>
+<td style="text-align:left;">
+$/tonnes
+</td>
+<td style="text-align:right;">
+100.06453
+</td>
+<td style="text-align:left;">
+EJ/yr
+</td>
+<td style="text-align:right;">
+10.82558
+</td>
+<td style="text-align:left;">
+carbontech
+</td>
+<td style="text-align:right;">
+1
+</td>
+<td style="text-align:left;">
+NA
+</td>
+<td style="text-align:left;">
+NGFS2024GCAM
 </td>
 </tr>
 </tbody>
@@ -2822,12 +2807,12 @@ Merton PD model.</li>
 </ul>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">financial_features_testdata</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 'data.frame':    5 obs. of  5 variables:</span></span>
-<span><span class="co">#&gt;  $ company_id       : int  101 103 105 104 102</span></span>
-<span><span class="co">#&gt;  $ pd               : num  0.00562 0.00398 0.00246 0.00298 0.00365</span></span>
-<span><span class="co">#&gt;  $ net_profit_margin: num  0.0764 0.0717 0.0539 0.0539 0.1058</span></span>
-<span><span class="co">#&gt;  $ debt_equity_ratio: num  0.13 0.128 0.119 0.11 0.104</span></span>
-<span><span class="co">#&gt;  $ volatility       : num  0.259 0.251 0.236 0.251 0.317</span></span></code></pre></div>
+<span><span class="co">#&gt; 'data.frame':    8 obs. of  5 variables:</span></span>
+<span><span class="co">#&gt;  $ company_id       : int  101 102 103 104 105 106 107 108</span></span>
+<span><span class="co">#&gt;  $ pd               : num  0.00482 0.02547 0.01698 0.00318 0.02233 ...</span></span>
+<span><span class="co">#&gt;  $ net_profit_margin: num  0.0484 0.0717 0.0275 0.0953 0.0539 ...</span></span>
+<span><span class="co">#&gt;  $ debt_equity_ratio: num  0.5827 0.1645 2.7366 0.5301 0.0501 ...</span></span>
+<span><span class="co">#&gt;  $ volatility       : num  0.355 0.859 0.132 0.236 1.242 ...</span></span></code></pre></div>
 <div style="border: 1px solid #ddd; padding: 0px; overflow-y: scroll; height:400px; overflow-x: scroll; width:100%; ">
 <table class="table table table-striped table-hover table-condensed" style="margin-left: auto; margin-right: auto;">
 <thead><tr>
@@ -2853,67 +2838,16 @@ volatility
 101
 </td>
 <td style="text-align:right;">
-0.0056224
+0.0048210
 </td>
 <td style="text-align:right;">
-0.0763542
+0.0484037
 </td>
 <td style="text-align:right;">
-0.1297317
+0.5826710
 </td>
 <td style="text-align:right;">
-0.2593230
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-103
-</td>
-<td style="text-align:right;">
-0.0039782
-</td>
-<td style="text-align:right;">
-0.0716949
-</td>
-<td style="text-align:right;">
-0.1277164
-</td>
-<td style="text-align:right;">
-0.2513500
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-105
-</td>
-<td style="text-align:right;">
-0.0024568
-</td>
-<td style="text-align:right;">
-0.0539341
-</td>
-<td style="text-align:right;">
-0.1194000
-</td>
-<td style="text-align:right;">
-0.2360043
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-104
-</td>
-<td style="text-align:right;">
-0.0029792
-</td>
-<td style="text-align:right;">
-0.0539341
-</td>
-<td style="text-align:right;">
-0.1097633
-</td>
-<td style="text-align:right;">
-0.2513500
+0.3552948
 </td>
 </tr>
 <tr>
@@ -2921,16 +2855,84 @@ volatility
 102
 </td>
 <td style="text-align:right;">
-0.0036483
+0.0254701
 </td>
 <td style="text-align:right;">
-0.1057878
+0.0716949
 </td>
 <td style="text-align:right;">
-0.1044025
+0.1645429
 </td>
 <td style="text-align:right;">
-0.3167116
+0.8586666
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+103
+</td>
+<td style="text-align:right;">
+0.0169792
+</td>
+<td style="text-align:right;">
+0.0275363
+</td>
+<td style="text-align:right;">
+2.7365613
+</td>
+<td style="text-align:right;">
+0.1315546
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+104
+</td>
+<td style="text-align:right;">
+0.0031800
+</td>
+<td style="text-align:right;">
+0.0952826
+</td>
+<td style="text-align:right;">
+0.5301188
+</td>
+<td style="text-align:right;">
+0.2355751
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+105
+</td>
+<td style="text-align:right;">
+0.0223254
+</td>
+<td style="text-align:right;">
+0.0539341
+</td>
+<td style="text-align:right;">
+0.0501420
+</td>
+<td style="text-align:right;">
+1.2415147
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+106
+</td>
+<td style="text-align:right;">
+0.0049381
+</td>
+<td style="text-align:right;">
+0.0716949
+</td>
+<td style="text-align:right;">
+0.3886779
+</td>
+<td style="text-align:right;">
+0.3094677
 </td>
 </tr>
 </tbody>
@@ -3232,156 +3234,30 @@ target_scenario
 <tbody>
 <tr>
 <td style="text-align:left;">
-NGFS2023GCAM
+NGFS2024GCAM
 </td>
 <td style="text-align:left;">
 Global
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM_CP
+NGFS2024GCAM_CP
 </td>
 <td style="text-align:left;">
-NGFS2023GCAM_NZ2050
+NGFS2024GCAM_B2DS
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-NGFS2023_GCAM
+NGFS2024GCAM
 </td>
 <td style="text-align:left;">
 Global
 </td>
 <td style="text-align:left;">
-NGFS2023_GCAM_CP
+NGFS2024GCAM_CP
 </td>
 <td style="text-align:left;">
-NGFS2023_GCAM_B2DS
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-NGFS2023_GCAM
-</td>
-<td style="text-align:left;">
-Global
-</td>
-<td style="text-align:left;">
-NGFS2023_GCAM_CP
-</td>
-<td style="text-align:left;">
-NGFS2023_GCAM_DT
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-NGFS2023_GCAM
-</td>
-<td style="text-align:left;">
-Global
-</td>
-<td style="text-align:left;">
-NGFS2023_GCAM_CP
-</td>
-<td style="text-align:left;">
-NGFS2023_GCAM_NZ2050
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-NGFS2023_MESSAGE
-</td>
-<td style="text-align:left;">
-Global
-</td>
-<td style="text-align:left;">
-NGFS2023_MESSAGE_CP
-</td>
-<td style="text-align:left;">
-NGFS2023_MESSAGE_NZ2050
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-NGFS2023_REMIND
-</td>
-<td style="text-align:left;">
-Global
-</td>
-<td style="text-align:left;">
-NGFS2023_REMIND_CP
-</td>
-<td style="text-align:left;">
-NGFS2023_REMIND_NZ2050
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-NGFS2024_GCAM
-</td>
-<td style="text-align:left;">
-Global
-</td>
-<td style="text-align:left;">
-NGFS2024_GCAM_CP
-</td>
-<td style="text-align:left;">
-NGFS2024_GCAM_B2DS
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-NGFS2024_GCAM
-</td>
-<td style="text-align:left;">
-Global
-</td>
-<td style="text-align:left;">
-NGFS2024_GCAM_CP
-</td>
-<td style="text-align:left;">
-NGFS2024_GCAM_DT
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-NGFS2024_GCAM
-</td>
-<td style="text-align:left;">
-Global
-</td>
-<td style="text-align:left;">
-NGFS2024_GCAM_CP
-</td>
-<td style="text-align:left;">
-NGFS2024_GCAM_NZ2050
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-NGFS2024_MESSAGE
-</td>
-<td style="text-align:left;">
-Global
-</td>
-<td style="text-align:left;">
-NGFS2024_MESSAGE_CP
-</td>
-<td style="text-align:left;">
-NGFS2024_MESSAGE_NZ2050
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-NGFS2024_REMIND
-</td>
-<td style="text-align:left;">
-Global
-</td>
-<td style="text-align:left;">
-NGFS2024_REMIND_CP
-</td>
-<td style="text-align:left;">
-NGFS2024_REMIND_NZ2050
+NGFS2024GCAM_DT
 </td>
 </tr>
 <tr>
@@ -3396,6 +3272,34 @@ NGFS2024GCAM_CP
 </td>
 <td style="text-align:left;">
 NGFS2024GCAM_NZ2050
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+NGFS2024MESSAGE
+</td>
+<td style="text-align:left;">
+Global
+</td>
+<td style="text-align:left;">
+NGFS2024MESSAGE_CP
+</td>
+<td style="text-align:left;">
+NGFS2024MESSAGE_NZ2050
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+NGFS2024REMIND
+</td>
+<td style="text-align:left;">
+Global
+</td>
+<td style="text-align:left;">
+NGFS2024REMIND_CP
+</td>
+<td style="text-align:left;">
+NGFS2024REMIND_NZ2050
 </td>
 </tr>
 </tbody>
@@ -3427,7 +3331,8 @@ knobs).</p>
 <span><span class="va">discount_rate</span> <span class="op">&lt;-</span> <span class="fl">0.09</span></span>
 <span><span class="va">growth_rate</span> <span class="op">&lt;-</span> <span class="fl">0.03</span></span>
 <span><span class="va">div_netprofit_prop_coef</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
-<span><span class="va">market_passthrough</span> <span class="op">&lt;-</span> <span class="fl">0</span></span></code></pre></div>
+<span><span class="va">market_passthrough_power</span> <span class="op">&lt;-</span> <span class="fl">0.6</span></span>
+<span><span class="va">market_passthrough_primary</span> <span class="op">&lt;-</span> <span class="fl">0.9</span></span></code></pre></div>
 <p>Parameter reference:</p>
 <ul>
 <li>
@@ -3444,8 +3349,10 @@ applied.</li>
 <code>carbon_price_model</code>: which carbon tax trajectory to
 apply (<code>no_carbon_tax</code> to skip).</li>
 <li>
-<code>market_passthrough</code>: share of the carbon tax the firm
-passes to customers.</li>
+<code>market_passthrough_power</code>,
+<code>market_passthrough_primary</code>: share of the carbon tax the
+firm passes to customers, set separately for the Power sector and for
+primary/upstream sectors (e.g. Oil&amp;Gas, Coal).</li>
 <li>
 <code>risk_free_rate</code>, <code>discount_rate</code>,
 <code>growth_rate</code>, <code>div_netprofit_prop_coef</code>: DCF and
@@ -3469,7 +3376,8 @@ technology):</p>
 <span>  discount_rate <span class="op">=</span> <span class="va">discount_rate</span>,</span>
 <span>  growth_rate <span class="op">=</span> <span class="va">growth_rate</span>,</span>
 <span>  div_netprofit_prop_coef <span class="op">=</span> <span class="va">div_netprofit_prop_coef</span>,</span>
-<span>  market_passthrough <span class="op">=</span> <span class="va">market_passthrough</span></span>
+<span>  market_passthrough_power <span class="op">=</span> <span class="va">market_passthrough_power</span>,</span>
+<span>  market_passthrough_primary <span class="op">=</span> <span class="va">market_passthrough_primary</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; -- Retyping Dataframes. </span></span>
 <span><span class="co">#&gt; -- Processing Assets and Scenarios. </span></span>
@@ -3558,54 +3466,19 @@ net_present_value_change
 <tbody>
 <tr>
 <td style="text-align:left;">
-6f392362-0ec9-4bb1-81d6-218119ae23a0
+7f037076-43a1-4b87-bf00-fc576ddc805a
 </td>
 <td style="text-align:left;">
 101
 </td>
 <td style="text-align:left;">
-101
+A101-1
 </td>
 <td style="text-align:left;">
-Company 1
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-Company 1
-</td>
-<td style="text-align:left;">
-Oil&amp;Gas
-</td>
-<td style="text-align:left;">
-Gas
-</td>
-<td style="text-align:right;">
-33477.77
-</td>
-<td style="text-align:right;">
-11766.86
-</td>
-<td style="text-align:right;">
--21710.91
-</td>
-<td style="text-align:right;">
--0.6485171
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-6f392362-0ec9-4bb1-81d6-218119ae23a0
-</td>
-<td style="text-align:left;">
-102
-</td>
-<td style="text-align:left;">
-102
-</td>
-<td style="text-align:left;">
-Company 2
-</td>
-<td style="text-align:left;">
-Company 2
+Vistula Power &amp; Lignite SA - Coal unit 1
 </td>
 <td style="text-align:left;">
 Coal
@@ -3614,103 +3487,33 @@ Coal
 Coal
 </td>
 <td style="text-align:right;">
-8800418.66
+97528861
 </td>
 <td style="text-align:right;">
-3639454.38
+42910542
 </td>
 <td style="text-align:right;">
--5160964.28
+-54618319
 </td>
 <td style="text-align:right;">
--0.5864453
+-0.5600221
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-6f392362-0ec9-4bb1-81d6-218119ae23a0
+7f037076-43a1-4b87-bf00-fc576ddc805a
 </td>
 <td style="text-align:left;">
-103
+101
 </td>
 <td style="text-align:left;">
-103
+A101-2
 </td>
 <td style="text-align:left;">
-Company 3
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-Company 3
-</td>
-<td style="text-align:left;">
-Oil&amp;Gas
-</td>
-<td style="text-align:left;">
-Gas
-</td>
-<td style="text-align:right;">
-17134142.10
-</td>
-<td style="text-align:right;">
-8052294.99
-</td>
-<td style="text-align:right;">
--9081847.11
-</td>
-<td style="text-align:right;">
--0.5300439
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-6f392362-0ec9-4bb1-81d6-218119ae23a0
-</td>
-<td style="text-align:left;">
-104
-</td>
-<td style="text-align:left;">
-104
-</td>
-<td style="text-align:left;">
-Company 4
-</td>
-<td style="text-align:left;">
-Company 4
-</td>
-<td style="text-align:left;">
-Power
-</td>
-<td style="text-align:left;">
-RenewablesCap
-</td>
-<td style="text-align:right;">
-89669830.81
-</td>
-<td style="text-align:right;">
-126997382.67
-</td>
-<td style="text-align:right;">
-37327551.87
-</td>
-<td style="text-align:right;">
-0.4162777
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-6f392362-0ec9-4bb1-81d6-218119ae23a0
-</td>
-<td style="text-align:left;">
-105
-</td>
-<td style="text-align:left;">
-105
-</td>
-<td style="text-align:left;">
-Company 5
-</td>
-<td style="text-align:left;">
-Company 5
+Vistula Power &amp; Lignite SA - CoalCap unit 2
 </td>
 <td style="text-align:left;">
 Power
@@ -3719,51 +3522,156 @@ Power
 CoalCap
 </td>
 <td style="text-align:right;">
-40948985.84
+28130929
 </td>
 <td style="text-align:right;">
-11763163.10
+2219614
 </td>
 <td style="text-align:right;">
--29185822.74
+-25911315
 </td>
 <td style="text-align:right;">
--0.7127362
+-0.9210970
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-6f392362-0ec9-4bb1-81d6-218119ae23a0
+7f037076-43a1-4b87-bf00-fc576ddc805a
 </td>
 <td style="text-align:left;">
-105
+101
 </td>
 <td style="text-align:left;">
-105
+A101-3
 </td>
 <td style="text-align:left;">
-Company 5
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-Company 5
+Vistula Power &amp; Lignite SA - RenewablesCap unit 3
 </td>
 <td style="text-align:left;">
 Power
 </td>
 <td style="text-align:left;">
-OilCap
+RenewablesCap
 </td>
 <td style="text-align:right;">
-5072527.77
+20595776
 </td>
 <td style="text-align:right;">
-1468208.85
+33227226
 </td>
 <td style="text-align:right;">
--3604318.93
+12631449
 </td>
 <td style="text-align:right;">
--0.7105568
+0.6133029
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+7f037076-43a1-4b87-bf00-fc576ddc805a
+</td>
+<td style="text-align:left;">
+101
+</td>
+<td style="text-align:left;">
+A101-4
+</td>
+<td style="text-align:left;">
+Vistula Power &amp; Lignite SA
+</td>
+<td style="text-align:left;">
+Vistula Power &amp; Lignite SA - GasCap unit 4
+</td>
+<td style="text-align:left;">
+Power
+</td>
+<td style="text-align:left;">
+GasCap
+</td>
+<td style="text-align:right;">
+0
+</td>
+<td style="text-align:right;">
+0
+</td>
+<td style="text-align:right;">
+0
+</td>
+<td style="text-align:right;">
+NaN
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+7f037076-43a1-4b87-bf00-fc576ddc805a
+</td>
+<td style="text-align:left;">
+102
+</td>
+<td style="text-align:left;">
+A102-1
+</td>
+<td style="text-align:left;">
+Rhenus Energie AG
+</td>
+<td style="text-align:left;">
+Rhenus Energie AG - CoalCap unit 1
+</td>
+<td style="text-align:left;">
+Power
+</td>
+<td style="text-align:left;">
+CoalCap
+</td>
+<td style="text-align:right;">
+311771227
+</td>
+<td style="text-align:right;">
+43509747
+</td>
+<td style="text-align:right;">
+-268261480
+</td>
+<td style="text-align:right;">
+-0.8604434
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+7f037076-43a1-4b87-bf00-fc576ddc805a
+</td>
+<td style="text-align:left;">
+102
+</td>
+<td style="text-align:left;">
+A102-2
+</td>
+<td style="text-align:left;">
+Rhenus Energie AG
+</td>
+<td style="text-align:left;">
+Rhenus Energie AG - GasCap unit 2
+</td>
+<td style="text-align:left;">
+Power
+</td>
+<td style="text-align:left;">
+GasCap
+</td>
+<td style="text-align:right;">
+1119222079
+</td>
+<td style="text-align:right;">
+356818766
+</td>
+<td style="text-align:right;">
+-762403313
+</td>
+<td style="text-align:right;">
+-0.6811904
 </td>
 </tr>
 </tbody>
@@ -3774,10 +3682,11 @@ OilCap
 <h3 id="adding-a-carbon-tax">Adding a carbon tax<a class="anchor" aria-label="anchor" href="#adding-a-carbon-tax"></a>
 </h3>
 <p>To stress profits with a carbon tax, pick a
-<code>carbon_price_model</code> present in your carbon data and a
-<code>market_passthrough</code> between 0 and 1. The test data ships the
-<code>GCAM 5.3+ NGFS</code> trajectory plus several illustrative flat
-and increasing taxes:</p>
+<code>carbon_price_model</code> present in your carbon data and
+sector-level passthrough shares (<code>market_passthrough_power</code>,
+<code>market_passthrough_primary</code>) between 0 and 1. The test data
+ships the <code>GCAM 5.3+ NGFS</code> trajectory plus several
+illustrative flat and increasing taxes:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ngfs_carbon_price_testdata</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
@@ -3797,7 +3706,8 @@ and increasing taxes:</p>
 <span>  target_scenario <span class="op">=</span> <span class="va">target_scenario</span>,</span>
 <span>  scenario_geography <span class="op">=</span> <span class="va">scenario_geography</span>,</span>
 <span>  carbon_price_model <span class="op">=</span> <span class="st">"GCAM 5.3+ NGFS"</span>,</span>
-<span>  market_passthrough <span class="op">=</span> <span class="fl">0.3</span></span>
+<span>  market_passthrough_power <span class="op">=</span> <span class="fl">0.3</span>,</span>
+<span>  market_passthrough_primary <span class="op">=</span> <span class="fl">0.3</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; -- Retyping Dataframes. </span></span>
 <span><span class="co">#&gt; -- Processing Assets and Scenarios. </span></span>
@@ -3847,19 +3757,19 @@ and the relative change.</li>
 </ul>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">npv_results</span><span class="op">)</span></span>
-<span><span class="co">#&gt; tibble [7 × 12] (S3: tbl_df/tbl/data.frame)</span></span>
-<span><span class="co">#&gt;  $ run_id                      : chr [1:7] "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" ...</span></span>
-<span><span class="co">#&gt;  $ company_id                  : chr [1:7] "101" "102" "103" "104" ...</span></span>
-<span><span class="co">#&gt;  $ asset_id                    : chr [1:7] "101" "102" "103" "104" ...</span></span>
-<span><span class="co">#&gt;  $ company_name                : chr [1:7] "Company 1" "Company 2" "Company 3" "Company 4" ...</span></span>
-<span><span class="co">#&gt;  $ asset_name                  : chr [1:7] "Company 1" "Company 2" "Company 3" "Company 4" ...</span></span>
-<span><span class="co">#&gt;  $ sector                      : chr [1:7] "Oil&amp;Gas" "Coal" "Oil&amp;Gas" "Power" ...</span></span>
-<span><span class="co">#&gt;  $ technology                  : chr [1:7] "Gas" "Coal" "Gas" "RenewablesCap" ...</span></span>
-<span><span class="co">#&gt;  $ country_iso2                : chr [1:7] "DE" "DE" "DE" "DE" ...</span></span>
-<span><span class="co">#&gt;  $ net_present_value_baseline  : num [1:7] 33478 8800419 17134142 89669831 40948986 ...</span></span>
-<span><span class="co">#&gt;  $ net_present_value_shock     : num [1:7] 1.18e+04 3.64e+06 8.05e+06 1.27e+08 1.18e+07 ...</span></span>
-<span><span class="co">#&gt;  $ net_present_value_difference: num [1:7] -21711 -5160964 -9081847 37327552 -29185823 ...</span></span>
-<span><span class="co">#&gt;  $ net_present_value_change    : num [1:7] -0.649 -0.586 -0.53 0.416 -0.713 ...</span></span></code></pre></div>
+<span><span class="co">#&gt; tibble [29 × 12] (S3: tbl_df/tbl/data.frame)</span></span>
+<span><span class="co">#&gt;  $ run_id                      : chr [1:29] "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" ...</span></span>
+<span><span class="co">#&gt;  $ company_id                  : chr [1:29] "101" "101" "101" "101" ...</span></span>
+<span><span class="co">#&gt;  $ asset_id                    : chr [1:29] "A101-1" "A101-2" "A101-3" "A101-4" ...</span></span>
+<span><span class="co">#&gt;  $ company_name                : chr [1:29] "Vistula Power &amp; Lignite SA" "Vistula Power &amp; Lignite SA" "Vistula Power &amp; Lignite SA" "Vistula Power &amp; Lignite SA" ...</span></span>
+<span><span class="co">#&gt;  $ asset_name                  : chr [1:29] "Vistula Power &amp; Lignite SA - Coal unit 1" "Vistula Power &amp; Lignite SA - CoalCap unit 2" "Vistula Power &amp; Lignite SA - RenewablesCap unit 3" "Vistula Power &amp; Lignite SA - GasCap unit 4" ...</span></span>
+<span><span class="co">#&gt;  $ sector                      : chr [1:29] "Coal" "Power" "Power" "Power" ...</span></span>
+<span><span class="co">#&gt;  $ technology                  : chr [1:29] "Coal" "CoalCap" "RenewablesCap" "GasCap" ...</span></span>
+<span><span class="co">#&gt;  $ country_iso2                : chr [1:29] "Global" "Global" "Global" "Global" ...</span></span>
+<span><span class="co">#&gt;  $ net_present_value_baseline  : num [1:29] 9.75e+07 2.81e+07 2.06e+07 0.00 3.12e+08 ...</span></span>
+<span><span class="co">#&gt;  $ net_present_value_shock     : num [1:29] 42910542 2219614 33227226 0 43509747 ...</span></span>
+<span><span class="co">#&gt;  $ net_present_value_difference: num [1:29] -5.46e+07 -2.59e+07 1.26e+07 0.00 -2.68e+08 ...</span></span>
+<span><span class="co">#&gt;  $ net_present_value_change    : num [1:29] -0.56 -0.921 0.613 NaN -0.86 ...</span></span></code></pre></div>
 <div style="border: 1px solid #ddd; padding: 0px; overflow-y: scroll; height:400px; overflow-x: scroll; width:100%; ">
 <table class="table table table-striped table-hover table-condensed" style="margin-left: auto; margin-right: auto;">
 <thead><tr>
@@ -3903,57 +3813,19 @@ net_present_value_change
 <tbody>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
 </td>
 <td style="text-align:left;">
 101
 </td>
 <td style="text-align:left;">
-101
+A101-1
 </td>
 <td style="text-align:left;">
-Company 1
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-Company 1
-</td>
-<td style="text-align:left;">
-Oil&amp;Gas
-</td>
-<td style="text-align:left;">
-Gas
-</td>
-<td style="text-align:left;">
-DE
-</td>
-<td style="text-align:right;">
-33477.77
-</td>
-<td style="text-align:right;">
-11766.86
-</td>
-<td style="text-align:right;">
--21710.91
-</td>
-<td style="text-align:right;">
--0.6485171
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
-</td>
-<td style="text-align:left;">
-102
-</td>
-<td style="text-align:left;">
-102
-</td>
-<td style="text-align:left;">
-Company 2
-</td>
-<td style="text-align:left;">
-Company 2
+Vistula Power &amp; Lignite SA - Coal unit 1
 </td>
 <td style="text-align:left;">
 Coal
@@ -3962,112 +3834,36 @@ Coal
 Coal
 </td>
 <td style="text-align:left;">
-DE
+Global
 </td>
 <td style="text-align:right;">
-8800418.66
+97528861
 </td>
 <td style="text-align:right;">
-3639454.38
+42910542
 </td>
 <td style="text-align:right;">
--5160964.28
+-54618319
 </td>
 <td style="text-align:right;">
--0.5864453
+-0.5600221
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
 </td>
 <td style="text-align:left;">
-103
+101
 </td>
 <td style="text-align:left;">
-103
+A101-2
 </td>
 <td style="text-align:left;">
-Company 3
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-Company 3
-</td>
-<td style="text-align:left;">
-Oil&amp;Gas
-</td>
-<td style="text-align:left;">
-Gas
-</td>
-<td style="text-align:left;">
-DE
-</td>
-<td style="text-align:right;">
-17134142.10
-</td>
-<td style="text-align:right;">
-8052294.99
-</td>
-<td style="text-align:right;">
--9081847.11
-</td>
-<td style="text-align:right;">
--0.5300439
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
-</td>
-<td style="text-align:left;">
-104
-</td>
-<td style="text-align:left;">
-104
-</td>
-<td style="text-align:left;">
-Company 4
-</td>
-<td style="text-align:left;">
-Company 4
-</td>
-<td style="text-align:left;">
-Power
-</td>
-<td style="text-align:left;">
-RenewablesCap
-</td>
-<td style="text-align:left;">
-DE
-</td>
-<td style="text-align:right;">
-89669830.81
-</td>
-<td style="text-align:right;">
-126997382.67
-</td>
-<td style="text-align:right;">
-37327551.87
-</td>
-<td style="text-align:right;">
-0.4162777
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
-</td>
-<td style="text-align:left;">
-105
-</td>
-<td style="text-align:left;">
-105
-</td>
-<td style="text-align:left;">
-Company 5
-</td>
-<td style="text-align:left;">
-Company 5
+Vistula Power &amp; Lignite SA - CoalCap unit 2
 </td>
 <td style="text-align:left;">
 Power
@@ -4076,57 +3872,171 @@ Power
 CoalCap
 </td>
 <td style="text-align:left;">
-DE
+Global
 </td>
 <td style="text-align:right;">
-40948985.84
+28130929
 </td>
 <td style="text-align:right;">
-11763163.10
+2219614
 </td>
 <td style="text-align:right;">
--29185822.74
+-25911315
 </td>
 <td style="text-align:right;">
--0.7127362
+-0.9210970
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
 </td>
 <td style="text-align:left;">
-105
+101
 </td>
 <td style="text-align:left;">
-105
+A101-3
 </td>
 <td style="text-align:left;">
-Company 5
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-Company 5
+Vistula Power &amp; Lignite SA - RenewablesCap unit 3
 </td>
 <td style="text-align:left;">
 Power
 </td>
 <td style="text-align:left;">
-OilCap
+RenewablesCap
 </td>
 <td style="text-align:left;">
-DE
+Global
 </td>
 <td style="text-align:right;">
-5072527.77
+20595776
 </td>
 <td style="text-align:right;">
-1468208.85
+33227226
 </td>
 <td style="text-align:right;">
--3604318.93
+12631449
 </td>
 <td style="text-align:right;">
--0.7105568
+0.6133029
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+40d20909-b842-49d6-aa89-4649bf9f4cb7
+</td>
+<td style="text-align:left;">
+101
+</td>
+<td style="text-align:left;">
+A101-4
+</td>
+<td style="text-align:left;">
+Vistula Power &amp; Lignite SA
+</td>
+<td style="text-align:left;">
+Vistula Power &amp; Lignite SA - GasCap unit 4
+</td>
+<td style="text-align:left;">
+Power
+</td>
+<td style="text-align:left;">
+GasCap
+</td>
+<td style="text-align:left;">
+Global
+</td>
+<td style="text-align:right;">
+0
+</td>
+<td style="text-align:right;">
+0
+</td>
+<td style="text-align:right;">
+0
+</td>
+<td style="text-align:right;">
+NaN
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+40d20909-b842-49d6-aa89-4649bf9f4cb7
+</td>
+<td style="text-align:left;">
+102
+</td>
+<td style="text-align:left;">
+A102-1
+</td>
+<td style="text-align:left;">
+Rhenus Energie AG
+</td>
+<td style="text-align:left;">
+Rhenus Energie AG - CoalCap unit 1
+</td>
+<td style="text-align:left;">
+Power
+</td>
+<td style="text-align:left;">
+CoalCap
+</td>
+<td style="text-align:left;">
+Global
+</td>
+<td style="text-align:right;">
+311771227
+</td>
+<td style="text-align:right;">
+43509747
+</td>
+<td style="text-align:right;">
+-268261480
+</td>
+<td style="text-align:right;">
+-0.8604434
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+40d20909-b842-49d6-aa89-4649bf9f4cb7
+</td>
+<td style="text-align:left;">
+102
+</td>
+<td style="text-align:left;">
+A102-2
+</td>
+<td style="text-align:left;">
+Rhenus Energie AG
+</td>
+<td style="text-align:left;">
+Rhenus Energie AG - GasCap unit 2
+</td>
+<td style="text-align:left;">
+Power
+</td>
+<td style="text-align:left;">
+GasCap
+</td>
+<td style="text-align:left;">
+Global
+</td>
+<td style="text-align:right;">
+1119222079
+</td>
+<td style="text-align:right;">
+356818766
+</td>
+<td style="text-align:right;">
+-762403313
+</td>
+<td style="text-align:right;">
+-0.6811904
 </td>
 </tr>
 </tbody>
@@ -4154,14 +4064,14 @@ scenario.</li>
 </ul>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">pd_results</span><span class="op">)</span></span>
-<span><span class="co">#&gt; tibble [140 × 7] (S3: tbl_df/tbl/data.frame)</span></span>
-<span><span class="co">#&gt;  $ run_id      : chr [1:140] "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" ...</span></span>
-<span><span class="co">#&gt;  $ company_id  : chr [1:140] "101" "101" "101" "101" ...</span></span>
-<span><span class="co">#&gt;  $ company_name: chr [1:140] "Company 1" "Company 1" "Company 1" "Company 1" ...</span></span>
-<span><span class="co">#&gt;  $ sector      : chr [1:140] "Oil&amp;Gas" "Oil&amp;Gas" "Oil&amp;Gas" "Oil&amp;Gas" ...</span></span>
-<span><span class="co">#&gt;  $ term        : int [1:140] 1 2 3 4 5 6 7 8 9 10 ...</span></span>
-<span><span class="co">#&gt;  $ pd_baseline : num [1:140] 0.00 1.23e-09 4.93e-07 1.02e-05 6.40e-05 ...</span></span>
-<span><span class="co">#&gt;  $ pd_shock    : num [1:140] 2.03e-11 1.31e-06 5.62e-05 3.80e-04 1.22e-03 ...</span></span></code></pre></div>
+<span><span class="co">#&gt; tibble [364 × 7] (S3: tbl_df/tbl/data.frame)</span></span>
+<span><span class="co">#&gt;  $ run_id      : chr [1:364] "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" ...</span></span>
+<span><span class="co">#&gt;  $ company_id  : chr [1:364] "101" "101" "101" "101" ...</span></span>
+<span><span class="co">#&gt;  $ company_name: chr [1:364] "Vistula Power &amp; Lignite SA" "Vistula Power &amp; Lignite SA" "Vistula Power &amp; Lignite SA" "Vistula Power &amp; Lignite SA" ...</span></span>
+<span><span class="co">#&gt;  $ sector      : chr [1:364] "Coal" "Coal" "Coal" "Coal" ...</span></span>
+<span><span class="co">#&gt;  $ term        : int [1:364] 1 2 3 4 5 6 7 8 9 10 ...</span></span>
+<span><span class="co">#&gt;  $ pd_baseline : num [1:364] 0.00288 0.02765 0.06234 0.09608 0.12637 ...</span></span>
+<span><span class="co">#&gt;  $ pd_shock    : num [1:364] 0.0161 0.0696 0.1194 0.1599 0.193 ...</span></span></code></pre></div>
 <div style="border: 1px solid #ddd; padding: 0px; overflow-y: scroll; height:400px; overflow-x: scroll; width:100%; ">
 <table class="table table table-striped table-hover table-condensed" style="margin-left: auto; margin-right: auto;">
 <thead><tr>
@@ -4190,140 +4100,140 @@ pd_shock
 <tbody>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
 </td>
 <td style="text-align:left;">
 101
 </td>
 <td style="text-align:left;">
-Company 1
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-Oil&amp;Gas
+Coal
 </td>
 <td style="text-align:right;">
 1
 </td>
 <td style="text-align:right;">
-0.0000000
+0.0028773
 </td>
 <td style="text-align:right;">
-0.0000000
+0.0160827
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
 </td>
 <td style="text-align:left;">
 101
 </td>
 <td style="text-align:left;">
-Company 1
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-Oil&amp;Gas
+Coal
 </td>
 <td style="text-align:right;">
 2
 </td>
 <td style="text-align:right;">
-0.0000000
+0.0276454
 </td>
 <td style="text-align:right;">
-0.0000013
+0.0695952
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
 </td>
 <td style="text-align:left;">
 101
 </td>
 <td style="text-align:left;">
-Company 1
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-Oil&amp;Gas
+Coal
 </td>
 <td style="text-align:right;">
 3
 </td>
 <td style="text-align:right;">
-0.0000005
+0.0623374
 </td>
 <td style="text-align:right;">
-0.0000562
+0.1193973
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
 </td>
 <td style="text-align:left;">
 101
 </td>
 <td style="text-align:left;">
-Company 1
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-Oil&amp;Gas
+Coal
 </td>
 <td style="text-align:right;">
 4
 </td>
 <td style="text-align:right;">
-0.0000102
+0.0960763
 </td>
 <td style="text-align:right;">
-0.0003802
+0.1599445
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
 </td>
 <td style="text-align:left;">
 101
 </td>
 <td style="text-align:left;">
-Company 1
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-Oil&amp;Gas
+Coal
 </td>
 <td style="text-align:right;">
 5
 </td>
 <td style="text-align:right;">
-0.0000640
+0.1263655
 </td>
 <td style="text-align:right;">
-0.0012188
+0.1930066
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
 </td>
 <td style="text-align:left;">
 101
 </td>
 <td style="text-align:left;">
-Company 1
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-Oil&amp;Gas
+Coal
 </td>
 <td style="text-align:right;">
 6
 </td>
 <td style="text-align:right;">
-0.0002202
+0.1530899
 </td>
 <td style="text-align:right;">
-0.0026780
+0.2204948
 </td>
 </tr>
 </tbody>
@@ -4370,30 +4280,30 @@ profits feeding the NPV.</li>
 </ul>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">company_trajectories</span><span class="op">)</span></span>
-<span><span class="co">#&gt; tibble [203 × 23] (S3: tbl_df/tbl/data.frame)</span></span>
-<span><span class="co">#&gt;  $ run_id                                  : chr [1:203] "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" ...</span></span>
-<span><span class="co">#&gt;  $ asset_id                                : chr [1:203] "101" "101" "101" "101" ...</span></span>
-<span><span class="co">#&gt;  $ asset_name                              : chr [1:203] "Company 1" "Company 1" "Company 1" "Company 1" ...</span></span>
-<span><span class="co">#&gt;  $ company_id                              : chr [1:203] "101" "101" "101" "101" ...</span></span>
-<span><span class="co">#&gt;  $ company_name                            : chr [1:203] "Company 1" "Company 1" "Company 1" "Company 1" ...</span></span>
-<span><span class="co">#&gt;  $ country_iso2                            : chr [1:203] "DE" "DE" "DE" "DE" ...</span></span>
-<span><span class="co">#&gt;  $ sector                                  : chr [1:203] "Oil&amp;Gas" "Oil&amp;Gas" "Oil&amp;Gas" "Oil&amp;Gas" ...</span></span>
-<span><span class="co">#&gt;  $ technology                              : chr [1:203] "Gas" "Gas" "Gas" "Gas" ...</span></span>
-<span><span class="co">#&gt;  $ year                                    : num [1:203] 2023 2024 2025 2026 2027 ...</span></span>
-<span><span class="co">#&gt;  $ production_plan_company_technology      : num [1:203] 5423 6200 7400 7800 8600 ...</span></span>
-<span><span class="co">#&gt;  $ production_baseline_scenario            : num [1:203] 5423 6200 7400 7800 8600 ...</span></span>
-<span><span class="co">#&gt;  $ production_target_scenario              : num [1:203] 5423 5368 5312 5152 4991 ...</span></span>
-<span><span class="co">#&gt;  $ production_shock_scenario               : num [1:203] 5423 6200 7400 7800 8600 ...</span></span>
-<span><span class="co">#&gt;  $ pd                                      : num [1:203] 0.00562 0.00562 0.00562 0.00562 0.00562 ...</span></span>
-<span><span class="co">#&gt;  $ net_profit_margin                       : num [1:203] 0.0764 0.0764 0.0764 0.0764 0.0764 ...</span></span>
-<span><span class="co">#&gt;  $ debt_equity_ratio                       : num [1:203] 0.13 0.13 0.13 0.13 0.13 ...</span></span>
-<span><span class="co">#&gt;  $ volatility                              : num [1:203] 0.259 0.259 0.259 0.259 0.259 ...</span></span>
-<span><span class="co">#&gt;  $ scenario_price_baseline                 : num [1:203] 5.96 5.98 6.01 5.98 5.96 ...</span></span>
-<span><span class="co">#&gt;  $ price_shock_scenario                    : num [1:203] 5.96 5.98 6.01 5.98 5.96 ...</span></span>
-<span><span class="co">#&gt;  $ net_profits_baseline_scenario           : num [1:203] 2469 2833 3394 3563 3913 ...</span></span>
-<span><span class="co">#&gt;  $ net_profits_shock_scenario              : num [1:203] 2469 2833 3394 3563 3913 ...</span></span>
-<span><span class="co">#&gt;  $ discounted_net_profits_baseline_scenario: num [1:203] 2469 2599 2857 2751 2772 ...</span></span>
-<span><span class="co">#&gt;  $ discounted_net_profits_shock_scenario   : num [1:203] 2469 2599 2857 2751 2772 ...</span></span></code></pre></div>
+<span><span class="co">#&gt; tibble [841 × 23] (S3: tbl_df/tbl/data.frame)</span></span>
+<span><span class="co">#&gt;  $ run_id                                  : chr [1:841] "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" ...</span></span>
+<span><span class="co">#&gt;  $ asset_id                                : chr [1:841] "A101-1" "A101-1" "A101-1" "A101-1" ...</span></span>
+<span><span class="co">#&gt;  $ asset_name                              : chr [1:841] "Vistula Power &amp; Lignite SA - Coal unit 1" "Vistula Power &amp; Lignite SA - Coal unit 1" "Vistula Power &amp; Lignite SA - Coal unit 1" "Vistula Power &amp; Lignite SA - Coal unit 1" ...</span></span>
+<span><span class="co">#&gt;  $ company_id                              : chr [1:841] "101" "101" "101" "101" ...</span></span>
+<span><span class="co">#&gt;  $ company_name                            : chr [1:841] "Vistula Power &amp; Lignite SA" "Vistula Power &amp; Lignite SA" "Vistula Power &amp; Lignite SA" "Vistula Power &amp; Lignite SA" ...</span></span>
+<span><span class="co">#&gt;  $ country_iso2                            : chr [1:841] "Global" "Global" "Global" "Global" ...</span></span>
+<span><span class="co">#&gt;  $ sector                                  : chr [1:841] "Coal" "Coal" "Coal" "Coal" ...</span></span>
+<span><span class="co">#&gt;  $ technology                              : chr [1:841] "Coal" "Coal" "Coal" "Coal" ...</span></span>
+<span><span class="co">#&gt;  $ year                                    : num [1:841] 2023 2024 2025 2026 2027 ...</span></span>
+<span><span class="co">#&gt;  $ production_plan_company_technology      : num [1:841] 5146700 5022580 5195920 5023650 4551780 ...</span></span>
+<span><span class="co">#&gt;  $ production_baseline_scenario            : num [1:841] 5146700 5022580 5195920 5023650 4551780 ...</span></span>
+<span><span class="co">#&gt;  $ production_target_scenario              : num [1:841] 5146700 5072450 4998201 4622024 4245847 ...</span></span>
+<span><span class="co">#&gt;  $ production_shock_scenario               : num [1:841] 5146700 5022580 5195920 5023650 4551780 ...</span></span>
+<span><span class="co">#&gt;  $ pd                                      : num [1:841] 0.00482 0.00482 0.00482 0.00482 0.00482 ...</span></span>
+<span><span class="co">#&gt;  $ net_profit_margin                       : num [1:841] 0.0484 0.0484 0.0484 0.0484 0.0484 ...</span></span>
+<span><span class="co">#&gt;  $ debt_equity_ratio                       : num [1:841] 0.583 0.583 0.583 0.583 0.583 ...</span></span>
+<span><span class="co">#&gt;  $ volatility                              : num [1:841] 0.355 0.355 0.355 0.355 0.355 ...</span></span>
+<span><span class="co">#&gt;  $ scenario_price_baseline                 : num [1:841] 59.5 59.3 59.2 59.4 59.5 ...</span></span>
+<span><span class="co">#&gt;  $ price_shock_scenario                    : num [1:841] 59.5 59.3 59.2 59.4 59.5 ...</span></span>
+<span><span class="co">#&gt;  $ net_profits_baseline_scenario           : num [1:841] 14811327 14423132 14888837 14437675 13120034 ...</span></span>
+<span><span class="co">#&gt;  $ net_profits_shock_scenario              : num [1:841] 14811327 14423132 14888837 14437675 13120034 ...</span></span>
+<span><span class="co">#&gt;  $ discounted_net_profits_baseline_scenario: num [1:841] 14811327 13232231 12531636 11148534 9294563 ...</span></span>
+<span><span class="co">#&gt;  $ discounted_net_profits_shock_scenario   : num [1:841] 14811327 13232231 12531636 11148534 9294563 ...</span></span></code></pre></div>
 <div style="border: 1px solid #ddd; padding: 0px; overflow-y: scroll; height:400px; overflow-x: scroll; width:100%; ">
 <table class="table table table-striped table-hover table-condensed" style="margin-left: auto; margin-right: auto;">
 <thead><tr>
@@ -4470,383 +4380,383 @@ discounted_net_profits_shock_scenario
 <tbody>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
+</td>
+<td style="text-align:left;">
+A101-1
+</td>
+<td style="text-align:left;">
+Vistula Power &amp; Lignite SA - Coal unit 1
 </td>
 <td style="text-align:left;">
 101
 </td>
 <td style="text-align:left;">
-Company 1
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-101
+Global
 </td>
 <td style="text-align:left;">
-Company 1
+Coal
 </td>
 <td style="text-align:left;">
-DE
-</td>
-<td style="text-align:left;">
-Oil&amp;Gas
-</td>
-<td style="text-align:left;">
-Gas
+Coal
 </td>
 <td style="text-align:right;">
 2023
 </td>
 <td style="text-align:right;">
-5423
+5146700
 </td>
 <td style="text-align:right;">
-5423.000
+5146700
 </td>
 <td style="text-align:right;">
-5423.000
+5146700
 </td>
 <td style="text-align:right;">
-5423.000
+5146700
 </td>
 <td style="text-align:right;">
-0.0056224
+0.004821
 </td>
 <td style="text-align:right;">
-0.0763542
+0.0484037
 </td>
 <td style="text-align:right;">
-0.1297317
+0.582671
 </td>
 <td style="text-align:right;">
-0.259323
+0.3552948
 </td>
 <td style="text-align:right;">
-5.961945
+59.45475
 </td>
 <td style="text-align:right;">
-5.961945
+59.45475
 </td>
 <td style="text-align:right;">
-2468.656
+14811327
 </td>
 <td style="text-align:right;">
-2468.656
+14811327
 </td>
 <td style="text-align:right;">
-2468.656
+14811327
 </td>
 <td style="text-align:right;">
-2468.656
+14811327
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
+</td>
+<td style="text-align:left;">
+A101-1
+</td>
+<td style="text-align:left;">
+Vistula Power &amp; Lignite SA - Coal unit 1
 </td>
 <td style="text-align:left;">
 101
 </td>
 <td style="text-align:left;">
-Company 1
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-101
+Global
 </td>
 <td style="text-align:left;">
-Company 1
+Coal
 </td>
 <td style="text-align:left;">
-DE
-</td>
-<td style="text-align:left;">
-Oil&amp;Gas
-</td>
-<td style="text-align:left;">
-Gas
+Coal
 </td>
 <td style="text-align:right;">
 2024
 </td>
 <td style="text-align:right;">
-6200
+5022580
 </td>
 <td style="text-align:right;">
-6200.000
+5022580
 </td>
 <td style="text-align:right;">
-5367.535
+5072450
 </td>
 <td style="text-align:right;">
-6200.000
+5022580
 </td>
 <td style="text-align:right;">
-0.0056224
+0.004821
 </td>
 <td style="text-align:right;">
-0.0763542
+0.0484037
 </td>
 <td style="text-align:right;">
-0.1297317
+0.582671
 </td>
 <td style="text-align:right;">
-0.259323
+0.3552948
 </td>
 <td style="text-align:right;">
-5.984491
+59.32724
 </td>
 <td style="text-align:right;">
-5.984491
+59.32724
 </td>
 <td style="text-align:right;">
-2833.035
+14423132
 </td>
 <td style="text-align:right;">
-2833.035
+14423132
 </td>
 <td style="text-align:right;">
-2599.115
+13232231
 </td>
 <td style="text-align:right;">
-2599.115
+13232231
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
+</td>
+<td style="text-align:left;">
+A101-1
+</td>
+<td style="text-align:left;">
+Vistula Power &amp; Lignite SA - Coal unit 1
 </td>
 <td style="text-align:left;">
 101
 </td>
 <td style="text-align:left;">
-Company 1
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-101
+Global
 </td>
 <td style="text-align:left;">
-Company 1
+Coal
 </td>
 <td style="text-align:left;">
-DE
-</td>
-<td style="text-align:left;">
-Oil&amp;Gas
-</td>
-<td style="text-align:left;">
-Gas
+Coal
 </td>
 <td style="text-align:right;">
 2025
 </td>
 <td style="text-align:right;">
-7400
+5195920
 </td>
 <td style="text-align:right;">
-7400.000
+5195920
 </td>
 <td style="text-align:right;">
-5312.069
+4998201
 </td>
 <td style="text-align:right;">
-7400.000
+5195920
 </td>
 <td style="text-align:right;">
-0.0056224
+0.004821
 </td>
 <td style="text-align:right;">
-0.0763542
+0.0484037
 </td>
 <td style="text-align:right;">
-0.1297317
+0.582671
 </td>
 <td style="text-align:right;">
-0.259323
+0.3552948
 </td>
 <td style="text-align:right;">
-6.007036
+59.19973
 </td>
 <td style="text-align:right;">
-6.007036
+59.19973
 </td>
 <td style="text-align:right;">
-3394.103
+14888837
 </td>
 <td style="text-align:right;">
-3394.103
+14888837
 </td>
 <td style="text-align:right;">
-2856.749
+12531636
 </td>
 <td style="text-align:right;">
-2856.749
+12531636
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
+</td>
+<td style="text-align:left;">
+A101-1
+</td>
+<td style="text-align:left;">
+Vistula Power &amp; Lignite SA - Coal unit 1
 </td>
 <td style="text-align:left;">
 101
 </td>
 <td style="text-align:left;">
-Company 1
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-101
+Global
 </td>
 <td style="text-align:left;">
-Company 1
+Coal
 </td>
 <td style="text-align:left;">
-DE
-</td>
-<td style="text-align:left;">
-Oil&amp;Gas
-</td>
-<td style="text-align:left;">
-Gas
+Coal
 </td>
 <td style="text-align:right;">
 2026
 </td>
 <td style="text-align:right;">
-7800
+5023650
 </td>
 <td style="text-align:right;">
-7800.000
+5023650
 </td>
 <td style="text-align:right;">
-5151.642
+4622024
 </td>
 <td style="text-align:right;">
-7800.000
+5023650
 </td>
 <td style="text-align:right;">
-0.0056224
+0.004821
 </td>
 <td style="text-align:right;">
-0.0763542
+0.0484037
 </td>
 <td style="text-align:right;">
-0.1297317
+0.582671
 </td>
 <td style="text-align:right;">
-0.259323
+0.3552948
 </td>
 <td style="text-align:right;">
-5.982947
+59.37441
 </td>
 <td style="text-align:right;">
-5.982947
+59.37441
 </td>
 <td style="text-align:right;">
-3563.221
+14437675
 </td>
 <td style="text-align:right;">
-3563.221
+14437675
 </td>
 <td style="text-align:right;">
-2751.461
+11148534
 </td>
 <td style="text-align:right;">
-2751.461
+11148534
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
+</td>
+<td style="text-align:left;">
+A101-1
+</td>
+<td style="text-align:left;">
+Vistula Power &amp; Lignite SA - Coal unit 1
 </td>
 <td style="text-align:left;">
 101
 </td>
 <td style="text-align:left;">
-Company 1
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-101
+Global
 </td>
 <td style="text-align:left;">
-Company 1
+Coal
 </td>
 <td style="text-align:left;">
-DE
-</td>
-<td style="text-align:left;">
-Oil&amp;Gas
-</td>
-<td style="text-align:left;">
-Gas
+Coal
 </td>
 <td style="text-align:right;">
 2027
 </td>
 <td style="text-align:right;">
-8600
+4551780
 </td>
 <td style="text-align:right;">
-8600.000
+4551780
 </td>
 <td style="text-align:right;">
-4991.215
+4245847
 </td>
 <td style="text-align:right;">
-8600.000
+4551780
 </td>
 <td style="text-align:right;">
-0.0056224
+0.004821
 </td>
 <td style="text-align:right;">
-0.0763542
+0.0484037
 </td>
 <td style="text-align:right;">
-0.1297317
+0.582671
 </td>
 <td style="text-align:right;">
-0.259323
+0.3552948
 </td>
 <td style="text-align:right;">
-5.958857
+59.54909
 </td>
 <td style="text-align:right;">
-5.958857
+59.54909
 </td>
 <td style="text-align:right;">
-3912.861
+13120034
 </td>
 <td style="text-align:right;">
-3912.861
+13120034
 </td>
 <td style="text-align:right;">
-2771.970
+9294563
 </td>
 <td style="text-align:right;">
-2771.970
+9294563
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-786d41f6-5c80-4a91-81c0-e28745150581
+40d20909-b842-49d6-aa89-4649bf9f4cb7
+</td>
+<td style="text-align:left;">
+A101-1
+</td>
+<td style="text-align:left;">
+Vistula Power &amp; Lignite SA - Coal unit 1
 </td>
 <td style="text-align:left;">
 101
 </td>
 <td style="text-align:left;">
-Company 1
+Vistula Power &amp; Lignite SA
 </td>
 <td style="text-align:left;">
-101
+Global
 </td>
 <td style="text-align:left;">
-Company 1
+Coal
 </td>
 <td style="text-align:left;">
-DE
-</td>
-<td style="text-align:left;">
-Oil&amp;Gas
-</td>
-<td style="text-align:left;">
-Gas
+Coal
 </td>
 <td style="text-align:right;">
 2028
@@ -4855,43 +4765,43 @@ Gas
 NA
 </td>
 <td style="text-align:right;">
-8636.001
+4516026
 </td>
 <td style="text-align:right;">
-4830.787
+3869670
 </td>
 <td style="text-align:right;">
-8636.001
+4516026
 </td>
 <td style="text-align:right;">
-0.0056224
+0.004821
 </td>
 <td style="text-align:right;">
-0.0763542
+0.0484037
 </td>
 <td style="text-align:right;">
-0.1297317
+0.582671
 </td>
 <td style="text-align:right;">
-0.259323
+0.3552948
 </td>
 <td style="text-align:right;">
-5.934767
+59.72377
 </td>
 <td style="text-align:right;">
-5.934767
+59.72377
 </td>
 <td style="text-align:right;">
-3913.357
+13055161
 </td>
 <td style="text-align:right;">
-3913.357
+13055161
 </td>
 <td style="text-align:right;">
-2543.413
+8484959
 </td>
 <td style="text-align:right;">
-2543.413
+8484959
 </td>
 </tr>
 </tbody>
@@ -4919,9 +4829,11 @@ count after filtering.</li>
 in <code>carbon_data</code>; otherwise leave it as
 <code>no_carbon_tax</code>.</li>
 <li>
-<strong>Test data is illustrative.</strong> The bundled datasets
-exist to make examples runnable, not to produce representative risk
-numbers — use the downloaded production inputs for real analysis.</li>
+<strong>Bundled data is mock data.</strong> The bundled book is
+fictional (invented companies and exposures on real scenario pathways);
+it exists to make the examples runnable and realistic in shape, not to
+produce representative risk numbers — use the downloaded production
+inputs for real analysis.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -4953,7 +4865,7 @@ stability.</li>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

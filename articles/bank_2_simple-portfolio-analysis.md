@@ -51,18 +51,16 @@ credit-risk (PD, expected-loss) plots directly.
 > [`setup_trisk_inputs()`](../reference/setup_trisk_inputs.md) and the
 > `trisk_inputs/` folder convention.
 
-The simple runner needs the four TRISK model inputs, shipped as test
-data in the `trisk.model` package:
+The simple runner needs the four TRISK model inputs, bundled with
+`trisk.analysis` as mock data (fictional obligors on real NGFS 2024
+pathways):
 
 ``` r
 
-assets_testdata <- read.csv(system.file("testdata", "assets_testdata.csv", package = "trisk.model", mustWork = TRUE))
-# NGFS 2024 scenarios start in 2023; the bundled assets reach back to 2022 and
-# TRISK errors on assets outside the scenario window, so scope to 2023 onward.
-assets_testdata <- assets_testdata[assets_testdata$production_year >= 2023, ]
-scenarios_testdata <- read.csv(system.file("testdata", "scenarios_testdata.csv", package = "trisk.model", mustWork = TRUE))
-financial_features_testdata <- read.csv(system.file("testdata", "financial_features_testdata.csv", package = "trisk.model", mustWork = TRUE))
-ngfs_carbon_price_testdata <- read.csv(system.file("testdata", "ngfs_carbon_price_testdata.csv", package = "trisk.model", mustWork = TRUE))
+assets_testdata <- read.csv(system.file("testdata", "mock_assets.csv", package = "trisk.analysis", mustWork = TRUE))
+scenarios_testdata <- read.csv(system.file("testdata", "mock_scenarios.csv", package = "trisk.analysis", mustWork = TRUE))
+financial_features_testdata <- read.csv(system.file("testdata", "mock_financial_features.csv", package = "trisk.analysis", mustWork = TRUE))
+ngfs_carbon_price_testdata <- read.csv(system.file("testdata", "mock_ngfs_carbon_price.csv", package = "trisk.analysis", mustWork = TRUE))
 ```
 
 They also share the same scenario settings — a baseline and a target
@@ -88,22 +86,82 @@ expects a portfolio with just five columns:
 - `term`
 - `loss_given_default`
 
-No `country_iso2` is required. Load the bundled simple portfolio:
+No `country_iso2` is required. Load the bundled mock loan book — nine
+loans to eight obligors (one obligor, Rhenus Energie, carries two loans
+at different terms, as real books do):
 
 ``` r
 
 simple_portfolio <- read.csv(
-  system.file("testdata", "simple_portfolio.csv", package = "trisk.analysis", mustWork = TRUE)
+  system.file("testdata", "mock_portfolio.csv", package = "trisk.analysis", mustWork = TRUE)
 )
 simple_portfolio
-#>   company_id company_name exposure_value_usd term loss_given_default
-#> 1        101         <NA>            2222222    2                0.7
-#> 2        101         <NA>            3333333    3                0.7
-#> 3        101         <NA>            4444444    4                0.7
-#> 4        102     Company1            6227364    1                0.7
-#> 5        103     Company2            3728364    5                0.5
-#> 6        104     Company3            9263702    4                0.4
+#>   company_id                 company_name exposure_value_usd term
+#> 1        101   Vistula Power & Lignite SA           12400000    3
+#> 2        102            Rhenus Energie AG           24700000    2
+#> 3        102            Rhenus Energie AG           15300000    5
+#> 4        103       Meridian Petroleum Plc           18200000    4
+#> 5        104   Boreal Offshore Energy ASA           21600000    3
+#> 6        105 Kanto Minerals & Power Corp.            8900000    2
+#> 7        106       Nordlys Renewables ASA           30500000    5
+#> 8        107     Ganga Thermal Power Ltd.           13800000    4
+#> 9        108   Main-Franken Stadtwerke AG           19700000    3
+#>   loss_given_default
+#> 1               0.45
+#> 2               0.40
+#> 3               0.40
+#> 4               0.55
+#> 5               0.50
+#> 6               0.60
+#> 7               0.35
+#> 8               0.55
+#> 9               0.42
 ```
+
+## Coverage: what share of the book does TRISK see?
+
+Before running the model, confirm the model can see the book. Coverage
+is the first slide any validation committee asks for, and unmatched
+counterparties are the top real-world failure: a `company_id` with no
+row in the asset (or financial) data is silently absent from every
+result downstream. Run the check *before* the model —
+[`trisk_coverage_report()`](../reference/trisk_coverage_report.md) warns
+whenever coverage falls short of 100%:
+
+``` r
+
+coverage <- trisk_coverage_report(simple_portfolio, assets_testdata, financial_features_testdata)
+knitr::kable(coverage$summary)
+```
+
+| n_loans | n_obligors | n_obligors_in_assets | n_obligors_in_financials | n_obligors_runnable | exposure_total_usd | exposure_runnable_usd | exposure_coverage_share |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 9 | 8 | 8 | 8 | 8 | 165100000 | 165100000 | 1 |
+
+Per obligor — which side of the join fails, and whether the loan is
+runnable:
+
+``` r
+
+knitr::kable(coverage$by_company)
+```
+
+| company_id | company_name | n_loans | exposure_value_usd | in_assets | in_financials | runnable |
+|:---|:---|---:|---:|:---|:---|:---|
+| 101 | Vistula Power & Lignite SA | 1 | 12400000 | TRUE | TRUE | TRUE |
+| 102 | Rhenus Energie AG | 2 | 40000000 | TRUE | TRUE | TRUE |
+| 103 | Meridian Petroleum Plc | 1 | 18200000 | TRUE | TRUE | TRUE |
+| 104 | Boreal Offshore Energy ASA | 1 | 21600000 | TRUE | TRUE | TRUE |
+| 105 | Kanto Minerals & Power Corp. | 1 | 8900000 | TRUE | TRUE | TRUE |
+| 106 | Nordlys Renewables ASA | 1 | 30500000 | TRUE | TRUE | TRUE |
+| 107 | Ganga Thermal Power Ltd. | 1 | 13800000 | TRUE | TRUE | TRUE |
+| 108 | Main-Franken Stadtwerke AG | 1 | 19700000 | TRUE | TRUE | TRUE |
+
+On the mock book coverage is 100%: all eight obligors match both the
+asset and financial data, so every loan reaches the model. A number
+below 100% means the excluded exposure is silently unstressed —
+portfolio-level results speak only for the covered share, so reconcile
+the unmatched names before quoting them.
 
 Run the model:
 
@@ -155,20 +213,28 @@ portfolio_results_tech_detail |>
     net_present_value_baseline
   ) |>
   utils::head(10)
-#>   company_id term  sector    technology exposure_value_usd_share
-#> 1        101    2 Oil&Gas           Gas                  2222222
-#> 2        101    3 Oil&Gas           Gas                  3333333
-#> 3        101    4 Oil&Gas           Gas                  4444444
-#> 4        102    1    Coal          Coal                  6227364
-#> 5        103    5 Oil&Gas           Gas                  3728364
-#> 6        104    4   Power RenewablesCap                  9263702
-#>   net_present_value_baseline
-#> 1                   33477.77
-#> 2                   33477.77
-#> 3                   33477.77
-#> 4                 8800418.66
-#> 5                17134142.10
-#> 6                89669830.81
+#>    company_id term sector    technology exposure_value_usd_share
+#> 1         101    3   Coal          Coal                8268799.0
+#> 2         101    3  Power       CoalCap                2385027.3
+#> 3         101    3  Power        GasCap                      0.0
+#> 4         101    3  Power RenewablesCap                1746173.7
+#> 5         102    2  Power       CoalCap                5112701.3
+#> 6         102    2  Power        GasCap               18353997.0
+#> 7         102    2  Power      HydroCap                 663298.9
+#> 8         102    2  Power        OilCap                 163553.8
+#> 9         102    2  Power RenewablesCap                 406449.0
+#> 10        102    5  Power       CoalCap                3166976.9
+#>    net_present_value_baseline
+#> 1                    97528861
+#> 2                    28130929
+#> 3                           0
+#> 4                    20595776
+#> 5                   311771227
+#> 6                  1119222079
+#> 7                    40447798
+#> 8                     9973470
+#> 9                    24785157
+#> 10                  311771227
 ```
 
 Because `exposure_value_usd_share` is computed after dropping `run_id`,
@@ -193,15 +259,18 @@ exposure_share_check <- portfolio_results_tech_detail |>
   dplyr::mutate(gap = allocated_exposure - original_exposure)
 
 exposure_share_check
-#> # A tibble: 6 × 5
-#>   company_id  term allocated_exposure original_exposure   gap
-#>   <chr>      <int>              <dbl>             <int> <dbl>
-#> 1 101            2            2222222           2222222     0
-#> 2 101            3            3333333           3333333     0
-#> 3 101            4            4444444           4444444     0
-#> 4 102            1            6227364           6227364     0
-#> 5 103            5            3728364           3728364     0
-#> 6 104            4            9263702           9263702     0
+#> # A tibble: 9 × 5
+#>   company_id  term allocated_exposure original_exposure           gap
+#>   <chr>      <int>              <dbl>             <int>         <dbl>
+#> 1 101            3           12400000          12400000 0            
+#> 2 102            2           24700000          24700000 0            
+#> 3 102            5           15300000          15300000 0            
+#> 4 103            4           18200000          18200000 0            
+#> 5 104            3           21600000          21600000 0            
+#> 6 105            2            8900000           8900000 0            
+#> 7 106            5           30500000          30500000 0.00000000373
+#> 8 107            4           13800000          13800000 0            
+#> 9 108            3           19700000          19700000 0
 ```
 
 The `gap` column should be close to zero (floating-point tolerance) —
@@ -230,9 +299,13 @@ pipeline_trisk_npv_change_plot(npv_analysis)
 #> Joining with `by = join_by(sector, technology)`
 ```
 
-![](bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-9-1.png)
+![](bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-11-1.png)
 
-Resulting portfolio exposure change:
+**Resulting portfolio exposure change** — the grey bar is each sector’s
+current exposure, and the coloured slice carved out of it is the NPV
+shock applied to that exposure (red = value destroyed, green above =
+value gained). It shows how much *market value* the shock moves, not
+expected credit loss:
 
 ``` r
 
@@ -240,7 +313,7 @@ pipeline_trisk_exposure_change_plot(npv_analysis)
 #> Joining with `by = join_by(sector, technology)`
 ```
 
-![](bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-10-1.png)
+![](bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-12-1.png)
 
 **Bonds & loans risk** — average PDs at baseline and shock:
 
@@ -250,9 +323,13 @@ pipeline_trisk_pd_term_plot(npv_analysis)
 #> Joining with `by = join_by(sector, term)`
 ```
 
-![](bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-11-1.png)
+![](bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-13-1.png)
 
-Resulting portfolio expected loss:
+**Resulting portfolio expected loss** — baseline versus shock expected
+loss (EL = EAD × LGD × PD) as two side-by-side bars per sector. Unlike
+the exposure-change plot above, this reports absolute *loss levels*
+under each scenario, so the shock’s effect is the gap between the two
+bars rather than a slice carved out of an exposure reference:
 
 ``` r
 
@@ -260,7 +337,7 @@ pipeline_trisk_expected_loss_plot(npv_analysis)
 #> Joining with `by = join_by(sector)`
 ```
 
-![](bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-12-1.png)
+![](bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-14-1.png)
 
 ## Technology mix: NPV value vs exposure
 
@@ -270,16 +347,17 @@ baseline NPV value and as a share of exposure (EAD) — with technologies
 rendered as shades of the sector’s colour (darkest = most
 carbon-intensive). The two bases can disagree: a technology can be a
 large share of *value* yet a small share of *exposure* (or the reverse),
-so reporting only one basis can mislead the credit read. On a small
-bundled book a sector may resolve to a single technology; richer
-multi-technology counterparties fill the mix out.
+so reporting only one basis can mislead the credit read. The mock book’s
+obligors carry two to five technologies each (coal, gas, hydro, oil and
+renewables capacity), so the mix and its value-vs-exposure gaps are
+visible directly.
 
 ``` r
 
 pipeline_trisk_tech_mix(npv_analysis)
 ```
 
-![](bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-13-1.png)
+![](bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-15-1.png)
 
 ## Interpretation
 

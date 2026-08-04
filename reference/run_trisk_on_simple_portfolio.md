@@ -93,8 +93,12 @@ run_trisk_on_simple_portfolio(
 
   - `shock_year` (default `2030`): year the policy shock is applied.
 
-  - `market_passthrough` (default `0`): firm's ability to pass the
-    carbon cost to consumers.
+  - `market_passthrough_power` (default `0.6`): share of the carbon tax
+    passed to consumers in the Power sector.
+
+  - `market_passthrough_primary` (default `0.9`): share of the carbon
+    tax passed to consumers in primary/upstream sectors (e.g. Oil&Gas,
+    Coal).
 
 ## Value
 

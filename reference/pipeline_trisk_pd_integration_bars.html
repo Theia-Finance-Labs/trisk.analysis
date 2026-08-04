@@ -31,6 +31,8 @@ matches `plot_multi_trajectories()` for visual consistency across vignettes."></
     <li><a class="dropdown-item" href="../articles/bank_2_simple-portfolio-analysis.html">Bank workflow 2: Simple portfolio analysis</a></li>
     <li><a class="dropdown-item" href="../articles/bank_3_sensitivity-analysis.html">Bank workflow 3: Sensitivity analysis (bank-impact view)</a></li>
     <li><a class="dropdown-item" href="../articles/bank_4_pd-el-integration.html">Bank workflow 4: PD and EL integration</a></li>
+    <li><a class="dropdown-item" href="../articles/bank_5_scenario-kpi-pack.html">Bank workflow 5: Scenario KPI pack</a></li>
+    <li><a class="dropdown-item" href="../articles/bank_6_lgd-modelling.html">Bank workflow 6: LGD modelling</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -60,6 +62,7 @@ matches `plot_multi_trajectories()` for visual consistency across vignettes.</p>
 <span>  <span class="va">integration_result</span>,</span>
 <span>  facet_var <span class="op">=</span> <span class="st">"sector"</span>,</span>
 <span>  granularity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sector"</span>, <span class="st">"firm"</span><span class="op">)</span>,</span>
+<span>  view <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"levels"</span>, <span class="st">"delta"</span><span class="op">)</span>,</span>
 <span>  scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pseudo_log"</span>, <span class="st">"linear"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -79,11 +82,18 @@ matches `plot_multi_trajectories()` for visual consistency across vignettes.</p>
 
 <dt id="arg-granularity">granularity<a class="anchor" aria-label="anchor" href="#arg-granularity"></a></dt>
 <dd><p>One of `"sector"` (EAD-weighted mean per pd_type) or
-`"firm"` (one bar group per firm/technology/term). Default `"sector"`.</p></dd>
+`"firm"` (one bar group per firm/technology/term). Default `"sector"`.
+Ignored when `view = "delta"`.</p></dd>
+
+
+<dt id="arg-view">view<a class="anchor" aria-label="anchor" href="#arg-view"></a></dt>
+<dd><p>One of `"levels"` (default; four PD-level bars per group) or
+`"delta"` (one signed adjustment bar per group, in bps, linear axis).</p></dd>
 
 
 <dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>
-<dd><p>One of `"pseudo_log"` (default) or `"linear"`.</p></dd>
+<dd><p>One of `"pseudo_log"` (default) or `"linear"`. Applies to the
+levels view only; the delta view is always linear.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -104,6 +114,17 @@ default, via [scales::pseudo_log_trans()]) is zero-safe and spreads values
 that span many orders of magnitude, useful when baseline PDs underflow.
 Pass `scale = "linear"` for a plain percent axis if all values sit in a
 comparable range.</p>
+<p>The `view` argument switches what the plot shows. `"levels"` (the default)
+draws the four PD-level bars described above. `"delta"` instead draws a
+single signed bar per facet group: the EAD-weighted TRISK adjustment
+(adjusted minus internal) in basis points, on a linear axis. Because the
+adjustment is only a few bps on a ~2<!-- % PD level, it is invisible in the -->
+levels view (all four bars look identical); the delta view is the one to
+read when judging materiality. Bars are coloured by sign, mirroring
+[pipeline_trisk_el_adjustment_bars()]: red when TRISK worsens risk
+(positive delta), green when it improves risk (negative delta), grey when
+the adjustment is negligible. `granularity` and `scale` are ignored in the
+delta view (it always aggregates to `facet_var` groups on a linear axis).</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
@@ -115,7 +136,7 @@ comparable range.</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

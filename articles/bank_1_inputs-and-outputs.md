@@ -41,11 +41,14 @@ every output column.
 > scaffold the `trisk_inputs/` folder with templates and samples (see
 > *Setting up your input folder* below).
 
-TRISK requires four reference datasets, all shipped as test data inside
-`trisk.model`. In production you swap these for the downloaded inputs
-(see *Obtaining inputs* below) and for your own portfolio file (a list
-of `company_id`s you hold exposure to, used downstream to filter
-results).
+TRISK requires four reference datasets, bundled with `trisk.analysis` as
+**mock data**: a fictional eight-obligor energy book derived from
+production-shaped data, carrying real NGFS 2024 scenario pathways (GCAM,
+REMIND and MESSAGE, Global geography). The companies and exposures are
+invented; the pathway numbers are real. In production you swap these for
+the downloaded inputs (see *Obtaining inputs* below) and for your own
+portfolio file (a list of `company_id`s you hold exposure to, used
+downstream to filter results).
 
 | Input | Argument | Grain | Purpose |
 |----|----|----|----|
@@ -55,17 +58,14 @@ results).
 | NGFS carbon price | `carbon_data` | model / scenario / year | Optional carbon tax trajectories |
 | Portfolio | (downstream) | company | The counterparties you hold; filters results |
 
-Load the bundled test datasets:
+Load the bundled mock datasets:
 
 ``` r
 
-assets_testdata <- read.csv(system.file("testdata", "assets_testdata.csv", package = "trisk.model"))
-# NGFS 2024 scenarios start in 2023; the bundled assets reach back to 2022 and
-# TRISK errors on assets outside the scenario window, so scope to 2023 onward.
-assets_testdata <- assets_testdata[assets_testdata$production_year >= 2023, ]
-scenarios_testdata <- read.csv(system.file("testdata", "scenarios_testdata.csv", package = "trisk.model"))
-financial_features_testdata <- read.csv(system.file("testdata", "financial_features_testdata.csv", package = "trisk.model"))
-ngfs_carbon_price_testdata <- read.csv(system.file("testdata", "ngfs_carbon_price_testdata.csv", package = "trisk.model"))
+assets_testdata <- read.csv(system.file("testdata", "mock_assets.csv", package = "trisk.analysis"))
+scenarios_testdata <- read.csv(system.file("testdata", "mock_scenarios.csv", package = "trisk.analysis"))
+financial_features_testdata <- read.csv(system.file("testdata", "mock_financial_features.csv", package = "trisk.analysis"))
+ngfs_carbon_price_testdata <- read.csv(system.file("testdata", "mock_ngfs_carbon_price.csv", package = "trisk.analysis"))
 ```
 
 ### Assets
@@ -75,7 +75,9 @@ This is the physical exposure TRISK reprices.
 
 - `company_id`, `company_name`: company identifiers.
 - `asset_id`, `asset_name`: asset identifiers.
-- `country_iso2`: ISO 3166-1 alpha-2 country code.
+- `country_iso2`: ISO 3166-1 alpha-2 country code (or a
+  scenario-geography label such as `Global`, as in the bundled mock
+  data).
 - `production_year`: year of the production record.
 - `emission_factor`: emissions per unit of production.
 - `technology`, `sector`: technology and production sector.
@@ -85,29 +87,29 @@ This is the physical exposure TRISK reprices.
 ``` r
 
 str(assets_testdata)
-#> 'data.frame':    35 obs. of  12 variables:
-#>  $ company_id     : int  101 101 101 101 101 102 102 102 102 102 ...
-#>  $ company_name   : chr  "Company 1" "Company 1" "Company 1" "Company 1" ...
-#>  $ asset_id       : int  101 101 101 101 101 102 102 102 102 102 ...
-#>  $ country_iso2   : chr  "DE" "DE" "DE" "DE" ...
-#>  $ asset_name     : chr  "Company 1" "Company 1" "Company 1" "Company 1" ...
+#> 'data.frame':    145 obs. of  12 variables:
+#>  $ company_id     : int  101 101 101 101 101 101 101 101 101 101 ...
+#>  $ company_name   : chr  "Vistula Power & Lignite SA" "Vistula Power & Lignite SA" "Vistula Power & Lignite SA" "Vistula Power & Lignite SA" ...
+#>  $ asset_id       : chr  "A101-1" "A101-1" "A101-1" "A101-1" ...
+#>  $ country_iso2   : chr  "Global" "Global" "Global" "Global" ...
+#>  $ asset_name     : chr  "Vistula Power & Lignite SA - Coal unit 1" "Vistula Power & Lignite SA - Coal unit 1" "Vistula Power & Lignite SA - Coal unit 1" "Vistula Power & Lignite SA - Coal unit 1" ...
 #>  $ production_year: int  2023 2024 2025 2026 2027 2023 2024 2025 2026 2027 ...
-#>  $ emission_factor: num  0.062 0.062 0.062 0.062 0.062 ...
-#>  $ technology     : chr  "Gas" "Gas" "Gas" "Gas" ...
-#>  $ sector         : chr  "Oil&Gas" "Oil&Gas" "Oil&Gas" "Oil&Gas" ...
-#>  $ capacity       : num  8600 8600 8600 8600 8600 ...
-#>  $ capacity_factor: num  0.631 0.721 0.86 0.907 1 ...
-#>  $ production_unit: chr  "GJ" "GJ" "GJ" "GJ" ...
+#>  $ emission_factor: num  1.67 1.68 1.67 1.69 1.72 ...
+#>  $ technology     : chr  "Coal" "Coal" "Coal" "Coal" ...
+#>  $ sector         : chr  "Coal" "Coal" "Coal" "Coal" ...
+#>  $ capacity       : num  5146700 5022580 5195920 5023650 4551780 ...
+#>  $ capacity_factor: int  1 1 1 1 1 1 1 1 1 1 ...
+#>  $ production_unit: chr  "t coal" "t coal" "t coal" "t coal" ...
 ```
 
-|  | company_id | company_name | asset_id | country_iso2 | asset_name | production_year | emission_factor | technology | sector | capacity | capacity_factor | production_unit |
-|:---|---:|:---|---:|:---|:---|---:|---:|:---|:---|---:|---:|:---|
-| 2 | 101 | Company 1 | 101 | DE | Company 1 | 2023 | 0.0620259 | Gas | Oil&Gas | 8600 | 0.6305814 | GJ |
-| 3 | 101 | Company 1 | 101 | DE | Company 1 | 2024 | 0.0620259 | Gas | Oil&Gas | 8600 | 0.7209302 | GJ |
-| 4 | 101 | Company 1 | 101 | DE | Company 1 | 2025 | 0.0620259 | Gas | Oil&Gas | 8600 | 0.8604651 | GJ |
-| 5 | 101 | Company 1 | 101 | DE | Company 1 | 2026 | 0.0620259 | Gas | Oil&Gas | 8600 | 0.9069767 | GJ |
-| 6 | 101 | Company 1 | 101 | DE | Company 1 | 2027 | 0.0620259 | Gas | Oil&Gas | 8600 | 1.0000000 | GJ |
-| 8 | 102 | Company 2 | 102 | DE | Company 2 | 2023 | 1.8305371 | Coal | Coal | 187700 | 1.0000000 | t coal |
+| company_id | company_name | asset_id | country_iso2 | asset_name | production_year | emission_factor | technology | sector | capacity | capacity_factor | production_unit |
+|---:|:---|:---|:---|:---|---:|---:|:---|:---|---:|---:|:---|
+| 101 | Vistula Power & Lignite SA | A101-1 | Global | Vistula Power & Lignite SA - Coal unit 1 | 2023 | 1.673296 | Coal | Coal | 5146700.00 | 1 | t coal |
+| 101 | Vistula Power & Lignite SA | A101-1 | Global | Vistula Power & Lignite SA - Coal unit 1 | 2024 | 1.683052 | Coal | Coal | 5022580.00 | 1 | t coal |
+| 101 | Vistula Power & Lignite SA | A101-1 | Global | Vistula Power & Lignite SA - Coal unit 1 | 2025 | 1.672399 | Coal | Coal | 5195920.00 | 1 | t coal |
+| 101 | Vistula Power & Lignite SA | A101-1 | Global | Vistula Power & Lignite SA - Coal unit 1 | 2026 | 1.685019 | Coal | Coal | 5023650.00 | 1 | t coal |
+| 101 | Vistula Power & Lignite SA | A101-1 | Global | Vistula Power & Lignite SA - Coal unit 1 | 2027 | 1.723253 | Coal | Coal | 4551780.00 | 1 | t coal |
+| 101 | Vistula Power & Lignite SA | A101-2 | Global | Vistula Power & Lignite SA - CoalCap unit 2 | 2023 | 1.086123 | CoalCap | Power | 604.55 | 1 | MW |
 
 ### Scenarios
 
@@ -128,75 +130,75 @@ one baseline and one target scenario from this table.
 ``` r
 
 str(scenarios_testdata)
-#> 'data.frame':    5670 obs. of  14 variables:
-#>  $ scenario                : chr  "NGFS2023GCAM_CP" "NGFS2023GCAM_CP" "NGFS2023GCAM_CP" "NGFS2023GCAM_CP" ...
-#>  $ scenario_type           : chr  "baseline" "baseline" "baseline" "baseline" ...
+#> 'data.frame':    5616 obs. of  14 variables:
+#>  $ scenario                : chr  "NGFS2024GCAM_B2DS" "NGFS2024GCAM_B2DS" "NGFS2024GCAM_B2DS" "NGFS2024GCAM_B2DS" ...
+#>  $ scenario_type           : chr  "target" "target" "target" "target" ...
 #>  $ scenario_geography      : chr  "Global" "Global" "Global" "Global" ...
 #>  $ sector                  : chr  "Coal" "Coal" "Coal" "Coal" ...
 #>  $ technology              : chr  "Coal" "Coal" "Coal" "Coal" ...
-#>  $ scenario_year           : int  2022 2023 2024 2025 2026 2027 2028 2029 2030 2031 ...
+#>  $ scenario_year           : int  2023 2024 2025 2026 2027 2028 2029 2030 2031 2032 ...
 #>  $ price_unit              : chr  "$/tonnes" "$/tonnes" "$/tonnes" "$/tonnes" ...
-#>  $ scenario_price          : num  57 57.4 57.7 58 58.4 ...
+#>  $ scenario_price          : num  62.1 62.9 63.7 64.1 64.6 ...
 #>  $ pathway_unit            : chr  "EJ/yr" "EJ/yr" "EJ/yr" "EJ/yr" ...
-#>  $ scenario_pathway        : num  159 160 161 162 162 ...
+#>  $ scenario_pathway        : num  165 163 162 152 141 ...
 #>  $ technology_type         : chr  "carbontech" "carbontech" "carbontech" "carbontech" ...
 #>  $ scenario_capacity_factor: num  1 1 1 1 1 1 1 1 1 1 ...
 #>  $ country_iso2_list       : logi  NA NA NA NA NA NA ...
-#>  $ scenario_provider       : chr  "NGFS2023GCAM" "NGFS2023GCAM" "NGFS2023GCAM" "NGFS2023GCAM" ...
+#>  $ scenario_provider       : chr  "NGFS2024GCAM" "NGFS2024GCAM" "NGFS2024GCAM" "NGFS2024GCAM" ...
 ```
 
 | scenario | scenario_type | scenario_geography | sector | technology | scenario_year | price_unit | scenario_price | pathway_unit | scenario_pathway | technology_type | scenario_capacity_factor | country_iso2_list | scenario_provider |
 |:---|:---|:---|:---|:---|---:|:---|---:|:---|---:|:---|---:|:---|:---|
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2022 | \$/tonnes | 57.03917 | EJ/yr | 159.4468 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2023 | \$/tonnes | 57.35451 | EJ/yr | 160.4324 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2024 | \$/tonnes | 57.66985 | EJ/yr | 161.4180 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2025 | \$/tonnes | 57.98520 | EJ/yr | 162.4035 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2026 | \$/tonnes | 58.41776 | EJ/yr | 162.4545 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2027 | \$/tonnes | 58.85032 | EJ/yr | 162.5055 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2028 | \$/tonnes | 59.28289 | EJ/yr | 162.5565 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2029 | \$/tonnes | 59.71545 | EJ/yr | 162.6075 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2030 | \$/tonnes | 60.14802 | EJ/yr | 162.6585 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2031 | \$/tonnes | 60.53991 | EJ/yr | 163.5647 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2032 | \$/tonnes | 60.93181 | EJ/yr | 164.4709 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2033 | \$/tonnes | 61.32370 | EJ/yr | 165.3771 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2034 | \$/tonnes | 61.71560 | EJ/yr | 166.2833 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2035 | \$/tonnes | 62.10749 | EJ/yr | 167.1895 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2036 | \$/tonnes | 62.28684 | EJ/yr | 167.6793 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2037 | \$/tonnes | 62.46619 | EJ/yr | 168.1691 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2038 | \$/tonnes | 62.64553 | EJ/yr | 168.6589 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2039 | \$/tonnes | 62.82488 | EJ/yr | 169.1487 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2040 | \$/tonnes | 63.00422 | EJ/yr | 169.6385 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2041 | \$/tonnes | 63.11835 | EJ/yr | 169.6492 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2042 | \$/tonnes | 63.23248 | EJ/yr | 169.6599 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2043 | \$/tonnes | 63.34661 | EJ/yr | 169.6706 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2044 | \$/tonnes | 63.46074 | EJ/yr | 169.6813 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2045 | \$/tonnes | 63.57487 | EJ/yr | 169.6920 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2046 | \$/tonnes | 63.60577 | EJ/yr | 169.3689 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2047 | \$/tonnes | 63.63667 | EJ/yr | 169.0457 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2048 | \$/tonnes | 63.66757 | EJ/yr | 168.7226 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2049 | \$/tonnes | 63.69847 | EJ/yr | 168.3994 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2050 | \$/tonnes | 63.72937 | EJ/yr | 168.0763 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2051 | \$/tonnes | 63.73330 | EJ/yr | 167.9941 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2052 | \$/tonnes | 63.73723 | EJ/yr | 167.9119 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2053 | \$/tonnes | 63.74115 | EJ/yr | 167.8298 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2054 | \$/tonnes | 63.74508 | EJ/yr | 167.7476 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2055 | \$/tonnes | 63.74900 | EJ/yr | 167.6655 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2056 | \$/tonnes | 63.66008 | EJ/yr | 167.3440 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2057 | \$/tonnes | 63.57115 | EJ/yr | 167.0226 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2058 | \$/tonnes | 63.48223 | EJ/yr | 166.7011 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2059 | \$/tonnes | 63.39331 | EJ/yr | 166.3796 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2060 | \$/tonnes | 63.30438 | EJ/yr | 166.0582 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2061 | \$/tonnes | 63.18854 | EJ/yr | 165.4385 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2062 | \$/tonnes | 63.07270 | EJ/yr | 164.8189 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2063 | \$/tonnes | 62.95686 | EJ/yr | 164.1992 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2064 | \$/tonnes | 62.84101 | EJ/yr | 163.5796 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2065 | \$/tonnes | 62.72517 | EJ/yr | 162.9599 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2066 | \$/tonnes | 62.58408 | EJ/yr | 161.8002 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2067 | \$/tonnes | 62.44300 | EJ/yr | 160.6404 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2068 | \$/tonnes | 62.30191 | EJ/yr | 159.4807 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2069 | \$/tonnes | 62.16082 | EJ/yr | 158.3210 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2070 | \$/tonnes | 62.01973 | EJ/yr | 157.1612 | carbontech | 1 | NA | NGFS2023GCAM |
-| NGFS2023GCAM_CP | baseline | Global | Coal | Coal | 2071 | \$/tonnes | 61.87448 | EJ/yr | 156.1628 | carbontech | 1 | NA | NGFS2023GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2023 | \$/tonnes | 62.14449 | EJ/yr | 164.84645 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2024 | \$/tonnes | 62.91357 | EJ/yr | 163.19418 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2025 | \$/tonnes | 63.68264 | EJ/yr | 161.54191 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2026 | \$/tonnes | 64.11960 | EJ/yr | 151.51419 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2027 | \$/tonnes | 64.55656 | EJ/yr | 141.48648 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2028 | \$/tonnes | 64.99351 | EJ/yr | 131.45876 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2029 | \$/tonnes | 65.43047 | EJ/yr | 121.43104 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2030 | \$/tonnes | 65.86743 | EJ/yr | 111.40332 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2031 | \$/tonnes | 66.11680 | EJ/yr | 106.93812 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2032 | \$/tonnes | 66.36617 | EJ/yr | 102.47292 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2033 | \$/tonnes | 66.61554 | EJ/yr | 98.00772 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2034 | \$/tonnes | 66.86491 | EJ/yr | 93.54252 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2035 | \$/tonnes | 67.11428 | EJ/yr | 89.07732 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2036 | \$/tonnes | 67.48523 | EJ/yr | 85.05729 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2037 | \$/tonnes | 67.85617 | EJ/yr | 81.03726 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2038 | \$/tonnes | 68.22711 | EJ/yr | 77.01722 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2039 | \$/tonnes | 68.59805 | EJ/yr | 72.99719 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2040 | \$/tonnes | 68.96899 | EJ/yr | 68.97716 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2041 | \$/tonnes | 69.85193 | EJ/yr | 65.33773 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2042 | \$/tonnes | 70.73486 | EJ/yr | 61.69831 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2043 | \$/tonnes | 71.61780 | EJ/yr | 58.05888 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2044 | \$/tonnes | 72.50073 | EJ/yr | 54.41945 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2045 | \$/tonnes | 73.38366 | EJ/yr | 50.78002 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2046 | \$/tonnes | 74.19801 | EJ/yr | 48.01154 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2047 | \$/tonnes | 75.01235 | EJ/yr | 45.24306 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2048 | \$/tonnes | 75.82669 | EJ/yr | 42.47458 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2049 | \$/tonnes | 76.64103 | EJ/yr | 39.70610 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2050 | \$/tonnes | 77.45538 | EJ/yr | 36.93761 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2051 | \$/tonnes | 78.50027 | EJ/yr | 36.06153 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2052 | \$/tonnes | 79.54515 | EJ/yr | 35.18544 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2053 | \$/tonnes | 80.59004 | EJ/yr | 34.30936 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2054 | \$/tonnes | 81.63493 | EJ/yr | 33.43327 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2055 | \$/tonnes | 82.67982 | EJ/yr | 32.55718 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2056 | \$/tonnes | 83.81036 | EJ/yr | 30.47496 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2057 | \$/tonnes | 84.94091 | EJ/yr | 28.39274 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2058 | \$/tonnes | 86.07145 | EJ/yr | 26.31052 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2059 | \$/tonnes | 87.20199 | EJ/yr | 24.22830 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2060 | \$/tonnes | 88.33254 | EJ/yr | 22.14608 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2061 | \$/tonnes | 89.58146 | EJ/yr | 20.81817 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2062 | \$/tonnes | 90.83039 | EJ/yr | 19.49026 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2063 | \$/tonnes | 92.07932 | EJ/yr | 18.16235 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2064 | \$/tonnes | 93.32825 | EJ/yr | 16.83444 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2065 | \$/tonnes | 94.57718 | EJ/yr | 15.50653 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2066 | \$/tonnes | 95.11567 | EJ/yr | 14.75758 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2067 | \$/tonnes | 95.65416 | EJ/yr | 14.00863 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2068 | \$/tonnes | 96.19265 | EJ/yr | 13.25969 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2069 | \$/tonnes | 96.73114 | EJ/yr | 12.51074 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2070 | \$/tonnes | 97.26963 | EJ/yr | 11.76179 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2071 | \$/tonnes | 98.66708 | EJ/yr | 11.29369 | carbontech | 1 | NA | NGFS2024GCAM |
+| NGFS2024GCAM_B2DS | target | Global | Coal | Coal | 2072 | \$/tonnes | 100.06453 | EJ/yr | 10.82558 | carbontech | 1 | NA | NGFS2024GCAM |
 
 ### Financial features
 
@@ -211,21 +213,22 @@ probability of default that TRISK shocks.
 ``` r
 
 str(financial_features_testdata)
-#> 'data.frame':    5 obs. of  5 variables:
-#>  $ company_id       : int  101 103 105 104 102
-#>  $ pd               : num  0.00562 0.00398 0.00246 0.00298 0.00365
-#>  $ net_profit_margin: num  0.0764 0.0717 0.0539 0.0539 0.1058
-#>  $ debt_equity_ratio: num  0.13 0.128 0.119 0.11 0.104
-#>  $ volatility       : num  0.259 0.251 0.236 0.251 0.317
+#> 'data.frame':    8 obs. of  5 variables:
+#>  $ company_id       : int  101 102 103 104 105 106 107 108
+#>  $ pd               : num  0.00482 0.02547 0.01698 0.00318 0.02233 ...
+#>  $ net_profit_margin: num  0.0484 0.0717 0.0275 0.0953 0.0539 ...
+#>  $ debt_equity_ratio: num  0.5827 0.1645 2.7366 0.5301 0.0501 ...
+#>  $ volatility       : num  0.355 0.859 0.132 0.236 1.242 ...
 ```
 
 | company_id |        pd | net_profit_margin | debt_equity_ratio | volatility |
 |-----------:|----------:|------------------:|------------------:|-----------:|
-|        101 | 0.0056224 |         0.0763542 |         0.1297317 |  0.2593230 |
-|        103 | 0.0039782 |         0.0716949 |         0.1277164 |  0.2513500 |
-|        105 | 0.0024568 |         0.0539341 |         0.1194000 |  0.2360043 |
-|        104 | 0.0029792 |         0.0539341 |         0.1097633 |  0.2513500 |
-|        102 | 0.0036483 |         0.1057878 |         0.1044025 |  0.3167116 |
+|        101 | 0.0048210 |         0.0484037 |         0.5826710 |  0.3552948 |
+|        102 | 0.0254701 |         0.0716949 |         0.1645429 |  0.8586666 |
+|        103 | 0.0169792 |         0.0275363 |         2.7365613 |  0.1315546 |
+|        104 | 0.0031800 |         0.0952826 |         0.5301188 |  0.2355751 |
+|        105 | 0.0223254 |         0.0539341 |         0.0501420 |  1.2415147 |
+|        106 | 0.0049381 |         0.0716949 |         0.3886779 |  0.3094677 |
 
 ### NGFS carbon price
 
@@ -357,18 +360,11 @@ available_parameters <- get_available_parameters(scenarios_testdata)
 
 | scenario_provider | scenario_geography | baseline_scenario | target_scenario |
 |:---|:---|:---|:---|
-| NGFS2023GCAM | Global | NGFS2023GCAM_CP | NGFS2023GCAM_NZ2050 |
-| NGFS2023_GCAM | Global | NGFS2023_GCAM_CP | NGFS2023_GCAM_B2DS |
-| NGFS2023_GCAM | Global | NGFS2023_GCAM_CP | NGFS2023_GCAM_DT |
-| NGFS2023_GCAM | Global | NGFS2023_GCAM_CP | NGFS2023_GCAM_NZ2050 |
-| NGFS2023_MESSAGE | Global | NGFS2023_MESSAGE_CP | NGFS2023_MESSAGE_NZ2050 |
-| NGFS2023_REMIND | Global | NGFS2023_REMIND_CP | NGFS2023_REMIND_NZ2050 |
-| NGFS2024_GCAM | Global | NGFS2024_GCAM_CP | NGFS2024_GCAM_B2DS |
-| NGFS2024_GCAM | Global | NGFS2024_GCAM_CP | NGFS2024_GCAM_DT |
-| NGFS2024_GCAM | Global | NGFS2024_GCAM_CP | NGFS2024_GCAM_NZ2050 |
-| NGFS2024_MESSAGE | Global | NGFS2024_MESSAGE_CP | NGFS2024_MESSAGE_NZ2050 |
-| NGFS2024_REMIND | Global | NGFS2024_REMIND_CP | NGFS2024_REMIND_NZ2050 |
+| NGFS2024GCAM | Global | NGFS2024GCAM_CP | NGFS2024GCAM_B2DS |
+| NGFS2024GCAM | Global | NGFS2024GCAM_CP | NGFS2024GCAM_DT |
 | NGFS2024GCAM | Global | NGFS2024GCAM_CP | NGFS2024GCAM_NZ2050 |
+| NGFS2024MESSAGE | Global | NGFS2024MESSAGE_CP | NGFS2024MESSAGE_NZ2050 |
+| NGFS2024REMIND | Global | NGFS2024REMIND_CP | NGFS2024REMIND_NZ2050 |
 
 When choosing a scenario consider: data vintage (newer is usually more
 relevant), geography coverage (NGFS GCAM offers sub-global regions), the
@@ -396,7 +392,8 @@ risk_free_rate <- 0.045
 discount_rate <- 0.09
 growth_rate <- 0.03
 div_netprofit_prop_coef <- 1
-market_passthrough <- 0
+market_passthrough_power <- 0.6
+market_passthrough_primary <- 0.9
 ```
 
 Parameter reference:
@@ -409,8 +406,9 @@ Parameter reference:
 - `shock_year`: the year the transition shock is applied.
 - `carbon_price_model`: which carbon tax trajectory to apply
   (`no_carbon_tax` to skip).
-- `market_passthrough`: share of the carbon tax the firm passes to
-  customers.
+- `market_passthrough_power`, `market_passthrough_primary`: share of the
+  carbon tax the firm passes to customers, set separately for the Power
+  sector and for primary/upstream sectors (e.g. Oil&Gas, Coal).
 - `risk_free_rate`, `discount_rate`, `growth_rate`,
   `div_netprofit_prop_coef`: DCF and PD valuation assumptions.
 
@@ -434,7 +432,8 @@ st_results <- run_trisk_model(
   discount_rate = discount_rate,
   growth_rate = growth_rate,
   div_netprofit_prop_coef = div_netprofit_prop_coef,
-  market_passthrough = market_passthrough
+  market_passthrough_power = market_passthrough_power,
+  market_passthrough_primary = market_passthrough_primary
 )
 #> -- Retyping Dataframes. 
 #> -- Processing Assets and Scenarios. 
@@ -491,19 +490,20 @@ The aggregated NPV table drops the `country_iso2` column:
 
 | run_id | company_id | asset_id | company_name | asset_name | sector | technology | net_present_value_baseline | net_present_value_shock | net_present_value_difference | net_present_value_change |
 |:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|
-| 6f392362-0ec9-4bb1-81d6-218119ae23a0 | 101 | 101 | Company 1 | Company 1 | Oil&Gas | Gas | 33477.77 | 11766.86 | -21710.91 | -0.6485171 |
-| 6f392362-0ec9-4bb1-81d6-218119ae23a0 | 102 | 102 | Company 2 | Company 2 | Coal | Coal | 8800418.66 | 3639454.38 | -5160964.28 | -0.5864453 |
-| 6f392362-0ec9-4bb1-81d6-218119ae23a0 | 103 | 103 | Company 3 | Company 3 | Oil&Gas | Gas | 17134142.10 | 8052294.99 | -9081847.11 | -0.5300439 |
-| 6f392362-0ec9-4bb1-81d6-218119ae23a0 | 104 | 104 | Company 4 | Company 4 | Power | RenewablesCap | 89669830.81 | 126997382\.67 | 37327551.87 | 0.4162777 |
-| 6f392362-0ec9-4bb1-81d6-218119ae23a0 | 105 | 105 | Company 5 | Company 5 | Power | CoalCap | 40948985.84 | 11763163.10 | -29185822.74 | -0.7127362 |
-| 6f392362-0ec9-4bb1-81d6-218119ae23a0 | 105 | 105 | Company 5 | Company 5 | Power | OilCap | 5072527.77 | 1468208.85 | -3604318.93 | -0.7105568 |
+| 7f037076-43a1-4b87-bf00-fc576ddc805a | 101 | A101-1 | Vistula Power & Lignite SA | Vistula Power & Lignite SA - Coal unit 1 | Coal | Coal | 97528861 | 42910542 | -54618319 | -0.5600221 |
+| 7f037076-43a1-4b87-bf00-fc576ddc805a | 101 | A101-2 | Vistula Power & Lignite SA | Vistula Power & Lignite SA - CoalCap unit 2 | Power | CoalCap | 28130929 | 2219614 | -25911315 | -0.9210970 |
+| 7f037076-43a1-4b87-bf00-fc576ddc805a | 101 | A101-3 | Vistula Power & Lignite SA | Vistula Power & Lignite SA - RenewablesCap unit 3 | Power | RenewablesCap | 20595776 | 33227226 | 12631449 | 0.6133029 |
+| 7f037076-43a1-4b87-bf00-fc576ddc805a | 101 | A101-4 | Vistula Power & Lignite SA | Vistula Power & Lignite SA - GasCap unit 4 | Power | GasCap | 0 | 0 | 0 | NaN |
+| 7f037076-43a1-4b87-bf00-fc576ddc805a | 102 | A102-1 | Rhenus Energie AG | Rhenus Energie AG - CoalCap unit 1 | Power | CoalCap | 311771227 | 43509747 | -268261480 | -0.8604434 |
+| 7f037076-43a1-4b87-bf00-fc576ddc805a | 102 | A102-2 | Rhenus Energie AG | Rhenus Energie AG - GasCap unit 2 | Power | GasCap | 1119222079 | 356818766 | -762403313 | -0.6811904 |
 
 ### Adding a carbon tax
 
 To stress profits with a carbon tax, pick a `carbon_price_model` present
-in your carbon data and a `market_passthrough` between 0 and 1. The test
-data ships the `GCAM 5.3+ NGFS` trajectory plus several illustrative
-flat and increasing taxes:
+in your carbon data and sector-level passthrough shares
+(`market_passthrough_power`, `market_passthrough_primary`) between 0
+and 1. The test data ships the `GCAM 5.3+ NGFS` trajectory plus several
+illustrative flat and increasing taxes:
 
 ``` r
 
@@ -528,7 +528,8 @@ st_results_tax <- run_trisk_model(
   target_scenario = target_scenario,
   scenario_geography = scenario_geography,
   carbon_price_model = "GCAM 5.3+ NGFS",
-  market_passthrough = 0.3
+  market_passthrough_power = 0.3,
+  market_passthrough_primary = 0.3
 )
 #> -- Retyping Dataframes. 
 #> -- Processing Assets and Scenarios. 
@@ -569,29 +570,29 @@ is the transition value-at-risk for that asset.
 ``` r
 
 str(npv_results)
-#> tibble [7 × 12] (S3: tbl_df/tbl/data.frame)
-#>  $ run_id                      : chr [1:7] "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" ...
-#>  $ company_id                  : chr [1:7] "101" "102" "103" "104" ...
-#>  $ asset_id                    : chr [1:7] "101" "102" "103" "104" ...
-#>  $ company_name                : chr [1:7] "Company 1" "Company 2" "Company 3" "Company 4" ...
-#>  $ asset_name                  : chr [1:7] "Company 1" "Company 2" "Company 3" "Company 4" ...
-#>  $ sector                      : chr [1:7] "Oil&Gas" "Coal" "Oil&Gas" "Power" ...
-#>  $ technology                  : chr [1:7] "Gas" "Coal" "Gas" "RenewablesCap" ...
-#>  $ country_iso2                : chr [1:7] "DE" "DE" "DE" "DE" ...
-#>  $ net_present_value_baseline  : num [1:7] 33478 8800419 17134142 89669831 40948986 ...
-#>  $ net_present_value_shock     : num [1:7] 1.18e+04 3.64e+06 8.05e+06 1.27e+08 1.18e+07 ...
-#>  $ net_present_value_difference: num [1:7] -21711 -5160964 -9081847 37327552 -29185823 ...
-#>  $ net_present_value_change    : num [1:7] -0.649 -0.586 -0.53 0.416 -0.713 ...
+#> tibble [29 × 12] (S3: tbl_df/tbl/data.frame)
+#>  $ run_id                      : chr [1:29] "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" ...
+#>  $ company_id                  : chr [1:29] "101" "101" "101" "101" ...
+#>  $ asset_id                    : chr [1:29] "A101-1" "A101-2" "A101-3" "A101-4" ...
+#>  $ company_name                : chr [1:29] "Vistula Power & Lignite SA" "Vistula Power & Lignite SA" "Vistula Power & Lignite SA" "Vistula Power & Lignite SA" ...
+#>  $ asset_name                  : chr [1:29] "Vistula Power & Lignite SA - Coal unit 1" "Vistula Power & Lignite SA - CoalCap unit 2" "Vistula Power & Lignite SA - RenewablesCap unit 3" "Vistula Power & Lignite SA - GasCap unit 4" ...
+#>  $ sector                      : chr [1:29] "Coal" "Power" "Power" "Power" ...
+#>  $ technology                  : chr [1:29] "Coal" "CoalCap" "RenewablesCap" "GasCap" ...
+#>  $ country_iso2                : chr [1:29] "Global" "Global" "Global" "Global" ...
+#>  $ net_present_value_baseline  : num [1:29] 9.75e+07 2.81e+07 2.06e+07 0.00 3.12e+08 ...
+#>  $ net_present_value_shock     : num [1:29] 42910542 2219614 33227226 0 43509747 ...
+#>  $ net_present_value_difference: num [1:29] -5.46e+07 -2.59e+07 1.26e+07 0.00 -2.68e+08 ...
+#>  $ net_present_value_change    : num [1:29] -0.56 -0.921 0.613 NaN -0.86 ...
 ```
 
 | run_id | company_id | asset_id | company_name | asset_name | sector | technology | country_iso2 | net_present_value_baseline | net_present_value_shock | net_present_value_difference | net_present_value_change |
 |:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | 101 | Company 1 | Company 1 | Oil&Gas | Gas | DE | 33477.77 | 11766.86 | -21710.91 | -0.6485171 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 102 | 102 | Company 2 | Company 2 | Coal | Coal | DE | 8800418.66 | 3639454.38 | -5160964.28 | -0.5864453 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 103 | 103 | Company 3 | Company 3 | Oil&Gas | Gas | DE | 17134142.10 | 8052294.99 | -9081847.11 | -0.5300439 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 104 | 104 | Company 4 | Company 4 | Power | RenewablesCap | DE | 89669830.81 | 126997382\.67 | 37327551.87 | 0.4162777 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 105 | 105 | Company 5 | Company 5 | Power | CoalCap | DE | 40948985.84 | 11763163.10 | -29185822.74 | -0.7127362 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 105 | 105 | Company 5 | Company 5 | Power | OilCap | DE | 5072527.77 | 1468208.85 | -3604318.93 | -0.7105568 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | 101 | A101-1 | Vistula Power & Lignite SA | Vistula Power & Lignite SA - Coal unit 1 | Coal | Coal | Global | 97528861 | 42910542 | -54618319 | -0.5600221 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | 101 | A101-2 | Vistula Power & Lignite SA | Vistula Power & Lignite SA - CoalCap unit 2 | Power | CoalCap | Global | 28130929 | 2219614 | -25911315 | -0.9210970 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | 101 | A101-3 | Vistula Power & Lignite SA | Vistula Power & Lignite SA - RenewablesCap unit 3 | Power | RenewablesCap | Global | 20595776 | 33227226 | 12631449 | 0.6133029 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | 101 | A101-4 | Vistula Power & Lignite SA | Vistula Power & Lignite SA - GasCap unit 4 | Power | GasCap | Global | 0 | 0 | 0 | NaN |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | 102 | A102-1 | Rhenus Energie AG | Rhenus Energie AG - CoalCap unit 1 | Power | CoalCap | Global | 311771227 | 43509747 | -268261480 | -0.8604434 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | 102 | A102-2 | Rhenus Energie AG | Rhenus Energie AG - GasCap unit 2 | Power | GasCap | Global | 1119222079 | 356818766 | -762403313 | -0.6811904 |
 
 ### PD results
 
@@ -607,24 +608,24 @@ default risk to feed into credit models.
 ``` r
 
 str(pd_results)
-#> tibble [140 × 7] (S3: tbl_df/tbl/data.frame)
-#>  $ run_id      : chr [1:140] "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" ...
-#>  $ company_id  : chr [1:140] "101" "101" "101" "101" ...
-#>  $ company_name: chr [1:140] "Company 1" "Company 1" "Company 1" "Company 1" ...
-#>  $ sector      : chr [1:140] "Oil&Gas" "Oil&Gas" "Oil&Gas" "Oil&Gas" ...
-#>  $ term        : int [1:140] 1 2 3 4 5 6 7 8 9 10 ...
-#>  $ pd_baseline : num [1:140] 0.00 1.23e-09 4.93e-07 1.02e-05 6.40e-05 ...
-#>  $ pd_shock    : num [1:140] 2.03e-11 1.31e-06 5.62e-05 3.80e-04 1.22e-03 ...
+#> tibble [364 × 7] (S3: tbl_df/tbl/data.frame)
+#>  $ run_id      : chr [1:364] "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" ...
+#>  $ company_id  : chr [1:364] "101" "101" "101" "101" ...
+#>  $ company_name: chr [1:364] "Vistula Power & Lignite SA" "Vistula Power & Lignite SA" "Vistula Power & Lignite SA" "Vistula Power & Lignite SA" ...
+#>  $ sector      : chr [1:364] "Coal" "Coal" "Coal" "Coal" ...
+#>  $ term        : int [1:364] 1 2 3 4 5 6 7 8 9 10 ...
+#>  $ pd_baseline : num [1:364] 0.00288 0.02765 0.06234 0.09608 0.12637 ...
+#>  $ pd_shock    : num [1:364] 0.0161 0.0696 0.1194 0.1599 0.193 ...
 ```
 
 | run_id | company_id | company_name | sector | term | pd_baseline | pd_shock |
 |:---|:---|:---|:---|---:|---:|---:|
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | Oil&Gas | 1 | 0.0000000 | 0.0000000 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | Oil&Gas | 2 | 0.0000000 | 0.0000013 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | Oil&Gas | 3 | 0.0000005 | 0.0000562 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | Oil&Gas | 4 | 0.0000102 | 0.0003802 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | Oil&Gas | 5 | 0.0000640 | 0.0012188 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | Oil&Gas | 6 | 0.0002202 | 0.0026780 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | 101 | Vistula Power & Lignite SA | Coal | 1 | 0.0028773 | 0.0160827 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | 101 | Vistula Power & Lignite SA | Coal | 2 | 0.0276454 | 0.0695952 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | 101 | Vistula Power & Lignite SA | Coal | 3 | 0.0623374 | 0.1193973 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | 101 | Vistula Power & Lignite SA | Coal | 4 | 0.0960763 | 0.1599445 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | 101 | Vistula Power & Lignite SA | Coal | 5 | 0.1263655 | 0.1930066 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | 101 | Vistula Power & Lignite SA | Coal | 6 | 0.1530899 | 0.2204948 |
 
 ### Company trajectories
 
@@ -653,40 +654,40 @@ production collapses while its baseline holds.
 ``` r
 
 str(company_trajectories)
-#> tibble [203 × 23] (S3: tbl_df/tbl/data.frame)
-#>  $ run_id                                  : chr [1:203] "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" "786d41f6-5c80-4a91-81c0-e28745150581" ...
-#>  $ asset_id                                : chr [1:203] "101" "101" "101" "101" ...
-#>  $ asset_name                              : chr [1:203] "Company 1" "Company 1" "Company 1" "Company 1" ...
-#>  $ company_id                              : chr [1:203] "101" "101" "101" "101" ...
-#>  $ company_name                            : chr [1:203] "Company 1" "Company 1" "Company 1" "Company 1" ...
-#>  $ country_iso2                            : chr [1:203] "DE" "DE" "DE" "DE" ...
-#>  $ sector                                  : chr [1:203] "Oil&Gas" "Oil&Gas" "Oil&Gas" "Oil&Gas" ...
-#>  $ technology                              : chr [1:203] "Gas" "Gas" "Gas" "Gas" ...
-#>  $ year                                    : num [1:203] 2023 2024 2025 2026 2027 ...
-#>  $ production_plan_company_technology      : num [1:203] 5423 6200 7400 7800 8600 ...
-#>  $ production_baseline_scenario            : num [1:203] 5423 6200 7400 7800 8600 ...
-#>  $ production_target_scenario              : num [1:203] 5423 5368 5312 5152 4991 ...
-#>  $ production_shock_scenario               : num [1:203] 5423 6200 7400 7800 8600 ...
-#>  $ pd                                      : num [1:203] 0.00562 0.00562 0.00562 0.00562 0.00562 ...
-#>  $ net_profit_margin                       : num [1:203] 0.0764 0.0764 0.0764 0.0764 0.0764 ...
-#>  $ debt_equity_ratio                       : num [1:203] 0.13 0.13 0.13 0.13 0.13 ...
-#>  $ volatility                              : num [1:203] 0.259 0.259 0.259 0.259 0.259 ...
-#>  $ scenario_price_baseline                 : num [1:203] 5.96 5.98 6.01 5.98 5.96 ...
-#>  $ price_shock_scenario                    : num [1:203] 5.96 5.98 6.01 5.98 5.96 ...
-#>  $ net_profits_baseline_scenario           : num [1:203] 2469 2833 3394 3563 3913 ...
-#>  $ net_profits_shock_scenario              : num [1:203] 2469 2833 3394 3563 3913 ...
-#>  $ discounted_net_profits_baseline_scenario: num [1:203] 2469 2599 2857 2751 2772 ...
-#>  $ discounted_net_profits_shock_scenario   : num [1:203] 2469 2599 2857 2751 2772 ...
+#> tibble [841 × 23] (S3: tbl_df/tbl/data.frame)
+#>  $ run_id                                  : chr [1:841] "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" "40d20909-b842-49d6-aa89-4649bf9f4cb7" ...
+#>  $ asset_id                                : chr [1:841] "A101-1" "A101-1" "A101-1" "A101-1" ...
+#>  $ asset_name                              : chr [1:841] "Vistula Power & Lignite SA - Coal unit 1" "Vistula Power & Lignite SA - Coal unit 1" "Vistula Power & Lignite SA - Coal unit 1" "Vistula Power & Lignite SA - Coal unit 1" ...
+#>  $ company_id                              : chr [1:841] "101" "101" "101" "101" ...
+#>  $ company_name                            : chr [1:841] "Vistula Power & Lignite SA" "Vistula Power & Lignite SA" "Vistula Power & Lignite SA" "Vistula Power & Lignite SA" ...
+#>  $ country_iso2                            : chr [1:841] "Global" "Global" "Global" "Global" ...
+#>  $ sector                                  : chr [1:841] "Coal" "Coal" "Coal" "Coal" ...
+#>  $ technology                              : chr [1:841] "Coal" "Coal" "Coal" "Coal" ...
+#>  $ year                                    : num [1:841] 2023 2024 2025 2026 2027 ...
+#>  $ production_plan_company_technology      : num [1:841] 5146700 5022580 5195920 5023650 4551780 ...
+#>  $ production_baseline_scenario            : num [1:841] 5146700 5022580 5195920 5023650 4551780 ...
+#>  $ production_target_scenario              : num [1:841] 5146700 5072450 4998201 4622024 4245847 ...
+#>  $ production_shock_scenario               : num [1:841] 5146700 5022580 5195920 5023650 4551780 ...
+#>  $ pd                                      : num [1:841] 0.00482 0.00482 0.00482 0.00482 0.00482 ...
+#>  $ net_profit_margin                       : num [1:841] 0.0484 0.0484 0.0484 0.0484 0.0484 ...
+#>  $ debt_equity_ratio                       : num [1:841] 0.583 0.583 0.583 0.583 0.583 ...
+#>  $ volatility                              : num [1:841] 0.355 0.355 0.355 0.355 0.355 ...
+#>  $ scenario_price_baseline                 : num [1:841] 59.5 59.3 59.2 59.4 59.5 ...
+#>  $ price_shock_scenario                    : num [1:841] 59.5 59.3 59.2 59.4 59.5 ...
+#>  $ net_profits_baseline_scenario           : num [1:841] 14811327 14423132 14888837 14437675 13120034 ...
+#>  $ net_profits_shock_scenario              : num [1:841] 14811327 14423132 14888837 14437675 13120034 ...
+#>  $ discounted_net_profits_baseline_scenario: num [1:841] 14811327 13232231 12531636 11148534 9294563 ...
+#>  $ discounted_net_profits_shock_scenario   : num [1:841] 14811327 13232231 12531636 11148534 9294563 ...
 ```
 
 | run_id | asset_id | asset_name | company_id | company_name | country_iso2 | sector | technology | year | production_plan_company_technology | production_baseline_scenario | production_target_scenario | production_shock_scenario | pd | net_profit_margin | debt_equity_ratio | volatility | scenario_price_baseline | price_shock_scenario | net_profits_baseline_scenario | net_profits_shock_scenario | discounted_net_profits_baseline_scenario | discounted_net_profits_shock_scenario |
 |:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2023 | 5423 | 5423.000 | 5423.000 | 5423.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.961945 | 5.961945 | 2468.656 | 2468.656 | 2468.656 | 2468.656 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2024 | 6200 | 6200.000 | 5367.535 | 6200.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.984491 | 5.984491 | 2833.035 | 2833.035 | 2599.115 | 2599.115 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2025 | 7400 | 7400.000 | 5312.069 | 7400.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 6.007036 | 6.007036 | 3394.103 | 3394.103 | 2856.749 | 2856.749 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2026 | 7800 | 7800.000 | 5151.642 | 7800.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.982947 | 5.982947 | 3563.221 | 3563.221 | 2751.461 | 2751.461 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2027 | 8600 | 8600.000 | 4991.215 | 8600.000 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.958857 | 5.958857 | 3912.861 | 3912.861 | 2771.970 | 2771.970 |
-| 786d41f6-5c80-4a91-81c0-e28745150581 | 101 | Company 1 | 101 | Company 1 | DE | Oil&Gas | Gas | 2028 | NA | 8636.001 | 4830.787 | 8636.001 | 0.0056224 | 0.0763542 | 0.1297317 | 0.259323 | 5.934767 | 5.934767 | 3913.357 | 3913.357 | 2543.413 | 2543.413 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | A101-1 | Vistula Power & Lignite SA - Coal unit 1 | 101 | Vistula Power & Lignite SA | Global | Coal | Coal | 2023 | 5146700 | 5146700 | 5146700 | 5146700 | 0.004821 | 0.0484037 | 0.582671 | 0.3552948 | 59.45475 | 59.45475 | 14811327 | 14811327 | 14811327 | 14811327 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | A101-1 | Vistula Power & Lignite SA - Coal unit 1 | 101 | Vistula Power & Lignite SA | Global | Coal | Coal | 2024 | 5022580 | 5022580 | 5072450 | 5022580 | 0.004821 | 0.0484037 | 0.582671 | 0.3552948 | 59.32724 | 59.32724 | 14423132 | 14423132 | 13232231 | 13232231 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | A101-1 | Vistula Power & Lignite SA - Coal unit 1 | 101 | Vistula Power & Lignite SA | Global | Coal | Coal | 2025 | 5195920 | 5195920 | 4998201 | 5195920 | 0.004821 | 0.0484037 | 0.582671 | 0.3552948 | 59.19973 | 59.19973 | 14888837 | 14888837 | 12531636 | 12531636 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | A101-1 | Vistula Power & Lignite SA - Coal unit 1 | 101 | Vistula Power & Lignite SA | Global | Coal | Coal | 2026 | 5023650 | 5023650 | 4622024 | 5023650 | 0.004821 | 0.0484037 | 0.582671 | 0.3552948 | 59.37441 | 59.37441 | 14437675 | 14437675 | 11148534 | 11148534 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | A101-1 | Vistula Power & Lignite SA - Coal unit 1 | 101 | Vistula Power & Lignite SA | Global | Coal | Coal | 2027 | 4551780 | 4551780 | 4245847 | 4551780 | 0.004821 | 0.0484037 | 0.582671 | 0.3552948 | 59.54909 | 59.54909 | 13120034 | 13120034 | 9294563 | 9294563 |
+| 40d20909-b842-49d6-aa89-4649bf9f4cb7 | A101-1 | Vistula Power & Lignite SA - Coal unit 1 | 101 | Vistula Power & Lignite SA | Global | Coal | Coal | 2028 | NA | 4516026 | 3869670 | 4516026 | 0.004821 | 0.0484037 | 0.582671 | 0.3552948 | 59.72377 | 59.72377 | 13055161 | 13055161 | 8484959 | 8484959 |
 
 ## Caveats
 
@@ -699,9 +700,11 @@ str(company_trajectories)
 - **Carbon tax requires matching data.** A `carbon_price_model` only
   takes effect if that model exists in `carbon_data`; otherwise leave it
   as `no_carbon_tax`.
-- **Test data is illustrative.** The bundled datasets exist to make
-  examples runnable, not to produce representative risk numbers — use
-  the downloaded production inputs for real analysis.
+- **Bundled data is mock data.** The bundled book is fictional (invented
+  companies and exposures on real scenario pathways); it exists to make
+  the examples runnable and realistic in shape, not to produce
+  representative risk numbers — use the downloaded production inputs for
+  real analysis.
 
 ## See also
 

@@ -42,6 +42,8 @@
     <li><a class="dropdown-item" href="../articles/bank_2_simple-portfolio-analysis.html">Bank workflow 2: Simple portfolio analysis</a></li>
     <li><a class="dropdown-item" href="../articles/bank_3_sensitivity-analysis.html">Bank workflow 3: Sensitivity analysis (bank-impact view)</a></li>
     <li><a class="dropdown-item" href="../articles/bank_4_pd-el-integration.html">Bank workflow 4: PD and EL integration</a></li>
+    <li><a class="dropdown-item" href="../articles/bank_5_scenario-kpi-pack.html">Bank workflow 5: Scenario KPI pack</a></li>
+    <li><a class="dropdown-item" href="../articles/bank_6_lgd-modelling.html">Bank workflow 6: LGD modelling</a></li>
   </ul>
 </li>
       </ul>
@@ -126,27 +128,36 @@ scenarios.</li>
 <li>
 <code><a href="../articles/bank_4_pd-el-integration.html">vignette("bank_4_pd-el-integration")</a></code> — blend TRISK
 shocks with your own PD/EL to get climate-adjusted expected loss.</li>
+<li>
+<code><a href="../articles/bank_5_scenario-kpi-pack.html">vignette("bank_5_scenario-kpi-pack")</a></code> — run the book
+under a suite of scenarios and stack the PD/EL KPIs into a
+committee-ready panel.</li>
+<li>
+<code><a href="../articles/bank_6_lgd-modelling.html">vignette("bank_6_lgd-modelling")</a></code> — populate downturn /
+PD-conditional LGDs and feed the re-populated portfolio back through the
+pipeline.</li>
 </ol>
 </div>
 <div class="section level2">
 <h2 id="a-first-run">A first run<a class="anchor" aria-label="anchor" href="#a-first-run"></a>
 </h2>
-<p>The smallest end-to-end run: load the four bundled
-<code>trisk.model</code> inputs and a bundled portfolio, then call
-<code><a href="../reference/run_trisk_on_simple_portfolio.html">run_trisk_on_simple_portfolio()</a></code>.</p>
+<p>The smallest end-to-end run: load the four bundled mock inputs and
+the mock loan book, then call
+<code><a href="../reference/run_trisk_on_simple_portfolio.html">run_trisk_on_simple_portfolio()</a></code>. The bundled data is a
+fictional eight-obligor energy book (utilities, oil &amp; gas, coal,
+renewables) derived from production-shaped data, with real NGFS 2024
+scenario pathways — small enough to run in seconds, rich enough to
+behave like a real analysis.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">trisk.analysis</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">assets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"assets_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># NGFS 2024 scenarios start in 2023; bundled assets reach 2022, and TRISK errors</span></span>
-<span><span class="co"># on assets outside the scenario window, so scope to 2023 onward.</span></span>
-<span><span class="va">assets</span> <span class="op">&lt;-</span> <span class="va">assets</span><span class="op">[</span><span class="va">assets</span><span class="op">$</span><span class="va">production_year</span> <span class="op">&gt;=</span> <span class="fl">2023</span>, <span class="op">]</span></span>
-<span><span class="va">scenarios</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"scenarios_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">financial_features</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"financial_features_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">ngfs_carbon_price</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"ngfs_carbon_price_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">assets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_assets.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">scenarios</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_scenarios.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">financial_features</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_financial_features.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ngfs_carbon_price</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_ngfs_carbon_price.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">portfolio</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"portfolio_ids_internal_pd_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_portfolio.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_trisk_on_simple_portfolio.html">run_trisk_on_simple_portfolio</a></span><span class="op">(</span></span>
@@ -170,17 +181,18 @@ shocks with your own PD/EL to get climate-adjusted expected loss.</li>
 <span><span class="co">#&gt; -- Calculating credit risk.</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">portfolio_results</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 13</span></span></span>
-<span><span class="co">#&gt;   company_id company_name country_iso2 sector  technology     term</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 101        <span style="color: #BB0000;">NA</span>           DE           Oil&amp;Gas Gas               3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 102        <span style="color: #BB0000;">NA</span>           DE           Coal    Coal              1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 103        <span style="color: #BB0000;">NA</span>           DE           Oil&amp;Gas Gas               5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 104        <span style="color: #BB0000;">NA</span>           DE           Power   RenewablesCap     4</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 7 more variables: loss_given_default &lt;dbl&gt;, exposure_value_usd &lt;int&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   exposure_loss_shock_usd &lt;dbl&gt;, exposure_change_percent &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   expected_loss_baseline &lt;dbl&gt;, expected_loss_shock &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   expected_loss_difference &lt;dbl&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 10</span></span></span>
+<span><span class="co">#&gt;   company_id company_name             term loss_given_default exposure_value_usd</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 101        Vistula Power &amp; Lignit…     3               0.45           12<span style="text-decoration: underline;">400</span>000</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 102        Rhenus Energie AG           2               0.4            24<span style="text-decoration: underline;">700</span>000</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 102        Rhenus Energie AG           5               0.4            15<span style="text-decoration: underline;">300</span>000</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 103        Meridian Petroleum Plc      4               0.55           18<span style="text-decoration: underline;">200</span>000</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> 104        Boreal Offshore Energy…     3               0.5            21<span style="text-decoration: underline;">600</span>000</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> 105        Kanto Minerals &amp; Power…     2               0.6             8<span style="text-decoration: underline;">900</span>000</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 5 more variables: exposure_loss_shock_usd &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   exposure_change_percent &lt;dbl&gt;, expected_loss_baseline &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   expected_loss_shock &lt;dbl&gt;, expected_loss_difference &lt;dbl&gt;</span></span></span></code></pre></div>
 <p>Each input row comes back with its climate-shocked exposure loss and
 expected loss alongside the original exposure.</p>
 <div class="section level3">
@@ -208,7 +220,8 @@ prevailing market curve at your analysis date.</p>
 <span>  growth_rate        <span class="op">=</span> <span class="fl">0.03</span>,                    <span class="co"># terminal growth rate of profits</span></span>
 <span>  div_netprofit_prop_coef <span class="op">=</span> <span class="fl">1</span>,                  <span class="co"># dividend pass-through coefficient</span></span>
 <span>  shock_year         <span class="op">=</span> <span class="fl">2030</span>,                    <span class="co"># year the policy shock is applied</span></span>
-<span>  market_passthrough <span class="op">=</span> <span class="fl">0</span>                        <span class="co"># firm's ability to pass carbon cost to consumers</span></span>
+<span>  market_passthrough_power <span class="op">=</span> <span class="fl">0.6</span>,               <span class="co"># share of carbon tax passed to consumers (Power sector)</span></span>
+<span>  market_passthrough_primary <span class="op">=</span> <span class="fl">0.9</span>              <span class="co"># share passed to consumers in primary sectors (e.g. Oil&amp;Gas, Coal)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>See <code><a href="../articles/bank_1_inputs-and-outputs.html">vignette("bank_1_inputs-and-outputs")</a></code> for fuller
 definitions of each parameter.</p>
@@ -233,7 +246,7 @@ on your own portfolio.</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

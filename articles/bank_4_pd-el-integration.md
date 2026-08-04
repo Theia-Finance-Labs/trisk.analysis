@@ -21,7 +21,7 @@ portable meaning.
 [`integrate_el()`](../reference/integrate_el.md) translate that TRISK
 shift onto your own internal scale, using one of three methods
 (`zscore`, the default; `absolute`; `relative`). This vignette covers
-the maths, a worked numeric example, the input schema, the seven
+the maths, a worked numeric example, the input schema, the eight
 pipeline plots/tables, and the limitations a credit-risk analyst should
 keep in mind.
 
@@ -45,21 +45,21 @@ TRISK.
 #### Portfolio file schema
 
 Integration needs the bank’s own PD per exposure, so it runs on the
-augmented portfolio file `portfolio_ids_internal_pd_testdata.csv` — the
-classic `portfolio_ids_testdata.csv` plus a mandatory `internal_pd`
-column.
+augmented loan book `mock_portfolio_internal_pd.csv` — the same book as
+`mock_portfolio.csv` (see
+[simple-portfolio-analysis](bank_2_simple-portfolio-analysis.md)) plus a
+mandatory `internal_pd` column. Loans are **company-level** (no `sector`
+/ `technology` split — TRISK allocates that for you), and an obligor may
+carry several loans at different terms.
 
 | Column | Type | Meaning |
 |----|----|----|
 | `company_id` | int | Counterparty key; joins TRISK output to internal PD. |
-| `company_name` | chr | Display label (may be `NA`). |
-| `sector` | chr | TRISK sector (e.g. `Oil&Gas`, `Coal`, `Power`). |
-| `technology` | chr | Production technology within the sector. |
-| `country_iso2` | chr | ISO-2 country code of the asset. |
+| `company_name` | chr | Display label. |
 | `exposure_value_usd` | dbl | Exposure / outstanding, USD. Used as the EAD basis. |
 | `term` | int | Loan term in years. |
 | `loss_given_default` | dbl | LGD as a fraction in `[0, 1]`. |
-| `internal_pd` | dbl | Bank’s own PD per exposure, in `[0, 1]`. **Mandatory.** |
+| `internal_pd` | dbl | Bank’s own PD per obligor, in `[0, 1]`. **Mandatory.** |
 
 `internal_pd` is mandatory because integration is meaningless without a
 bank number to integrate the TRISK shift into — the setup below fails
@@ -68,23 +68,23 @@ stored: `internal_el = EAD * LGD * internal_pd` (see the EL section).
 
 ``` r
 
-assets_testdata    <- read.csv(system.file("testdata", "assets_testdata.csv",    package = "trisk.model"))
-# NGFS 2024 scenarios start in 2023; bundled assets reach 2022 and TRISK errors
-# on assets outside the scenario window, so scope to 2023 onward.
-assets_testdata    <- assets_testdata[assets_testdata$production_year >= 2023, ]
-scenarios_testdata <- read.csv(system.file("testdata", "scenarios_testdata.csv", package = "trisk.model"))
-fin_testdata       <- read.csv(system.file("testdata", "financial_features_testdata.csv", package = "trisk.model"))
-carbon_testdata    <- read.csv(system.file("testdata", "ngfs_carbon_price_testdata.csv", package = "trisk.model"))
-portfolio_ids_internal_pd <- read.csv(system.file("testdata", "portfolio_ids_internal_pd_testdata.csv",
+assets_testdata    <- read.csv(system.file("testdata", "mock_assets.csv",    package = "trisk.analysis"))
+scenarios_testdata <- read.csv(system.file("testdata", "mock_scenarios.csv", package = "trisk.analysis"))
+fin_testdata       <- read.csv(system.file("testdata", "mock_financial_features.csv", package = "trisk.analysis"))
+carbon_testdata    <- read.csv(system.file("testdata", "mock_ngfs_carbon_price.csv", package = "trisk.analysis"))
+portfolio_ids_internal_pd <- read.csv(system.file("testdata", "mock_portfolio_internal_pd.csv",
                                                   package = "trisk.analysis"))
 
 stopifnot(
   "Portfolio file must include an `internal_pd` column per exposure." =
     "internal_pd" %in% colnames(portfolio_ids_internal_pd),
-  "`internal_pd` values must be numeric in [0, 1]." =
+  # No NAs allowed: an NA internal_pd would silently drop the obligor from the
+  # aggregated internal-EL lookup later (stats::aggregate removes NA rows).
+  "`internal_pd` values must be numeric in [0, 1], with no NAs." =
     is.numeric(portfolio_ids_internal_pd$internal_pd) &&
+      !anyNA(portfolio_ids_internal_pd$internal_pd) &&
       all(portfolio_ids_internal_pd$internal_pd >= 0 &
-          portfolio_ids_internal_pd$internal_pd <= 1, na.rm = TRUE)
+          portfolio_ids_internal_pd$internal_pd <= 1)
 )
 ```
 
@@ -155,6 +155,21 @@ reliably calibrated that low; tighten it to de-sensitise the tails.
 > emit a warning when most of the book is clipped. If that share is
 > high, prefer `method = "absolute"`, which adds the raw PD shift and is
 > immune to underflow.
+>
+> The clip share can also bite from the **other bound**. Check it **per
+> method** on the bundled mock book: the PD integration below does not
+> clip at all — `zscore_clipped_share` is 0 — but the EL integration
+> clips about a third of the technology rows **at the cap, not the
+> floor**: [`integrate_el()`](../reference/integrate_el.md) carries an
+> obligor’s *total* internal EL onto every one of its technology rows,
+> so on the smaller rows the implied effective PD
+> `internal_el / (EAD x LGD)` exceeds 1 and is pulled to the cap — the
+> z-score anchor on those rows is the clip bound, not your number (a
+> grain mismatch; see the *normalizer basis* caveat under Limitations).
+> This stays silently below the 50% warning threshold, so inspect
+> `result_el$aggregate$zscore_clipped_share` yourself and check *which*
+> bound bit before choosing a remedy — `method = "absolute"` sidesteps
+> the effective-PD transform entirely.
 
 #### Worked example: one row through z-score
 
@@ -221,19 +236,24 @@ simple_results <- run_trisk_on_simple_portfolio(
 analysis_data <- simple_results$portfolio_results_tech_detail |>
   dplyr::mutate(exposure_value_usd = exposure_at_default)
 
-# The internal_pd lookup used throughout the rest of the vignette. TRISK returns
-# company_id as character, so coerce the lookup key to match and keep the join
-# on like types (read.csv reads it as integer).
-internal_pd_lookup <- portfolio_ids_internal_pd[, c("company_id", "internal_pd")]
+# The internal_pd lookup used throughout the rest of the vignette. Two details:
+# (1) internal PD is an *obligor* attribute, but the book holds one row per
+#     loan — Rhenus Energie carries two loans — so de-duplicate to one row per
+#     company_id (integrate_pd() fails loudly on duplicate keys);
+# (2) TRISK returns company_id as character, so coerce the lookup key to match
+#     and keep the join on like types (read.csv reads it as integer).
+internal_pd_lookup <- unique(portfolio_ids_internal_pd[, c("company_id", "internal_pd")])
 internal_pd_lookup$company_id <- as.character(internal_pd_lookup$company_id)
 ```
 
 | company_id | sector | technology | term | pd_baseline | pd_shock | net_present_value_baseline | net_present_value_shock |
 |:---|:---|:---|---:|---:|---:|---:|---:|
-| 101 | Oil&Gas | Gas | 3 | 5.00e-07 | 0.0000562 | 33477.77 | 11766.86 |
-| 102 | Coal | Coal | 1 | 0.00e+00 | 0.0000000 | 8800418.66 | 3639454.38 |
-| 103 | Oil&Gas | Gas | 5 | 3.24e-05 | 0.0003722 | 17134142.10 | 8052294.99 |
-| 104 | Power | RenewablesCap | 4 | 1.20e-06 | 0.0000001 | 89669830.81 | 126997382\.67 |
+| 101 | Coal | Coal | 3 | 0.0623374 | 0.1193973 | 97528861 | 42910542 |
+| 101 | Power | CoalCap | 3 | 0.0623374 | 0.0864233 | 28130929 | 2219614 |
+| 101 | Power | GasCap | 3 | 0.0623374 | 0.0864233 | 0 | 0 |
+| 101 | Power | RenewablesCap | 3 | 0.0623374 | 0.0864233 | 20595776 | 33227226 |
+| 102 | Power | CoalCap | 2 | 0.1404162 | 0.2335426 | 311771227 | 43509747 |
+| 102 | Power | GasCap | 2 | 0.1404162 | 0.2335426 | 1119222079 | 356818766 |
 
 ##### Reproducibility: the run audit trail
 
@@ -250,12 +270,12 @@ str(run_meta)
 #> List of 6
 #>  $ baseline_scenario: chr "NGFS2024GCAM_CP"
 #>  $ target_scenario  : chr "NGFS2024GCAM_NZ2050"
-#>  $ run_id           : chr "f133d2c8-480d-4e70-a92d-2dcbb2cae628"
+#>  $ run_id           : chr "edc3897a-b895-4acc-8f55-4f7bd4375675"
 #>  $ trisk_args       :List of 1
 #>   ..$ scenario_geography: chr "Global"
-#>  $ package_versions : Named chr [1:2] "1.2.3" "2.6.1"
+#>  $ package_versions : Named chr [1:2] "1.2.3" "2.7.0"
 #>   ..- attr(*, "names")= chr [1:2] "trisk.analysis" "trisk.model"
-#>  $ created_at       : POSIXct[1:1], format: "2026-06-23 17:53:36"
+#>  $ created_at       : POSIXct[1:1], format: "2026-08-04 19:24:48"
 ```
 
 #### Integrate PD — three methods
@@ -272,19 +292,16 @@ result_rel <- integrate_pd(analysis_data,
 result_zs  <- integrate_pd(analysis_data,
                            internal_pd = internal_pd_lookup,
                            method      = "zscore")
-#> Warning: integrate_pd(): 100% of rows have a PD clipped to the z-score
-#> floor/cap before qnorm(); the overlay is governed by the clip bound, not the
-#> model. Baseline PDs below the floor erase the shock signal. Consider method =
-#> "absolute" for underflow-prone (e.g. IG / short-horizon) books, or review
-#> zscore_floor.
 ```
 
 | company_id | sector | internal_pd | pd_baseline | pd_shock | trisk_adjusted_pd | pd_adjustment |
 |:---|:---|---:|---:|---:|---:|---:|
-| 101 | Oil&Gas | 0.025 | 5.00e-07 | 0.0000562 | 0.0250000 | 0.0000000 |
-| 102 | Coal | 0.040 | 0.00e+00 | 0.0000000 | 0.0400000 | 0.0000000 |
-| 103 | Oil&Gas | 0.030 | 3.24e-05 | 0.0003722 | 0.0624542 | 0.0324542 |
-| 104 | Power | 0.015 | 1.20e-06 | 0.0000001 | 0.0150000 | 0.0000000 |
+| 101 | Coal | 0.02 | 0.0623374 | 0.1193973 | 0.0449136 | 0.0249136 |
+| 101 | Power | 0.02 | 0.0623374 | 0.0864233 | 0.0299575 | 0.0099575 |
+| 101 | Power | 0.02 | 0.0623374 | 0.0864233 | 0.0299575 | 0.0099575 |
+| 101 | Power | 0.02 | 0.0623374 | 0.0864233 | 0.0299575 | 0.0099575 |
+| 102 | Power | 0.03 | 0.1404162 | 0.2335426 | 0.0630613 | 0.0330613 |
+| 102 | Power | 0.03 | 0.1404162 | 0.2335426 | 0.0630613 | 0.0330613 |
 
 You can also override internal PDs on the fly — pass a numeric vector of
 length `nrow(analysis_data)` (or an alternate lookup) for a sanity-check
@@ -296,11 +313,6 @@ flat_internal <- rep(0.03, nrow(analysis_data))
 result_custom <- integrate_pd(analysis_data,
                               internal_pd = flat_internal,
                               method      = "zscore")
-#> Warning: integrate_pd(): 100% of rows have a PD clipped to the z-score
-#> floor/cap before qnorm(); the overlay is governed by the clip bound, not the
-#> model. Baseline PDs below the floor erase the shock signal. Consider method =
-#> "absolute" for underflow-prone (e.g. IG / short-horizon) books, or review
-#> zscore_floor.
 ```
 
 #### Integrate EL
@@ -313,26 +325,29 @@ loan book: `internal_el = EAD * LGD * internal_pd`.
 
 ``` r
 
+# EL is additive, so an obligor's internal EL is the sum over its loans
+# (Rhenus Energie has two): compute EAD * LGD * internal_pd per loan, then
+# aggregate to one row per company_id — the same obligor grain as the PD lookup.
 internal_el_lookup <- portfolio_ids_internal_pd[, c(
-  "company_id", "exposure_value_usd", "loss_given_default"
+  "company_id", "exposure_value_usd", "loss_given_default", "internal_pd"
 )]
 internal_el_lookup$company_id <- as.character(internal_el_lookup$company_id)
-internal_el_lookup <- merge(internal_el_lookup, internal_pd_lookup, by = "company_id")
 # Positive magnitude, matching the package-wide EL convention.
-internal_el_lookup$internal_el <-
+internal_el_lookup$internal_el_loan <-
   internal_el_lookup$exposure_value_usd *
   internal_el_lookup$loss_given_default *
   internal_el_lookup$internal_pd
+internal_el_lookup <- stats::aggregate(
+  internal_el ~ company_id,
+  data = data.frame(company_id = internal_el_lookup$company_id,
+                    internal_el = internal_el_lookup$internal_el_loan),
+  FUN = sum
+)
 
 result_el <- integrate_el(
   analysis_data,
   internal_el = internal_el_lookup[, c("company_id", "internal_el")]
 )
-#> Warning: integrate_el(): 100% of rows have a PD clipped to the z-score
-#> floor/cap before qnorm(); the overlay is governed by the clip bound, not the
-#> model. Baseline PDs below the floor erase the shock signal. Consider method =
-#> "absolute" for underflow-prone (e.g. IG / short-horizon) books, or review
-#> zscore_floor.
 # default method is "zscore": effective-PD probit recombination, zero-safe.
 ```
 
@@ -372,9 +387,9 @@ result_el <- integrate_el(
   Do not feed it directly into a 12-month-PD slot without
   re-annualising.
 
-#### The seven pipeline artefacts
+#### The eight pipeline artefacts
 
-The pipeline ships seven ready-made plots/tables. Each has a one-line
+The pipeline ships eight ready-made plots/tables. Each has a one-line
 “when to use”.
 
 **N1 — PD method comparison.** The three methods overlaid: a black tick
@@ -387,11 +402,6 @@ pushback). Tight clustering means picking a method is a non-decision.*
 
 pipeline_trisk_pd_method_comparison(analysis_data,
                                      internal_pd = internal_pd_lookup)
-#> Warning: integrate_pd(): 100% of rows have a PD clipped to the z-score
-#> floor/cap before qnorm(); the overlay is governed by the clip bound, not the
-#> model. Baseline PDs below the floor erase the shock signal. Consider method =
-#> "absolute" for underflow-prone (e.g. IG / short-horizon) books, or review
-#> zscore_floor.
 ```
 
 ![](bank_4_pd-el-integration_files/figure-html/unnamed-chunk-11-1.png)
@@ -408,11 +418,6 @@ pipeline_trisk_pd_method_comparison(
   granularity = "firm",
   scale       = "pseudo_log"
 )
-#> Warning: integrate_pd(): 100% of rows have a PD clipped to the z-score
-#> floor/cap before qnorm(); the overlay is governed by the clip bound, not the
-#> model. Baseline PDs below the floor erase the shock signal. Consider method =
-#> "absolute" for underflow-prone (e.g. IG / short-horizon) books, or review
-#> zscore_floor.
 ```
 
 ![](bank_4_pd-el-integration_files/figure-html/unnamed-chunk-12-1.png)
@@ -444,6 +449,20 @@ pipeline_trisk_pd_integration_bars(result_zs)
 
 ![](bank_4_pd-el-integration_files/figure-html/unnamed-chunk-14-1.png)
 
+The levels view shows *where* the PDs sit, but the adjustment is only a
+few bps on a ~2% level, so the four bars look near-identical. The
+`view = "delta"` variant plots the signed TRISK adjustment (adjusted
+minus internal) in bps on a linear axis, red where TRISK worsens risk
+and green where it improves it — read the delta view, not the levels
+view, when judging materiality.
+
+``` r
+
+pipeline_trisk_pd_integration_bars(result_zs, view = "delta")
+```
+
+![](bank_4_pd-el-integration_files/figure-html/unnamed-chunk-15-1.png)
+
 ``` r
 
 pipeline_trisk_pd_integration_bars(
@@ -453,7 +472,7 @@ pipeline_trisk_pd_integration_bars(
 )
 ```
 
-![](bank_4_pd-el-integration_files/figure-html/unnamed-chunk-15-1.png)
+![](bank_4_pd-el-integration_files/figure-html/unnamed-chunk-16-1.png)
 
 **P2 — EL adjustment bars.** Horizontal bars of the signed EL delta
 (Adjusted minus Internal) by sector. Red = integration says expect
@@ -467,7 +486,7 @@ under-reserving?”*
 pipeline_trisk_el_adjustment_bars(result_el)
 ```
 
-![](bank_4_pd-el-integration_files/figure-html/unnamed-chunk-16-1.png)
+![](bank_4_pd-el-integration_files/figure-html/unnamed-chunk-17-1.png)
 
 **P3a — PD KPI table.** One-row portfolio summary: weighted internal PD,
 weighted adjusted PD, the adjustment in pp, and direction. *When to use:
@@ -480,7 +499,7 @@ pipeline_trisk_pd_kpi_table(result_zs$aggregate)
 
 | Total Exposure (USD) | Weighted Internal PD | Weighted Adjusted PD | Weighted PD Adjustment (pp) | Adjustment % |
 |---:|---:|---:|---:|---:|
-| 21.06M | 2.592% | 3.167% | +0.575 pp | 22.166% |
+| 165.10M | 1.999% | 3.774% | +1.774 pp | 88.740% |
 
 **P3b — EL KPI table.** One-row EL summary. The headline bps metric is
 the **adjusted EL level as a loss rate**: `Adjusted EL / exposure` in
@@ -500,7 +519,7 @@ pipeline_trisk_el_kpi_table(result_el$aggregate)
 
 | Total Exposure (USD) | Total Internal EL | Total Adjusted EL | EL Adjustment | Adjusted EL (bps) | EL/exposure delta (bps) |
 |---:|---:|---:|---:|---:|---:|
-| 21.06M | 318.1K | 378.6K | 60.5K | 179.8 bps | 28.7 bps |
+| 165.10M | 8.68M | 8.77M | 88.8K | 531.0 bps | 5.4 bps |
 
 **P4 — EL sector breakdown.** One row per sector: exposure, internal EL,
 adjusted EL, signed delta, direction arrow, and the adjusted EL level as
@@ -514,11 +533,37 @@ magnitudes comparable.*
 pipeline_trisk_el_sector_breakdown_table(result_el$portfolio)
 ```
 
-[TABLE]
+| sector | Direction | Count | Exposure | Internal EL | Adjusted EL | EL Adjustment | Adjusted EL (bps) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| Coal | ↑ | 3 | 11.54M | 511.0K | 769.5K | 258.5K | 667.0 bps |
+| Oil&Gas | ↑ | 4 | 29.88M | 759.7K | 1.53M | 773.9K | 513.2 bps |
+| Power | ↓ | 27 | 123.68M | 7.41M | 6.46M | -943.5K | 522.6 bps |
+
+**P5 — Counterparty watchlist.** Top movers by EL adjustment at obligor
+level: one row per counterparty, ranked by *absolute* adjustment — a
+large improvement ranks alongside a large deterioration, and the sign
+still shows. The sector tables answer “where”; the watchlist answers
+“which names do we act on”. *When to use: turning the sector story into
+an action list — the first names to take to credit review or client
+outreach.*
+
+``` r
+
+pipeline_trisk_counterparty_rank_table(result_el$portfolio, top_n = 5)
+```
+
+| Rank | Company | Sector | Positions | Exposure | Internal EL | Adjusted EL | EL Adjustment | Adjustment (bps) | Direction |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 102 — Rhenus Energie AG | Power | 10 | 40.00M | 4.80M | 3.71M | -1.09M | -272.9 bps | ↓ |
+| 2 | 103 — Meridian Petroleum Plc | Multiple | 4 | 18.20M | 1.00M | 1.73M | 732.9K | 402.7 bps | ↑ |
+| 3 | 104 — Boreal Offshore Energy ASA | Multiple | 3 | 21.60M | 388.8K | 679.9K | 291.1K | 134.8 bps | ↑ |
+| 4 | 107 — Ganga Thermal Power Ltd.  | Multiple | 5 | 13.80M | 1.06M | 1.18M | 118.1K | 85.6 bps | ↑ |
+| 5 | 101 — Vistula Power & Lignite SA | Multiple | 4 | 12.40M | 446.4K | 531.0K | 84.6K | 68.2 bps | ↑ |
 
 **Reading order for a bank-facing report:** P3a + P3b (headline), then
-N2 + P2 (the change story), then P1 + P4 (full reference levels), and N1
-only if the method choice is being questioned.
+N2 + P2 (the change story), then P1 + P4 (full reference levels), then
+P5 for the names to escalate, and N1 only if the method choice is being
+questioned.
 
 #### Custom views
 
@@ -550,7 +595,7 @@ ggplot2::ggplot(el_by_sector,
                 title = "Expected loss by sector: baseline vs shock")
 ```
 
-![](bank_4_pd-el-integration_files/figure-html/unnamed-chunk-20-1.png)
+![](bank_4_pd-el-integration_files/figure-html/unnamed-chunk-22-1.png)
 
 Internal EL vs TRISK-Adjusted EL, per sector (both are positive
 magnitudes):
@@ -582,7 +627,98 @@ ggplot2::ggplot(el_compare_sector,
                 title = "Internal EL vs TRISK-Adjusted EL by sector")
 ```
 
-![](bank_4_pd-el-integration_files/figure-html/unnamed-chunk-21-1.png)
+![](bank_4_pd-el-integration_files/figure-html/unnamed-chunk-23-1.png)
+
+### From integrated EL to IFRS 9 inputs
+
+#### Annualising the integrated PD
+
+The integrated PDs above are **term-cumulative**: `trisk_adjusted_pd` is
+the probability of default over the whole loan `term`, a lifetime
+quantity. An IFRS 9 Stage 1 slot wants a **12-month** PD, so the
+lifetime figure must be annualised first — feeding it in unconverted
+overstates provisions. `pd_lifetime_to_annual(pd, term)` does the
+conversion under a constant-hazard assumption. PD lives at the
+company/sector grain (technologies within an obligor share it), so
+collapse the per-technology rows with
+[`distinct()`](https://dplyr.tidyverse.org/reference/distinct.html)
+first:
+
+``` r
+
+pd_annual_tbl <- result_zs$portfolio %>%
+  dplyr::distinct(
+    .data$company_id, .data$company_name, .data$sector, .data$term,
+    .data$internal_pd, .data$trisk_adjusted_pd
+  ) %>%
+  dplyr::mutate(
+    internal_pd_annual = pd_lifetime_to_annual(.data$internal_pd, .data$term),
+    adjusted_pd_annual = pd_lifetime_to_annual(.data$trisk_adjusted_pd, .data$term)
+  )
+
+knitr::kable(head(pd_annual_tbl), digits = 4)
+```
+
+| company_id | company_name | sector | term | internal_pd | trisk_adjusted_pd | internal_pd_annual | adjusted_pd_annual |
+|:---|:---|:---|---:|---:|---:|---:|---:|
+| 101 | Vistula Power & Lignite SA | Coal | 3 | 0.020 | 0.0449 | 0.0067 | 0.0152 |
+| 101 | Vistula Power & Lignite SA | Power | 3 | 0.020 | 0.0300 | 0.0067 | 0.0101 |
+| 102 | Rhenus Energie AG | Power | 2 | 0.030 | 0.0631 | 0.0151 | 0.0320 |
+| 102 | Rhenus Energie AG | Power | 5 | 0.030 | 0.0486 | 0.0061 | 0.0099 |
+| 103 | Meridian Petroleum Plc | Oil&Gas | 4 | 0.025 | 0.0630 | 0.0063 | 0.0161 |
+| 103 | Meridian Petroleum Plc | Power | 4 | 0.025 | 0.0549 | 0.0063 | 0.0140 |
+
+The annualised pair is directly comparable across loans of different
+terms — the 2-year and 5-year Rhenus Energie loans now sit on the same
+12-month scale.
+
+#### SICR staging illustration
+
+IFRS 9 moves an exposure to Stage 2 on a **significant increase in
+credit risk** (SICR). What counts as “significant” is **bank policy** —
+every institution sets its own thresholds, and nothing in this package
+prescribes them. As an *illustration only*, the chunk below applies a
+common doubling-plus-floor heuristic: flag a Stage 2 candidate when the
+adjusted annual PD more than doubles the internal annual PD *and* the
+absolute increase exceeds 50 bps (the floor keeps near-zero PDs from
+tripping the ratio alone):
+
+``` r
+
+sicr_flags <- pd_annual_tbl %>%
+  dplyr::mutate(
+    pd_ratio = .data$adjusted_pd_annual / .data$internal_pd_annual,
+    sicr = .data$adjusted_pd_annual > 2 * .data$internal_pd_annual &
+      (.data$adjusted_pd_annual - .data$internal_pd_annual) > 0.005
+  ) %>%
+  dplyr::filter(.data$sicr) %>%
+  dplyr::select(
+    "company_name", "sector", "term",
+    "internal_pd_annual", "adjusted_pd_annual", "pd_ratio"
+  )
+
+knitr::kable(sicr_flags, digits = 4)
+```
+
+| company_name | sector | term | internal_pd_annual | adjusted_pd_annual | pd_ratio |
+|:---|:---|---:|---:|---:|---:|
+| Vistula Power & Lignite SA | Coal | 3 | 0.0067 | 0.0152 | 2.2649 |
+| Rhenus Energie AG | Power | 2 | 0.0151 | 0.0320 | 2.1201 |
+| Meridian Petroleum Plc | Oil&Gas | 4 | 0.0063 | 0.0161 | 2.5554 |
+| Meridian Petroleum Plc | Power | 4 | 0.0063 | 0.0140 | 2.2198 |
+| Boreal Offshore Energy ASA | Oil&Gas | 3 | 0.0040 | 0.0125 | 3.1038 |
+| Ganga Thermal Power Ltd. | Coal | 4 | 0.0071 | 0.0147 | 2.0778 |
+
+Three caveats before this goes anywhere near a provisioning run. First,
+the usual PIT/TTC mismatch: if your internal PD is through-the-cycle and
+the TRISK overlay is scenario-conditional (point-in-time in spirit), the
+ratio mixes calibration philosophies. Second, the annualisation assumes
+a constant hazard over the term (see the horizon caveat below) — TRISK’s
+PD curve is not flat, so the 12-month figure is an approximation. Third,
+a real SICR test compares the lifetime PD **at origination** against the
+lifetime PD **now**; comparing internal against adjusted instead treats
+the climate overlay as the whole “change” in credit risk, which is a
+proxy, not the IFRS 9 definition.
 
 ### Caveats / Limitations
 
@@ -617,7 +753,9 @@ ggplot2::ggplot(el_compare_sector,
 - **Static LGD (L1).** The transition shock moves PD and NPV, but
   `loss_given_default` is held constant — there is no downturn/stress
   LGD. EL changes here reflect PD/value effects only; if your framework
-  uses scenario-conditional or downturn LGD, apply it separately.
+  uses scenario-conditional or downturn LGD, apply it separately —
+  [`lgd-modelling`](bank_6_lgd-modelling.md) shows two methodologies and
+  writes the re-populated portfolio file back for this workflow.
 - **Geography filtering drops out-of-region assets (G1).** With
   `scenario_geography` other than `"Global"`, the model keeps only
   assets in the selected region(s); out-of-region assets are excluded
@@ -638,3 +776,7 @@ ggplot2::ggplot(el_compare_sector,
 - `inputs-and-outputs` — the input files and output schema in detail.
 - `simple-portfolio-analysis` — building and running a portfolio.
 - `sensitivity-analysis` — varying scenarios and parameters.
+- `scenario-kpi-pack` — this integration repeated across a scenario
+  suite, stacked into a committee panel.
+- `lgd-modelling` — populating downturn / PD-conditional LGDs for this
+  workflow.

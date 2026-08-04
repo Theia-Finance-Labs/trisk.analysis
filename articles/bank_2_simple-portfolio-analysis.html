@@ -42,6 +42,8 @@
     <li><a class="dropdown-item" href="../articles/bank_2_simple-portfolio-analysis.html">Bank workflow 2: Simple portfolio analysis</a></li>
     <li><a class="dropdown-item" href="../articles/bank_3_sensitivity-analysis.html">Bank workflow 3: Sensitivity analysis (bank-impact view)</a></li>
     <li><a class="dropdown-item" href="../articles/bank_4_pd-el-integration.html">Bank workflow 4: PD and EL integration</a></li>
+    <li><a class="dropdown-item" href="../articles/bank_5_scenario-kpi-pack.html">Bank workflow 5: Scenario KPI pack</a></li>
+    <li><a class="dropdown-item" href="../articles/bank_6_lgd-modelling.html">Bank workflow 6: LGD modelling</a></li>
   </ul>
 </li>
       </ul>
@@ -126,16 +128,14 @@ your own files. See <a href="bank_1_inputs-and-outputs.html">Inputs and
 outputs</a> for <code><a href="../reference/setup_trisk_inputs.html">setup_trisk_inputs()</a></code> and the
 <code>trisk_inputs/</code> folder convention.</p>
 </blockquote>
-<p>The simple runner needs the four TRISK model inputs, shipped as test
-data in the <code>trisk.model</code> package:</p>
+<p>The simple runner needs the four TRISK model inputs, bundled with
+<code>trisk.analysis</code> as mock data (fictional obligors on real
+NGFS 2024 pathways):</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">assets_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"assets_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># NGFS 2024 scenarios start in 2023; the bundled assets reach back to 2022 and</span></span>
-<span><span class="co"># TRISK errors on assets outside the scenario window, so scope to 2023 onward.</span></span>
-<span><span class="va">assets_testdata</span> <span class="op">&lt;-</span> <span class="va">assets_testdata</span><span class="op">[</span><span class="va">assets_testdata</span><span class="op">$</span><span class="va">production_year</span> <span class="op">&gt;=</span> <span class="fl">2023</span>, <span class="op">]</span></span>
-<span><span class="va">scenarios_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"scenarios_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">financial_features_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"financial_features_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">ngfs_carbon_price_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"ngfs_carbon_price_testdata.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.model"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">assets_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_assets.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">scenarios_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_scenarios.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">financial_features_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_financial_features.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ngfs_carbon_price_testdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_ngfs_carbon_price.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>They also share the same scenario settings — a baseline and a target
 scenario, plus the geography to evaluate:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -156,22 +156,185 @@ just five columns:</p>
 <li><code>term</code></li>
 <li><code>loss_given_default</code></li>
 </ul>
-<p>No <code>country_iso2</code> is required. Load the bundled simple
-portfolio:</p>
+<p>No <code>country_iso2</code> is required. Load the bundled mock loan
+book — nine loans to eight obligors (one obligor, Rhenus Energie,
+carries two loans at different terms, as real books do):</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">simple_portfolio</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"simple_portfolio.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata"</span>, <span class="st">"mock_portfolio.csv"</span>, package <span class="op">=</span> <span class="st">"trisk.analysis"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">simple_portfolio</span></span>
-<span><span class="co">#&gt;   company_id company_name exposure_value_usd term loss_given_default</span></span>
-<span><span class="co">#&gt; 1        101         &lt;NA&gt;            2222222    2                0.7</span></span>
-<span><span class="co">#&gt; 2        101         &lt;NA&gt;            3333333    3                0.7</span></span>
-<span><span class="co">#&gt; 3        101         &lt;NA&gt;            4444444    4                0.7</span></span>
-<span><span class="co">#&gt; 4        102     Company1            6227364    1                0.7</span></span>
-<span><span class="co">#&gt; 5        103     Company2            3728364    5                0.5</span></span>
-<span><span class="co">#&gt; 6        104     Company3            9263702    4                0.4</span></span></code></pre></div>
-<p>Run the model:</p>
+<span><span class="co">#&gt;   company_id                 company_name exposure_value_usd term</span></span>
+<span><span class="co">#&gt; 1        101   Vistula Power &amp; Lignite SA           12400000    3</span></span>
+<span><span class="co">#&gt; 2        102            Rhenus Energie AG           24700000    2</span></span>
+<span><span class="co">#&gt; 3        102            Rhenus Energie AG           15300000    5</span></span>
+<span><span class="co">#&gt; 4        103       Meridian Petroleum Plc           18200000    4</span></span>
+<span><span class="co">#&gt; 5        104   Boreal Offshore Energy ASA           21600000    3</span></span>
+<span><span class="co">#&gt; 6        105 Kanto Minerals &amp; Power Corp.            8900000    2</span></span>
+<span><span class="co">#&gt; 7        106       Nordlys Renewables ASA           30500000    5</span></span>
+<span><span class="co">#&gt; 8        107     Ganga Thermal Power Ltd.           13800000    4</span></span>
+<span><span class="co">#&gt; 9        108   Main-Franken Stadtwerke AG           19700000    3</span></span>
+<span><span class="co">#&gt;   loss_given_default</span></span>
+<span><span class="co">#&gt; 1               0.45</span></span>
+<span><span class="co">#&gt; 2               0.40</span></span>
+<span><span class="co">#&gt; 3               0.40</span></span>
+<span><span class="co">#&gt; 4               0.55</span></span>
+<span><span class="co">#&gt; 5               0.50</span></span>
+<span><span class="co">#&gt; 6               0.60</span></span>
+<span><span class="co">#&gt; 7               0.35</span></span>
+<span><span class="co">#&gt; 8               0.55</span></span>
+<span><span class="co">#&gt; 9               0.42</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="coverage-what-share-of-the-book-does-trisk-see">Coverage: what share of the book does TRISK see?<a class="anchor" aria-label="anchor" href="#coverage-what-share-of-the-book-does-trisk-see"></a>
+</h2>
+<p>Before running the model, confirm the model can see the book.
+Coverage is the first slide any validation committee asks for, and
+unmatched counterparties are the top real-world failure: a
+<code>company_id</code> with no row in the asset (or financial) data is
+silently absent from every result downstream. Run the check
+<em>before</em> the model — <code><a href="../reference/trisk_coverage_report.html">trisk_coverage_report()</a></code> warns
+whenever coverage falls short of 100%:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">coverage</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trisk_coverage_report.html">trisk_coverage_report</a></span><span class="op">(</span><span class="va">simple_portfolio</span>, <span class="va">assets_testdata</span>, <span class="va">financial_features_testdata</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">coverage</span><span class="op">$</span><span class="va">summary</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="5%">
+<col width="7%">
+<col width="14%">
+<col width="16%">
+<col width="13%">
+<col width="12%">
+<col width="14%">
+<col width="16%">
+</colgroup>
+<thead><tr class="header">
+<th align="right">n_loans</th>
+<th align="right">n_obligors</th>
+<th align="right">n_obligors_in_assets</th>
+<th align="right">n_obligors_in_financials</th>
+<th align="right">n_obligors_runnable</th>
+<th align="right">exposure_total_usd</th>
+<th align="right">exposure_runnable_usd</th>
+<th align="right">exposure_coverage_share</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td align="right">9</td>
+<td align="right">8</td>
+<td align="right">8</td>
+<td align="right">8</td>
+<td align="right">8</td>
+<td align="right">165100000</td>
+<td align="right">165100000</td>
+<td align="right">1</td>
+</tr></tbody>
+</table>
+<p>Per obligor — which side of the join fails, and whether the loan is
+runnable:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">coverage</span><span class="op">$</span><span class="va">by_company</span><span class="op">)</span></span></code></pre></div>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="11%">
+<col width="28%">
+<col width="8%">
+<col width="19%">
+<col width="10%">
+<col width="14%">
+<col width="9%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">company_id</th>
+<th align="left">company_name</th>
+<th align="right">n_loans</th>
+<th align="right">exposure_value_usd</th>
+<th align="left">in_assets</th>
+<th align="left">in_financials</th>
+<th align="left">runnable</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">101</td>
+<td align="left">Vistula Power &amp; Lignite SA</td>
+<td align="right">1</td>
+<td align="right">12400000</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">102</td>
+<td align="left">Rhenus Energie AG</td>
+<td align="right">2</td>
+<td align="right">40000000</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">103</td>
+<td align="left">Meridian Petroleum Plc</td>
+<td align="right">1</td>
+<td align="right">18200000</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">104</td>
+<td align="left">Boreal Offshore Energy ASA</td>
+<td align="right">1</td>
+<td align="right">21600000</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">105</td>
+<td align="left">Kanto Minerals &amp; Power Corp.</td>
+<td align="right">1</td>
+<td align="right">8900000</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">106</td>
+<td align="left">Nordlys Renewables ASA</td>
+<td align="right">1</td>
+<td align="right">30500000</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">107</td>
+<td align="left">Ganga Thermal Power Ltd.</td>
+<td align="right">1</td>
+<td align="right">13800000</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">108</td>
+<td align="left">Main-Franken Stadtwerke AG</td>
+<td align="right">1</td>
+<td align="right">19700000</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+</tbody>
+</table>
+<p>On the mock book coverage is 100%: all eight obligors match both the
+asset and financial data, so every loan reaches the model. A number
+below 100% means the excluded exposure is silently unstressed —
+portfolio-level results speak only for the covered share, so reconcile
+the unmatched names before quoting them.</p>
+<p>Run the model:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">simple_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_trisk_on_simple_portfolio.html">run_trisk_on_simple_portfolio</a></span><span class="op">(</span></span>
 <span>  assets_data <span class="op">=</span> <span class="va">assets_testdata</span>,</span>
 <span>  scenarios_data <span class="op">=</span> <span class="va">scenarios_testdata</span>,</span>
@@ -209,7 +372,7 @@ shares at company/sector/technology level:</p>
 <li>re-scale so exposure totals match the original portfolio
 exposure.</li>
 </ol>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">portfolio_results_tech_detail</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span></span>
 <span>    <span class="va">company_id</span>, <span class="va">term</span>, <span class="va">sector</span>, <span class="va">technology</span>,</span>
@@ -217,24 +380,32 @@ exposure.</li>
 <span>    <span class="va">net_present_value_baseline</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   company_id term  sector    technology exposure_value_usd_share</span></span>
-<span><span class="co">#&gt; 1        101    2 Oil&amp;Gas           Gas                  2222222</span></span>
-<span><span class="co">#&gt; 2        101    3 Oil&amp;Gas           Gas                  3333333</span></span>
-<span><span class="co">#&gt; 3        101    4 Oil&amp;Gas           Gas                  4444444</span></span>
-<span><span class="co">#&gt; 4        102    1    Coal          Coal                  6227364</span></span>
-<span><span class="co">#&gt; 5        103    5 Oil&amp;Gas           Gas                  3728364</span></span>
-<span><span class="co">#&gt; 6        104    4   Power RenewablesCap                  9263702</span></span>
-<span><span class="co">#&gt;   net_present_value_baseline</span></span>
-<span><span class="co">#&gt; 1                   33477.77</span></span>
-<span><span class="co">#&gt; 2                   33477.77</span></span>
-<span><span class="co">#&gt; 3                   33477.77</span></span>
-<span><span class="co">#&gt; 4                 8800418.66</span></span>
-<span><span class="co">#&gt; 5                17134142.10</span></span>
-<span><span class="co">#&gt; 6                89669830.81</span></span></code></pre></div>
+<span><span class="co">#&gt;    company_id term sector    technology exposure_value_usd_share</span></span>
+<span><span class="co">#&gt; 1         101    3   Coal          Coal                8268799.0</span></span>
+<span><span class="co">#&gt; 2         101    3  Power       CoalCap                2385027.3</span></span>
+<span><span class="co">#&gt; 3         101    3  Power        GasCap                      0.0</span></span>
+<span><span class="co">#&gt; 4         101    3  Power RenewablesCap                1746173.7</span></span>
+<span><span class="co">#&gt; 5         102    2  Power       CoalCap                5112701.3</span></span>
+<span><span class="co">#&gt; 6         102    2  Power        GasCap               18353997.0</span></span>
+<span><span class="co">#&gt; 7         102    2  Power      HydroCap                 663298.9</span></span>
+<span><span class="co">#&gt; 8         102    2  Power        OilCap                 163553.8</span></span>
+<span><span class="co">#&gt; 9         102    2  Power RenewablesCap                 406449.0</span></span>
+<span><span class="co">#&gt; 10        102    5  Power       CoalCap                3166976.9</span></span>
+<span><span class="co">#&gt;    net_present_value_baseline</span></span>
+<span><span class="co">#&gt; 1                    97528861</span></span>
+<span><span class="co">#&gt; 2                    28130929</span></span>
+<span><span class="co">#&gt; 3                           0</span></span>
+<span><span class="co">#&gt; 4                    20595776</span></span>
+<span><span class="co">#&gt; 5                   311771227</span></span>
+<span><span class="co">#&gt; 6                  1119222079</span></span>
+<span><span class="co">#&gt; 7                    40447798</span></span>
+<span><span class="co">#&gt; 8                     9973470</span></span>
+<span><span class="co">#&gt; 9                    24785157</span></span>
+<span><span class="co">#&gt; 10                  311771227</span></span></code></pre></div>
 <p>Because <code>exposure_value_usd_share</code> is computed after
 dropping <code>run_id</code>, it is constant across runs for a given
 <code>(company_id, term, sector, technology)</code>.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">exposure_share_check</span> <span class="op">&lt;-</span> <span class="va">portfolio_results_tech_detail</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span></span>
 <span>    <span class="va">company_id</span>, <span class="va">term</span>, <span class="va">sector</span>, <span class="va">technology</span>,</span>
@@ -251,15 +422,18 @@ dropping <code>run_id</code>, it is constant across runs for a given
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>gap <span class="op">=</span> <span class="va">allocated_exposure</span> <span class="op">-</span> <span class="va">original_exposure</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">exposure_share_check</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
-<span><span class="co">#&gt;   company_id  term allocated_exposure original_exposure   gap</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 101            2            2<span style="text-decoration: underline;">222</span>222           2<span style="text-decoration: underline;">222</span>222     0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 101            3            3<span style="text-decoration: underline;">333</span>333           3<span style="text-decoration: underline;">333</span>333     0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 101            4            4<span style="text-decoration: underline;">444</span>444           4<span style="text-decoration: underline;">444</span>444     0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 102            1            6<span style="text-decoration: underline;">227</span>364           6<span style="text-decoration: underline;">227</span>364     0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> 103            5            3<span style="text-decoration: underline;">728</span>364           3<span style="text-decoration: underline;">728</span>364     0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> 104            4            9<span style="text-decoration: underline;">263</span>702           9<span style="text-decoration: underline;">263</span>702     0</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 5</span></span></span>
+<span><span class="co">#&gt;   company_id  term allocated_exposure original_exposure           gap</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 101            3           12<span style="text-decoration: underline;">400</span>000          12<span style="text-decoration: underline;">400</span>000 0            </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 102            2           24<span style="text-decoration: underline;">700</span>000          24<span style="text-decoration: underline;">700</span>000 0            </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 102            5           15<span style="text-decoration: underline;">300</span>000          15<span style="text-decoration: underline;">300</span>000 0            </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 103            4           18<span style="text-decoration: underline;">200</span>000          18<span style="text-decoration: underline;">200</span>000 0            </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> 104            3           21<span style="text-decoration: underline;">600</span>000          21<span style="text-decoration: underline;">600</span>000 0            </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> 105            2            8<span style="text-decoration: underline;">900</span>000           8<span style="text-decoration: underline;">900</span>000 0            </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> 106            5           30<span style="text-decoration: underline;">500</span>000          30<span style="text-decoration: underline;">500</span>000 0.000<span style="text-decoration: underline;">000</span>003<span style="text-decoration: underline;">73</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> 107            4           13<span style="text-decoration: underline;">800</span>000          13<span style="text-decoration: underline;">800</span>000 0            </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> 108            3           19<span style="text-decoration: underline;">700</span>000          19<span style="text-decoration: underline;">700</span>000 0</span></span></code></pre></div>
 <p>The <code>gap</code> column should be close to zero (floating-point
 tolerance) — confirming allocated exposure reconciles back to the
 original loan amounts.</p>
@@ -274,31 +448,40 @@ the package plotting helpers need. Expose the NPV-share-allocated
 exposure (<code>exposure_at_default</code>) as
 <code>exposure_value_usd</code> so the plots can aggregate it, then pass
 the frame in:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">npv_analysis</span> <span class="op">&lt;-</span> <span class="va">portfolio_results_tech_detail</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>exposure_value_usd <span class="op">=</span> <span class="va">exposure_at_default</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Equity risk</strong> — average percentage NPV change per
 technology:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pipeline_trisk_npv_change_plot.html">pipeline_trisk_npv_change_plot</a></span><span class="op">(</span><span class="va">npv_analysis</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Joining with `by = join_by(sector, technology)`</span></span></code></pre></div>
-<p><img src="bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="700"></p>
-<p>Resulting portfolio exposure change:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<p><img src="bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="700"></p>
+<p><strong>Resulting portfolio exposure change</strong> — the grey bar
+is each sector’s current exposure, and the coloured slice carved out of
+it is the NPV shock applied to that exposure (red = value destroyed,
+green above = value gained). It shows how much <em>market value</em> the
+shock moves, not expected credit loss:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pipeline_trisk_exposure_change_plot.html">pipeline_trisk_exposure_change_plot</a></span><span class="op">(</span><span class="va">npv_analysis</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Joining with `by = join_by(sector, technology)`</span></span></code></pre></div>
-<p><img src="bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="700"></p>
 <p><strong>Bonds &amp; loans risk</strong> — average PDs at baseline and
 shock:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pipeline_trisk_pd_term_plot.html">pipeline_trisk_pd_term_plot</a></span><span class="op">(</span><span class="va">npv_analysis</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Joining with `by = join_by(sector, term)`</span></span></code></pre></div>
-<p><img src="bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="700"></p>
-<p>Resulting portfolio expected loss:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<p><img src="bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="700"></p>
+<p><strong>Resulting portfolio expected loss</strong> — baseline versus
+shock expected loss (EL = EAD × LGD × PD) as two side-by-side bars per
+sector. Unlike the exposure-change plot above, this reports absolute
+<em>loss levels</em> under each scenario, so the shock’s effect is the
+gap between the two bars rather than a slice carved out of an exposure
+reference:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pipeline_trisk_expected_loss_plot.html">pipeline_trisk_expected_loss_plot</a></span><span class="op">(</span><span class="va">npv_analysis</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Joining with `by = join_by(sector)`</span></span></code></pre></div>
-<p><img src="bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 <div class="section level2">
 <h2 id="technology-mix-npv-value-vs-exposure">Technology mix: NPV value vs exposure<a class="anchor" aria-label="anchor" href="#technology-mix-npv-value-vs-exposure"></a>
@@ -309,12 +492,12 @@ of exposure (EAD) — with technologies rendered as shades of the sector’s
 colour (darkest = most carbon-intensive). The two bases can disagree: a
 technology can be a large share of <em>value</em> yet a small share of
 <em>exposure</em> (or the reverse), so reporting only one basis can
-mislead the credit read. On a small bundled book a sector may resolve to
-a single technology; richer multi-technology counterparties fill the mix
-out.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+mislead the credit read. The mock book’s obligors carry two to five
+technologies each (coal, gas, hydro, oil and renewables capacity), so
+the mix and its value-vs-exposure gaps are visible directly.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pipeline_trisk_tech_mix.html">pipeline_trisk_tech_mix</a></span><span class="op">(</span><span class="va">npv_analysis</span><span class="op">)</span></span></code></pre></div>
-<p><img src="bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="bank_2_simple-portfolio-analysis_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="768"></p>
 </div>
 <div class="section level2">
 <h2 id="interpretation">Interpretation<a class="anchor" aria-label="anchor" href="#interpretation"></a>
@@ -371,7 +554,7 @@ across runs.</li>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

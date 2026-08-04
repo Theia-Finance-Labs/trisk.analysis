@@ -15,7 +15,8 @@ draw_exposure_change_plot(
   x_var,
   y_exposure_var,
   y_value_loss_var,
-  facet_var = NULL
+  facet_var = NULL,
+  title = "Estimated impact of the Shock on Exposure"
 )
 ```
 
@@ -40,6 +41,12 @@ draw_exposure_change_plot(
 - facet_var:
 
   Optional; variable to facet the plot by.
+
+- title:
+
+  Plot title. Defaults to the exposure-impact title; parameterised so
+  callers set their own title explicitly rather than silently inheriting
+  it.
 
 ## Value
 
