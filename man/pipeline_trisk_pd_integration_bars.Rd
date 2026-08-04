@@ -8,6 +8,7 @@ pipeline_trisk_pd_integration_bars(
   integration_result,
   facet_var = "sector",
   granularity = c("sector", "firm"),
+  view = c("levels", "delta"),
   scale = c("pseudo_log", "linear")
 )
 }
@@ -18,9 +19,14 @@ pipeline_trisk_pd_integration_bars(
 \item{facet_var}{Column used for facets. Default `"sector"`.}
 
 \item{granularity}{One of `"sector"` (EAD-weighted mean per pd_type) or
-`"firm"` (one bar group per firm/technology/term). Default `"sector"`.}
+`"firm"` (one bar group per firm/technology/term). Default `"sector"`.
+Ignored when `view = "delta"`.}
 
-\item{scale}{One of `"pseudo_log"` (default) or `"linear"`.}
+\item{view}{One of `"levels"` (default; four PD-level bars per group) or
+`"delta"` (one signed adjustment bar per group, in bps, linear axis).}
+
+\item{scale}{One of `"pseudo_log"` (default) or `"linear"`. Applies to the
+levels view only; the delta view is always linear.}
 }
 \value{
 A ggplot2 object.
@@ -44,4 +50,16 @@ default, via [scales::pseudo_log_trans()]) is zero-safe and spreads values
 that span many orders of magnitude, useful when baseline PDs underflow.
 Pass `scale = "linear"` for a plain percent axis if all values sit in a
 comparable range.
+
+The `view` argument switches what the plot shows. `"levels"` (the default)
+draws the four PD-level bars described above. `"delta"` instead draws a
+single signed bar per facet group: the EAD-weighted TRISK adjustment
+(adjusted minus internal) in basis points, on a linear axis. Because the
+adjustment is only a few bps on a ~2% PD level, it is invisible in the
+levels view (all four bars look identical); the delta view is the one to
+read when judging materiality. Bars are coloured by sign, mirroring
+[pipeline_trisk_el_adjustment_bars()]: red when TRISK worsens risk
+(positive delta), green when it improves risk (negative delta), grey when
+the adjustment is negligible. `granularity` and `scale` are ignored in the
+delta view (it always aggregates to `facet_var` groups on a linear axis).
 }

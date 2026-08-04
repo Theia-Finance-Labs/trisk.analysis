@@ -57,27 +57,31 @@ into your own expected loss. Work through them in order:
    how results move across baselines and shock scenarios.
 4. `vignette("bank_4_pd-el-integration")` — blend TRISK shocks with your own
    PD/EL to get climate-adjusted expected loss.
+5. `vignette("bank_5_scenario-kpi-pack")` — run the book under a suite of
+   scenarios and stack the PD/EL KPIs into a committee-ready panel.
+6. `vignette("bank_6_lgd-modelling")` — populate downturn / PD-conditional
+   LGDs and feed the re-populated portfolio back through the pipeline.
 
 # A first run
 
-The smallest end-to-end run: load the four bundled `trisk.model` inputs and a
-bundled portfolio, then call `run_trisk_on_simple_portfolio()`.
+The smallest end-to-end run: load the four bundled mock inputs and the mock
+loan book, then call `run_trisk_on_simple_portfolio()`. The bundled data is a
+fictional eight-obligor energy book (utilities, oil & gas, coal, renewables)
+derived from production-shaped data, with real NGFS 2024 scenario pathways —
+small enough to run in seconds, rich enough to behave like a real analysis.
 
 ```{r setup}
 library(trisk.analysis)
 ```
 
 ```{r first-run}
-assets <- read.csv(system.file("testdata", "assets_testdata.csv", package = "trisk.model", mustWork = TRUE))
-# NGFS 2024 scenarios start in 2023; bundled assets reach 2022, and TRISK errors
-# on assets outside the scenario window, so scope to 2023 onward.
-assets <- assets[assets$production_year >= 2023, ]
-scenarios <- read.csv(system.file("testdata", "scenarios_testdata.csv", package = "trisk.model", mustWork = TRUE))
-financial_features <- read.csv(system.file("testdata", "financial_features_testdata.csv", package = "trisk.model", mustWork = TRUE))
-ngfs_carbon_price <- read.csv(system.file("testdata", "ngfs_carbon_price_testdata.csv", package = "trisk.model", mustWork = TRUE))
+assets <- read.csv(system.file("testdata", "mock_assets.csv", package = "trisk.analysis", mustWork = TRUE))
+scenarios <- read.csv(system.file("testdata", "mock_scenarios.csv", package = "trisk.analysis", mustWork = TRUE))
+financial_features <- read.csv(system.file("testdata", "mock_financial_features.csv", package = "trisk.analysis", mustWork = TRUE))
+ngfs_carbon_price <- read.csv(system.file("testdata", "mock_ngfs_carbon_price.csv", package = "trisk.analysis", mustWork = TRUE))
 
 portfolio <- read.csv(
-  system.file("testdata", "portfolio_ids_internal_pd_testdata.csv", package = "trisk.analysis", mustWork = TRUE)
+  system.file("testdata", "mock_portfolio.csv", package = "trisk.analysis", mustWork = TRUE)
 )
 
 results <- run_trisk_on_simple_portfolio(
@@ -121,7 +125,8 @@ results <- run_trisk_on_simple_portfolio(
   growth_rate        = 0.03,                    # terminal growth rate of profits
   div_netprofit_prop_coef = 1,                  # dividend pass-through coefficient
   shock_year         = 2030,                    # year the policy shock is applied
-  market_passthrough = 0                        # firm's ability to pass carbon cost to consumers
+  market_passthrough_power = 0.6,               # share of carbon tax passed to consumers (Power sector)
+  market_passthrough_primary = 0.9              # share passed to consumers in primary sectors (e.g. Oil&Gas, Coal)
 )
 ```
 

@@ -24,9 +24,11 @@
 #'   \item{financial_features}{Per-company financials (PD, margins, leverage,
 #'     volatility). You supply this.}
 #'   \item{portfolio_ids}{**Your loan book**, keyed by `company_id` - the main,
-#'     recommended portfolio input. You can instead match by company name
-#'     (`portfolio_names`) or by country only (`portfolio_countries`); both are
-#'     options. Add an `internal_pd` column for the PD/EL-integration workflows.}
+#'     recommended portfolio input, at company level (no sector/technology
+#'     split). You can instead match by company name (`portfolio_names`) or by
+#'     country only (`portfolio_countries`); both are options. The bundled
+#'     template already carries the `internal_pd` column that the
+#'     PD/EL-integration workflows require.}
 #' }
 #'
 #' @param path Directory to create. Defaults to `"trisk_inputs"` in the working
@@ -39,11 +41,11 @@
 #' @export
 setup_trisk_inputs <- function(path = "trisk_inputs", overwrite = FALSE) {
   sources <- list(
-    assets             = list(package = "trisk.model",    file = "assets_testdata.csv"),
-    scenarios          = list(package = "trisk.model",    file = "scenarios_testdata.csv"),
-    ngfs_carbon_price  = list(package = "trisk.model",    file = "ngfs_carbon_price_testdata.csv"),
-    financial_features = list(package = "trisk.model",    file = "financial_features_testdata.csv"),
-    portfolio_ids      = list(package = "trisk.analysis", file = "portfolio_ids_testdata.csv")
+    assets             = list(package = "trisk.analysis", file = "mock_assets.csv"),
+    scenarios          = list(package = "trisk.analysis", file = "mock_scenarios.csv"),
+    ngfs_carbon_price  = list(package = "trisk.analysis", file = "mock_ngfs_carbon_price.csv"),
+    financial_features = list(package = "trisk.analysis", file = "mock_financial_features.csv"),
+    portfolio_ids      = list(package = "trisk.analysis", file = "mock_portfolio_internal_pd.csv")
   )
 
   templates_dir <- file.path(path, "templates")
@@ -119,24 +121,24 @@ trisk_inputs_readme <- function() {
     "",
     "## The portfolio input (central)",
     "",
-    "`portfolio_ids.csv` is the **main** portfolio input. It is keyed by",
-    "`company_id` and carries, per loan:",
+    "`portfolio_ids.csv` is the **main** portfolio input: a **company-level**",
+    "loan book keyed by `company_id`. Do NOT pre-split loans by sector or",
+    "technology - TRISK resolves and allocates those for you. Per loan:",
     "",
-    "- `company_id`, `company_name`, `sector`, `technology`, `country_iso2`",
+    "- `company_id`, `company_name` - counterparty key and display label",
     "- `exposure_value_usd` - exposure of the loan",
     "- `term` - loan term in years",
     "- `loss_given_default` - LGD in [0, 1]",
+    "- `internal_pd` - your own PD per obligor, in [0, 1]; required by the",
+    "  PD/EL-integration, scenario-pack and LGD workflows, ignored elsewhere.",
+    "  The bundled template and sample already include it.",
     "",
     "Two alternative matching modes are available as **options**:",
     "",
-    "- `portfolio_names.csv` - same columns, but companies are fuzzy-matched by",
-    "  `company_name` when `company_id` is unknown.",
+    "- `portfolio_names.csv` - same loan columns, but companies are fuzzy-matched",
+    "  by `company_name` when `company_id` is unknown.",
     "- `portfolio_countries.csv` - match by `country_iso2` only (country-level",
     "  aggregation) when neither id nor name is available.",
-    "",
-    "For the PD/EL-integration and sensitivity workflows, add an `internal_pd`",
-    "column (your own PD per company, in [0, 1]) - this is the",
-    "`portfolio_ids_internal_pd` variant used in those vignettes.",
     "",
     "## Getting the full scenario set",
     "",

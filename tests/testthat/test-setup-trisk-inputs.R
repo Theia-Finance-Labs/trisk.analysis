@@ -40,8 +40,12 @@ test_that("portfolio_ids template carries the canonical portfolio columns", {
   setup_trisk_inputs(path = dir)
   cols <- colnames(utils::read.csv(file.path(dir, "templates", "portfolio_ids.csv"),
                                    check.names = FALSE))
-  expect_true(all(c("company_id", "company_name", "country_iso2",
-                    "exposure_value_usd", "term", "loss_given_default") %in% cols))
+  # Company-level loan-book schema (mock_portfolio_internal_pd.csv): no
+  # sector/technology/country split — TRISK resolves those — plus the
+  # internal_pd column that the PD/EL integration workflow requires.
+  expect_true(all(c("company_id", "company_name",
+                    "exposure_value_usd", "term", "loss_given_default",
+                    "internal_pd") %in% cols))
 })
 
 test_that("setup_trisk_inputs does not clobber bank files unless overwrite = TRUE", {

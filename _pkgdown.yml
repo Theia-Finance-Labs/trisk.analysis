@@ -21,6 +21,8 @@ articles:
   - bank_2_simple-portfolio-analysis
   - bank_3_sensitivity-analysis
   - bank_4_pd-el-integration
+  - bank_5_scenario-kpi-pack
+  - bank_6_lgd-modelling
 
 # Future series (e.g. equity analysis) get their own group here:
 # - title: Equity workflow
@@ -54,6 +56,7 @@ reference:
   contents:
   - check_portfolio
   - check_portfolio_simple
+  - trisk_coverage_report
   - compute_analysis_metrics
   - compute_simple_portfolio_metrics
   - add_exposure_share_from_npv
@@ -93,6 +96,7 @@ reference:
   - pipeline_trisk_pd_kpi_table
   - pipeline_trisk_el_adjustment_bars
   - pipeline_trisk_el_kpi_table
+  - pipeline_trisk_counterparty_rank_table
   - pipeline_trisk_el_sector_breakdown_table
   - pipeline_trisk_expected_loss_plot
   - pipeline_trisk_exposure_change_plot
